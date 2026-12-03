@@ -39,7 +39,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Spec: load `Config/engine.local.json` (template `Config/engine.example.json`); Bearer header; the dual envelope (`/v1/dialogue` and `/v1/action` return the raw model, everything else `OkEnvelope`) per `..\DemoGame\docs\ENGINE_CONTRACT.md` §2. Transport behind `IHttpSender` so tests use a fake (2 implementors: real + fake).
   RED anchor: `RestTransportTests.Unwraps_OkEnvelope_But_Not_Dialogue`.
   Done when: envelope, auth header, 3 s health timeout and 30 s dialogue timeout are tested.
-- [ ] **G1.2a** Enum fallbacks (engine-free)
+- [x] **G1.2a** Enum fallbacks (engine-free)
   Files: `Assets/Game/EngineApi/SafeEnum.cs`, `Assets/Game/Tests/EditMode/SafeEnumTests.cs`
   Deps: none
   Spec: an unknown enum value parses to a declared `Unknown`, never throws (ENGINE_CONTRACT §7). Generic over any enum that declares `Unknown`; no generated DTOs needed (D-011).
@@ -261,3 +261,4 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 | 2026-12-03 | scaffold | Repo, layers, gate, roadmap and skills created (see DECISIONS D-001..D-005). |
 | 2026-12-03 | A0.1 | AssetLab runner: preflight refuses at 2160 MiB live; noop job wrote a 1-triangle GLB + metrics; 10 unit tests. |
 | 2026-12-03 | G0.3 | Smoke scene built by code; playbook sequence (build → Play → frame proof → eval → camera screenshot → console) ran clean twice from the CLI; ISSUE-002 logged. |
+| 2026-12-03 | G1.2a | `SafeEnum.Parse<TEnum>` falls back to the enum's `Unknown` for unknown/null/empty/whitespace/cased input, never throws; 5 EditMode tests; gate green. |
