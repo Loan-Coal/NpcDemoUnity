@@ -16,11 +16,17 @@ with these overrides:
   screenshot, live run or open Editor. Skip the others. If no task qualifies but a ready task (either track)
   is `Owner-run`, end with `OWNER_RUN <first such id>` after printing its steps; otherwise
   `HALT no ready auto task`.
-- **Editor closed:** RED runs use `unity test <repo> --mode EditMode --filter <Name> --output
-  %LOCALAPPDATA%\NpcDemoUnity\reports\red.xml`; the gate runs in batch. Do not use `unity command` or the
-  playbook. `unity` lives in `%LOCALAPPDATA%\Unity\bin` (the runner puts it on PATH).
-- **Stop conditions of §1.3** (D-NNN proposal, engine ISSUE, package, ProjectSettings) → `HALT <reason>`;
-  write nothing outside this repo.
+- **Known environment, do not probe it:** `unity` is on PATH (the runner adds `%LOCALAPPDATA%\Unity\bin`), the
+  Editor is closed, `ENGINE_VERSION` is irrelevant to auto tasks. Do not use `unity command` or the playbook.
+- **RED:** `unity test . --mode EditMode --filter <Name> --output .testreports/red.xml`, then Read
+  `.testreports/red.xml` (gitignored; leave it there, don't delete it).
+- **Gate:** exactly `powershell -NoProfile -File scripts/check.ps1` (it runs in batch).
+- **Git:** run plain `git …` from the repo root, never `git -C`. Read-only `git log/show/ls-files/ls-tree/
+  rev-parse/status/diff` are allowed; nothing that rewrites history.
+- **Stop conditions of §1.3** (engine ISSUE, package, ProjectSettings) → `HALT <reason>`; write nothing outside
+  this repo. A new `D-NNN` that adopts an option an open ISSUE already lists as acceptable is written as
+  `✅ ACCEPTED (headless, pre-sanctioned by ISSUE-NNN)` and the task continues. Any other new decision is written
+  as `📝 PROPOSED (headless)`, left uncommitted, and the session ends with `HALT decision needed: D-NNN`.
 - **Red gate you cannot fix** in this session → leave the work uncommitted and `HALT gate red: <step>`.
 - On success the tree must be clean after the one commit: stage every file the task created.
 - The **last line** of the final message is exactly one of:
@@ -47,7 +53,7 @@ Files to create or edit; the RED test; any file that will pass 400 lines (split 
 ## 3. TDD
 1. **RED** — write the anchor test. Run only it:
    open Editor: `unity recompile --project-path <repo>` then `unity command test run --mode editor --filter <Name> --project-path <repo>`;
-   closed: `unity test <repo> --mode EditMode --filter <Name> --output %LOCALAPPDATA%\NpcDemoUnity\reports\red.xml`.
+   closed: `unity test . --mode EditMode --filter <Name> --output .testreports/red.xml` (gitignored; Read it there).
    It must fail **for the missing behaviour**, not a compile error or typo.
 2. **GREEN** — the least code that passes. Fakes only for infrastructure (HTTP, WebSocket, clock) and they must
    behave like the real transport.

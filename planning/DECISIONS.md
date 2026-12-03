@@ -91,7 +91,7 @@ that calls the engine or uses generated DTOs stays behind G0.2.
   headless sessions, so interactive sessions can still maintain the loop. Never `--dangerously-skip-permissions`.
 
 ## D-013: Scene-builder idempotency is content-equal, not byte-identical
-**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (headless G2.1 session; confirmed by owner)
 G2.1's "two runs → identical scene file" is met as **content-equal** (the second of ISSUE-002's two sanctioned
 options): same hierarchy, component types and serialized values. Unity assigns every newly created object a fresh
 random local fileID on save, so the raw YAML is never byte-identical, and the documented stable-fileID APIs are

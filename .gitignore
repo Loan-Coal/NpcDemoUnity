@@ -37,3 +37,5 @@ crashlytics-build.properties
 /.testreports/
 # Python
 __pycache__/
+# Local tool of a side session (owner, 2026-12-03)
+/scripts/prep_refs.py
