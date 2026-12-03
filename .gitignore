@@ -34,5 +34,6 @@ crashlytics-build.properties
 /ArtSource/raw/
 /Config/engine.local.json
 /TestResults/
+/.testreports/
 # Python
 __pycache__/

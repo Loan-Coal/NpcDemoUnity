@@ -59,7 +59,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Done when: frames parse; an unknown frame type is logged and skipped; a `[Explicit, Category("Live")]` test streams a non-empty reply from `mira_innkeeper`.
 
 ### Phase G2 — World skeleton and tick (design phase 2)
-- [ ] **G2.1** Layout data and the scene builder
+- [x] **G2.1** Layout data and the scene builder
   Files: `Assets/Game/Data/layout.json`, `Assets/Game/Editor/SceneBuild/WorldSceneBuilder.cs`, `Assets/Game/Tests/EditMode/LayoutTests.cs`
   Deps: G0.3
   Spec: greybox boxes for `loc_tavern` (+ back room), `loc_market_square`, `loc_guard_barracks`; doors as triggers. The builder regenerates `Assets/Scenes/Thornfield.unity` from `layout.json`. No hand-edited scene YAML.
@@ -262,3 +262,4 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 | 2026-12-03 | A0.1 | AssetLab runner: preflight refuses at 2160 MiB live; noop job wrote a 1-triangle GLB + metrics; 10 unit tests. |
 | 2026-12-03 | G0.3 | Smoke scene built by code; playbook sequence (build → Play → frame proof → eval → camera screenshot → console) ran clean twice from the CLI; ISSUE-002 logged. |
 | 2026-12-03 | G1.2a | `SafeEnum.Parse<TEnum>` falls back to the enum's `Unknown` for unknown/null/empty/whitespace/cased input, never throws; 5 EditMode tests; gate green. |
+| 2026-12-03 | G2.1 | `layout.json` (4 greybox rooms + door triggers) → `WorldSceneBuilder`; idempotency is content-equal (D-013, resolves ISSUE-002); 4 EditMode tests; gate green. |

@@ -89,3 +89,13 @@ that calls the engine or uses generated DTOs stays behind G0.2.
   `ProjectSettings/`, `Packages/`, generated DTOs, the asset-candidates file and sibling repos. Self-protection
   (`.claude/`, the runner, its settings, `check.ps1`) lives in `scripts/loop.settings.json`, loaded only by the
   headless sessions, so interactive sessions can still maintain the loop. Never `--dangerously-skip-permissions`.
+
+## D-013: Scene-builder idempotency is content-equal, not byte-identical
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED
+G2.1's "two runs → identical scene file" is met as **content-equal** (the second of ISSUE-002's two sanctioned
+options): same hierarchy, component types and serialized values. Unity assigns every newly created object a fresh
+random local fileID on save, so the raw YAML is never byte-identical, and the documented stable-fileID APIs are
+fragile to drive headless. `WorldSceneBuilderTests.Rebuild_Produces_Identical_Content` builds twice and compares a
+canonical signature (hierarchy + component full-type names + localPosition/euler/scale + BoxCollider trigger/size/
+centre). Generated scenes (`Thornfield.unity`) are therefore not committed as task artifacts; the builder
+regenerates them on demand. Resolves ISSUE-002.

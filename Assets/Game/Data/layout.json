@@ -1,0 +1,80 @@
+{
+    "locations": [
+        {
+            "id": "loc_tavern",
+            "displayName": "The Thornfield Tavern",
+            "backRoom": false,
+            "position": { "x": 0, "y": 0, "z": 0 },
+            "size": { "x": 10, "y": 4, "z": 8 },
+            "spawn": { "x": 0, "y": 0, "z": -2 },
+            "doors": [
+                {
+                    "id": "door_tavern_market",
+                    "to": "loc_market_square",
+                    "position": { "x": 5, "y": 1, "z": 0 },
+                    "size": { "x": 1, "y": 3, "z": 2 }
+                },
+                {
+                    "id": "door_tavern_backroom",
+                    "to": "loc_tavern_backroom",
+                    "position": { "x": 0, "y": 1, "z": 4 },
+                    "size": { "x": 2, "y": 3, "z": 1 }
+                }
+            ]
+        },
+        {
+            "id": "loc_tavern_backroom",
+            "displayName": "The Back Room",
+            "backRoom": true,
+            "position": { "x": 0, "y": 0, "z": 10 },
+            "size": { "x": 6, "y": 4, "z": 6 },
+            "spawn": { "x": 0, "y": 0, "z": 10 },
+            "doors": [
+                {
+                    "id": "door_backroom_tavern",
+                    "to": "loc_tavern",
+                    "position": { "x": 0, "y": 1, "z": 7 },
+                    "size": { "x": 2, "y": 3, "z": 1 }
+                }
+            ]
+        },
+        {
+            "id": "loc_market_square",
+            "displayName": "Market Square",
+            "backRoom": false,
+            "position": { "x": 18, "y": 0, "z": 0 },
+            "size": { "x": 16, "y": 4, "z": 16 },
+            "spawn": { "x": 18, "y": 0, "z": 0 },
+            "doors": [
+                {
+                    "id": "door_market_tavern",
+                    "to": "loc_tavern",
+                    "position": { "x": 10, "y": 1, "z": 0 },
+                    "size": { "x": 1, "y": 3, "z": 2 }
+                },
+                {
+                    "id": "door_market_barracks",
+                    "to": "loc_guard_barracks",
+                    "position": { "x": 26, "y": 1, "z": 0 },
+                    "size": { "x": 1, "y": 3, "z": 2 }
+                }
+            ]
+        },
+        {
+            "id": "loc_guard_barracks",
+            "displayName": "Guard Barracks",
+            "backRoom": false,
+            "position": { "x": 38, "y": 0, "z": 0 },
+            "size": { "x": 12, "y": 4, "z": 10 },
+            "spawn": { "x": 38, "y": 0, "z": -2 },
+            "doors": [
+                {
+                    "id": "door_barracks_market",
+                    "to": "loc_market_square",
+                    "position": { "x": 32, "y": 1, "z": 0 },
+                    "size": { "x": 1, "y": 3, "z": 2 }
+                }
+            ]
+        }
+    ]
+}

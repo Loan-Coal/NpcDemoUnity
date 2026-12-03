@@ -1,0 +1,168 @@
+using System;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace NpcDemo.Editor.SceneBuild
+{
+    /// <summary>
+    /// Builds <c>Assets/Scenes/Thornfield.unity</c> from <see cref="WorldLayout"/>: a greybox room (floor, walls,
+    /// spawn marker) per location and a trigger volume per door. The scene is generated from data, never
+    /// hand-edited (D-003). A rebuild from the same layout is content-identical (ISSUE-002, D-013): the
+    /// hierarchy, components and serialized values match, though Unity's random local fileIDs do not.
+    /// </summary>
+    public static class WorldSceneBuilder
+    {
+        public const string ScenePath = "Assets/Scenes/Thornfield.unity";
+        public const string CameraName = "WorldCamera";
+        public const string LightName = "WorldLight";
+        public const string SpawnName = "Spawn";
+        public const string FloorName = "Floor";
+
+        private const float WallThickness = 0.3f;
+        private const float FloorThickness = 0.2f;
+        private static readonly string[] WallNames = { "Wall_North", "Wall_South", "Wall_East", "Wall_West" };
+        private static readonly Vector3 CameraPosition = new Vector3(0f, 12f, -16f);
+        private static readonly Vector3 CameraEuler = new Vector3(35f, 0f, 0f);
+        private static readonly Vector3 LightEuler = new Vector3(50f, -30f, 0f);
+
+        /// <summary>
+        /// Regenerates the Thornfield scene at <see cref="ScenePath"/> from <see cref="WorldLayout.LayoutPath"/>
+        /// and leaves it open. Refuses when an open scene has unsaved changes, so it never discards work.
+        /// </summary>
+        [MenuItem("NpcDemo/Build/World Scene")]
+        public static void Build()
+        {
+            var dirty = Enumerable.Range(0, SceneManager.sceneCount)
+                .Select(SceneManager.GetSceneAt)
+                .Where(s => s.isDirty)
+                .Select(s => string.IsNullOrEmpty(s.path) ? "(untitled)" : s.path)
+                .ToArray();
+            if (dirty.Length > 0)
+            {
+                throw new InvalidOperationException(
+                    $"WorldSceneBuilder: save or discard changes first in {string.Join(", ", dirty)}");
+            }
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            Populate(scene, WorldLayout.Load(WorldLayout.LayoutPath));
+            if (!EditorSceneManager.SaveScene(scene, ScenePath))
+            {
+                throw new InvalidOperationException($"WorldSceneBuilder: could not save {ScenePath}");
+            }
+        }
+
+        /// <summary>Adds the shared rig and a greybox room per location in <paramref name="layout"/>.</summary>
+        public static void Populate(Scene scene, WorldLayout layout)
+        {
+            if (layout == null)
+            {
+                throw new ArgumentNullException(nameof(layout));
+            }
+
+            AddCamera(scene);
+            AddLight(scene);
+            foreach (var loc in layout.locations)
+            {
+                AddRoom(scene, loc);
+            }
+        }
+
+        private static GameObject Root(Scene scene, string name)
+        {
+            var go = new GameObject(name);
+            SceneManager.MoveGameObjectToScene(go, scene);
+            return go;
+        }
+
+        private static void AddCamera(Scene scene)
+        {
+            var go = Root(scene, CameraName);
+            go.tag = "MainCamera";
+            go.AddComponent<Camera>();
+            go.transform.SetPositionAndRotation(CameraPosition, Quaternion.Euler(CameraEuler));
+        }
+
+        private static void AddLight(Scene scene)
+        {
+            var go = Root(scene, LightName);
+            go.AddComponent<Light>().type = LightType.Directional;
+            go.transform.rotation = Quaternion.Euler(LightEuler);
+        }
+
+        private static void AddRoom(Scene scene, WorldLayout.Location loc)
+        {
+            var room = Root(scene, loc.id);
+            room.transform.position = loc.position;
+
+            AddFloor(room.transform, loc);
+            AddWalls(room.transform, loc);
+            AddSpawn(room.transform, loc);
+            foreach (var door in loc.doors)
+            {
+                AddDoor(room.transform, door);
+            }
+        }
+
+        private static void AddFloor(Transform room, WorldLayout.Location loc)
+        {
+            var floor = Box(FloorName, room);
+            floor.transform.localPosition = new Vector3(0f, -FloorThickness / 2f, 0f);
+            floor.transform.localScale = new Vector3(loc.size.x, FloorThickness, loc.size.z);
+        }
+
+        private static void AddWalls(Transform room, WorldLayout.Location loc)
+        {
+            var halfX = loc.size.x / 2f;
+            var halfZ = loc.size.z / 2f;
+            var midY = loc.size.y / 2f;
+            var centres = new[]
+            {
+                new Vector3(0f, midY, halfZ),
+                new Vector3(0f, midY, -halfZ),
+                new Vector3(halfX, midY, 0f),
+                new Vector3(-halfX, midY, 0f),
+            };
+            var scales = new[]
+            {
+                new Vector3(loc.size.x, loc.size.y, WallThickness),
+                new Vector3(loc.size.x, loc.size.y, WallThickness),
+                new Vector3(WallThickness, loc.size.y, loc.size.z),
+                new Vector3(WallThickness, loc.size.y, loc.size.z),
+            };
+            for (var i = 0; i < WallNames.Length; i++)
+            {
+                var wall = Box(WallNames[i], room);
+                wall.transform.localPosition = centres[i];
+                wall.transform.localScale = scales[i];
+            }
+        }
+
+        private static void AddSpawn(Transform room, WorldLayout.Location loc)
+        {
+            var spawn = new GameObject(SpawnName);
+            spawn.transform.SetParent(room, false);
+            spawn.transform.localPosition = loc.spawn - loc.position;
+        }
+
+        private static void AddDoor(Transform room, WorldLayout.Door door)
+        {
+            var go = new GameObject(door.id);
+            go.transform.SetParent(room, false);
+            go.transform.localPosition = door.position - room.position;
+            var trigger = go.AddComponent<BoxCollider>();
+            trigger.isTrigger = true;
+            trigger.size = door.size;
+        }
+
+        private static GameObject Box(string name, Transform parent)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            return go;
+        }
+    }
+}
