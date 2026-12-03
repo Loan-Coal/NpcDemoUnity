@@ -264,3 +264,4 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 | 2026-12-03 | G1.2a | `SafeEnum.Parse<TEnum>` falls back to the enum's `Unknown` for unknown/null/empty/whitespace/cased input, never throws; 5 EditMode tests; gate green. |
 | 2026-12-03 | G2.1 | `layout.json` (4 greybox rooms + door triggers) → `WorldSceneBuilder`; idempotency is content-equal (D-013, resolves ISSUE-002); 4 EditMode tests; gate green. |
 | 2026-12-03 | G2.2 | `PlayerController` (Input System, WASD+shift run) + `Interactor` (E→OverlapSphere→InteractRequested, Tab→JournalRequested); `NpcMarker`; PlayMode RED confirmed; gate green. |
+| 2026-12-03 | ISSUE-003 | Rewrote `InteractorTests` with `InputTestFixture` + `KeyboardState` events; added out-of-range and walking-into-range tests; gate green. |

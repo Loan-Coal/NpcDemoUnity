@@ -13,7 +13,7 @@ every 3 s. The open-Editor path writes no NUnit report, unlike the batch path.
 **Why deferred:** Works; only matters for `--affected` / `--rerun-failed`, which need the batch report.
 **To fix:** If the Pipeline package gains a report option, write `%LOCALAPPDATA%\NpcDemoUnity\reports\*.xml` in both paths.
 
-## ISSUE-003: G2.2 was ticked without meeting its Done-when
+## [FIXED] ISSUE-003: G2.2 was ticked without meeting its Done-when
 **Found:** 2026-12-03, reviewing the headless G2.2 run (`6f82389`)
 **Severity:** P2 (annoying)
 **Where:** `Assets/Game/Tests/PlayMode/InteractorTests.cs`, `Assets/Game/Presentation/PlayerController.cs`
@@ -24,3 +24,6 @@ and `PlayerController` (move/run) has no test. There is also no negative case (N
 **To fix:** Add PlayMode tests that drive `PlayerController` with a simulated Input System keyboard
 (`InputTestFixture`) into an NPC trigger and press E; add the out-of-range case. `/demo-next --auto` now checks
 Done-when literally before ticking.
+**Fixed:** 2026-12-03 — `InteractorTests` rewritten to extend `InputTestFixture`; uses `KeyboardState` full-state
+events (avoids `DeltaStateEvent` constraints in InputSystem 1.20.1); adds out-of-range negative case and a
+walking-into-range combined test with a position-based loop (reliable across batch-mode `Time.deltaTime`); gate green.

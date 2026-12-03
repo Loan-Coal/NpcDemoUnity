@@ -1,7 +1,7 @@
 {
     "name": "NpcDemo.Tests.PlayMode",
     "rootNamespace": "NpcDemo.Tests.PlayMode",
-    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "NpcDemo.EngineApi", "NpcDemo.Game", "NpcDemo.Presentation"],
+    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "NpcDemo.EngineApi", "NpcDemo.Game", "NpcDemo.Presentation", "Unity.InputSystem", "Unity.InputSystem.TestFramework"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
