@@ -65,7 +65,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Spec: greybox boxes for `loc_tavern` (+ back room), `loc_market_square`, `loc_guard_barracks`; doors as triggers. The builder regenerates `Assets/Scenes/Thornfield.unity` from `layout.json`. No hand-edited scene YAML.
   RED anchor: `LayoutTests.Every_Location_Has_A_Spawn_And_Exit`.
   Done when: the builder is idempotent (two runs → identical scene file).
-- [ ] **G2.2** Player controller and interaction
+- [x] **G2.2** Player controller and interaction
   Files: `Assets/Game/Presentation/PlayerController.cs`, `Assets/Game/Presentation/Interactor.cs`
   Deps: G2.1
   Spec: third-person move/run (Input System; Starter Assets as the reference, not a copy), E to interact, Tab for the journal stub.
@@ -263,3 +263,4 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 | 2026-12-03 | G0.3 | Smoke scene built by code; playbook sequence (build → Play → frame proof → eval → camera screenshot → console) ran clean twice from the CLI; ISSUE-002 logged. |
 | 2026-12-03 | G1.2a | `SafeEnum.Parse<TEnum>` falls back to the enum's `Unknown` for unknown/null/empty/whitespace/cased input, never throws; 5 EditMode tests; gate green. |
 | 2026-12-03 | G2.1 | `layout.json` (4 greybox rooms + door triggers) → `WorldSceneBuilder`; idempotency is content-equal (D-013, resolves ISSUE-002); 4 EditMode tests; gate green. |
+| 2026-12-03 | G2.2 | `PlayerController` (Input System, WASD+shift run) + `Interactor` (E→OverlapSphere→InteractRequested, Tab→JournalRequested); `NpcMarker`; PlayMode RED confirmed; gate green. |
