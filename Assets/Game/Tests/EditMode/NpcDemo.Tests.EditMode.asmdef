@@ -1,7 +1,7 @@
 {
     "name": "NpcDemo.Tests.EditMode",
     "rootNamespace": "NpcDemo.Tests.EditMode",
-    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "NpcDemo.EngineApi", "NpcDemo.Game", "NpcDemo.Presentation", "NpcDemo.Editor"],
+    "references": ["UnityEngine.TestRunner", "UnityEditor.TestRunner", "NpcDemo.EngineApi", "NpcDemo.Game", "NpcDemo.Presentation", "NpcDemo.Editor", "UnityEngine.UI"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

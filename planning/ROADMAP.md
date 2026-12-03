@@ -26,8 +26,8 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Spec: run `scripts\gen-api.ps1`. Add the Newtonsoft reference to the EngineApi asmdef (`overrideReferences` + `Newtonsoft.Json.dll`). If the generated models need generator support files (`AbstractOpenAPISchema`, `ClientUtils`), keep only those; delete the generated client/API classes.
   RED anchor: EditMode `GeneratedDtoTests.DialogueResponse_Deserializes_RecordedPayload` against a payload captured from the live stack into `Assets/Game/Tests/EditMode/Fixtures/`.
   Done when: the project compiles with the generated code; the test passes; `GENERATED_FROM.txt` names the tag.
-- [ ] **G0.3** Prove agent-only verification end to end
-  Files: `Assets/Game/Editor/SceneBuild/SmokeSceneBuilder.cs`, `docs/AGENT_PLAYBOOK.md`
+- [x] **G0.3** Prove agent-only verification end to end
+  Files: `Assets/Game/Editor/SceneBuild/SmokeSceneBuilder.cs`, `Assets/Game/Tests/EditMode/SmokeSceneBuilderTests.cs`, `AgentScripts/SmokeProbe.cs`, `docs/AGENT_PLAYBOOK.md`
   Deps: none
   Spec: an Editor builder creates `Assets/Scenes/Smoke.unity` (camera, light, one capsule, a UI text). Drive it with no human: build scene → Play → `script eval` reads state → screenshot → console check (skill `unity-pipeline`). Write the exact command sequence into `docs/AGENT_PLAYBOOK.md`. If any step cannot be done by CLI, log it in ISSUES and switch to the CoplayDev "MCP for Unity" fallback.
   Done when: the playbook's sequence runs clean twice in a row; the screenshot is attached to the session summary.
@@ -260,3 +260,4 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 |---|---|---|
 | 2026-12-03 | scaffold | Repo, layers, gate, roadmap and skills created (see DECISIONS D-001..D-005). |
 | 2026-12-03 | A0.1 | AssetLab runner: preflight refuses at 2160 MiB live; noop job wrote a 1-triangle GLB + metrics; 10 unit tests. |
+| 2026-12-03 | G0.3 | Smoke scene built by code; playbook sequence (build → Play → frame proof → eval → camera screenshot → console) ran clean twice from the CLI; ISSUE-002 logged. |
