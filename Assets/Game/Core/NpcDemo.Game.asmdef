@@ -1,0 +1,14 @@
+{
+    "name": "NpcDemo.Game",
+    "rootNamespace": "NpcDemo.Game",
+    "references": ["NpcDemo.EngineApi"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

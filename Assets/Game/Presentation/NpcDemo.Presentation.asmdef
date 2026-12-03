@@ -1,0 +1,14 @@
+{
+    "name": "NpcDemo.Presentation",
+    "rootNamespace": "NpcDemo.Presentation",
+    "references": ["NpcDemo.Game", "NpcDemo.EngineApi", "Unity.InputSystem", "Unity.Cinemachine"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

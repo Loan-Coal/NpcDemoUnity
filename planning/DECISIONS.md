@@ -1,0 +1,75 @@
+# Decisions
+
+Ids: `D-NNN` for code/process, `ART-DEC-NNN` for art. Monotonic, never reused. Engine-side decisions live in
+NPCSystem (`planning/DECISIONS.md`, e.g. DEC-374 for this repo's existence).
+
+## D-001: Realistic art, and testing local 3D generation is a goal in itself
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (owner)
+Realistic look. The bake-off measures TRELLIS.2, Hunyuan3D-2.1, SF3D and MPFB2 on our own subjects; overnight
+and weekend runs are acceptable. The art bible is locked only after the source inventory (A1), because several
+sources may be toon-shaded. Without MetaHumans, emotion is carried by tone, body animation and an emotion badge;
+close-ups only for bodies with usable blendshapes.
+
+## D-002: Serial roadmap execution now; the parallel loop later, behind criteria
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (owner)
+Tasks run one per session through `/expand-next`, in the NPCSystem LOOP:QUEUE format (`Deps:`, `Files:`), so the
+queue is loop-ready. NPCSystem's overnight loop (~3,300 lines tied to make, Python and Neo4j) is not ported.
+Re-open when all hold: the gate has been reliable for 20 tasks; scenes are generated; `Library/` is excluded from
+the worker `git clean`; a local Unity Accelerator runs. Each worktree needs its own Library import and editor.
+
+## D-003: Scenes are built from data by Editor builders
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED
+Scene and prefab YAML is merge-hostile and not agent-verifiable. Builders in `Assets/Game/Editor/SceneBuild/`
+regenerate scenes from `Assets/Game/Data/*.json`; tasks change code and data only.
+
+## D-004: One roadmap for code and art; the UE art-roadmap skill is not ported
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED
+Art is track A of `planning/ROADMAP.md`, not a second ART_ROADMAP (one path per concept). The UE skills
+`asset-checks`, `blender-build` and `art-review` are ported as `demo-asset-checks`, `demo-blender-build` and
+`demo-art-review` (project skills; the UE originals stay untouched for the frozen DemoGame).
+
+## D-005: XR game assets are personal-use sources
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (owner)
+Extracted assets are used directly where they fit, otherwise as image-to-3D references. The audience is the
+owner only. Every such asset carries `redistributable: no` in `docs/ASSET_MANIFEST.md`; anything shared beyond
+the owner must first replace them. Raw extractions stay in `ArtSource/raw/` (gitignored).
+
+## D-006: Characters use a hybrid route
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (owner, side session)
+MPFB2 provides the deforming body and the rig. Hunyuan meshes supply clothing, hair and accessories. XR 2D art
+is the likeness and texture reference. Clothing gets its skin weights from the body via Blender Data Transfer.
+Pre-rigged XR meshes are still used directly where they fit.
+
+## D-007: Generators: hosted Hy3D 3.6 for hero pieces, Hunyuan3D-2.1 for local bulk
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (owner, side session)
+Hosted Hy3D 3.6 (free web tier, about 20 generations a day, owner-run) makes hero props and building façades.
+Only our own concept sheets are uploaded, never XR images. Hunyuan3D-2.1 is the only local bulk generator.
+TRELLIS.2 and SF3D are dropped (removed from A0.2, A4.1 and `docs/BAKEOFF.md`); Hy3D 3.6 replaces them as a
+bake-off route.
+
+## D-008: Rigging: MPFB2 game rig or Rigify for humanoids
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (owner, side session)
+Humanoids use the MPFB2 game rig or Rigify, mapped to a Unity Humanoid avatar. UniRig and Puppeteer are only for
+non-humanoids (monsters). AccuRig and Mixamo are dropped (not local or not open).
+
+## D-009: Animation sources, in priority order
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (owner, side session)
+1. Quaternius Universal Animation Library 1 and 2, free Standard packs (CC0).
+2. GVHMR video-to-motion from footage the owner films.
+3. HY-Motion 1.0 text-to-motion (local).
+
+All clips are retargeted through Unity Humanoid. The UAL Source pack ($14.99) is bought only if a needed clip is
+missing.
+
+## D-010: Environment: CC0 first, tileables on large surfaces
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (owner, side session)
+CC0 first: Poly Haven for models, HDRIs and textures; ambientCG for tileable materials. Tileable materials go on
+large surfaces; generated textures only on single objects. A separate session catalogues free assets into
+`docs/FREE_ASSET_CANDIDATES.md`; that file is owned by that session and is not edited here.
+
+## D-011: Engine-free tasks no longer wait for the first engine release
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (owner)
+`engine-v0.1.0` (G0.1) will not exist for a while, so Unity-only work is unblocked: G0.3 (agent-only
+verification) → `Deps: none`; G2.1 keeps `Deps: G0.3`; G1.2 is split into G1.2a (SafeEnum and its tests, no
+generated DTOs, `Deps: none`) and G1.2b (the fallback line on timeout or engine-down, `Deps: G1.1`). Every task
+that calls the engine or uses generated DTOs stays behind G0.2.

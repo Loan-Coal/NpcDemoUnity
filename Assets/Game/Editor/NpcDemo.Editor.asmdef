@@ -1,0 +1,14 @@
+{
+    "name": "NpcDemo.Editor",
+    "rootNamespace": "NpcDemo.Editor",
+    "references": ["NpcDemo.Presentation", "NpcDemo.Game", "NpcDemo.EngineApi"],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

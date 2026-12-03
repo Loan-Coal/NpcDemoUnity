@@ -1,0 +1,7 @@
+{
+  "baseUrl": "http://127.0.0.1:8000",
+  "apiKey": "<copy API_KEY_SECRET from the release worktree .env>",
+  "playerId": "player_demo",
+  "dialogueTimeoutSeconds": 30,
+  "healthTimeoutSeconds": 3
+}
