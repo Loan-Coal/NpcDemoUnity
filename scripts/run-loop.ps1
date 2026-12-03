@@ -36,7 +36,7 @@ for ($i = 1; $i -le $MaxTasks; $i++) {
     $out = claude -p '/demo-next --auto' --output-format stream-json --verbose --permission-mode default `
         --settings $LoopSettings 2>&1 | Write-Transcript $transcript
     $res = $out | Where-Object { $_ -like '{"type":"result"*' } | Select-Object -Last 1 | ConvertFrom-Json
-    $last = "$($res.result -split "`n" | Where-Object { $_.Trim() } | Select-Object -Last 1)".Trim()
+    $last = "$($res.result -split "`n" | Where-Object { $_.Trim() } | Select-Object -Last 1)".Trim().Trim([char[]]'`*_- ')
     if ($last -match $StatusRe) { $status = $Matches[1]; $detail = $Matches[2].Trim() }
     else { $status = 'HALT'; $detail = "no status line (last: $last)" }
     $denied = @($res.permission_denials | ForEach-Object { $_.tool_name })

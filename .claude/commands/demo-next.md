@@ -21,6 +21,10 @@ with these overrides:
 - **RED:** `unity test . --mode EditMode --filter <Name> --output .testreports/red.xml`, then Read
   `.testreports/red.xml` (gitignored; leave it there, don't delete it).
 - **Gate:** exactly `powershell -NoProfile -File scripts/check.ps1` (it runs in batch).
+- **One command per call:** no `cd`, no `&&`, `;` or multi-line chains (they match no allow rule). The
+  working directory is already the repo root.
+- **Done-when is literal:** before ticking, quote the task's `Done when` and point to the test that does exactly
+  that. If a test only approximates it, finish it or `HALT done-when not met: <why>`.
 - **Git:** run plain `git …` from the repo root, never `git -C`. Read-only `git log/show/ls-files/ls-tree/
   rev-parse/status/diff` are allowed; nothing that rewrites history.
 - **Stop conditions of §1.3** (engine ISSUE, package, ProjectSettings) → `HALT <reason>`; write nothing outside
@@ -31,7 +35,7 @@ with these overrides:
 - On success the tree must be clean after the one commit: stage every file the task created.
 - The **last line** of the final message is exactly one of:
   `AUTO_STATUS: TASK_COMPLETE <id>` | `AUTO_STATUS: OWNER_RUN <id>` | `AUTO_STATUS: HALT <reason>`
-  (reason on one line, no backticks). Nothing may follow it.
+  (plain text: no backticks, bold or list marker; reason on one line). Nothing may follow it.
 
 ## 1. Pick and orient
 1. Read `CLAUDE.md`, then the LOOP:QUEUE fence of `planning/ROADMAP.md`. A task is **ready** when it is `[ ]`
