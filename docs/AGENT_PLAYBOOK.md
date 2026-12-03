@@ -1,7 +1,7 @@
 # Agent playbook: verifying Unity with no human
 
 How an agent builds, plays, inspects and screenshots this project from the command line. Proven in G0.3
-(2026-12-03, Unity 6000.6.12f1, Unity CLI 1.2.0, `com.unity.pipeline` 1.0.1). `/expand-next` uses this
+(2026-12-03, Unity 6000.6.12f1, Unity CLI 1.2.0, `com.unity.pipeline` 1.0.1). `/demo-next` uses this
 sequence for every visual change.
 
 ## Preconditions

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(./.claude/**)",
+      "Edit(./scripts/run-loop.ps1)",
+      "Edit(./scripts/loop.settings.json)",
+      "Edit(./scripts/check.ps1)",
+      "Edit(./docs/FREE_ASSET_CANDIDATES.md)"
+    ]
+  }
+}

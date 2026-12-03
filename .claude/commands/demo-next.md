@@ -2,10 +2,30 @@
 description: Implement exactly ONE open task from planning/ROADMAP.md (Unity demo) with strict TDD, scripts/check.ps1 as the gate, one commit, tick the box. Stops at Owner-run tasks and prints the owner's instructions.
 ---
 
-# /expand-next (NpcDemoUnity)
+# /demo-next (NpcDemoUnity)
 
 One task per session. The task block in `planning/ROADMAP.md` is the spec; this command holds no task knowledge.
 `$ARGUMENTS` may name a task id (`G1.2`) or a track (`A`); default: the first ready task in track G.
+
+## Headless mode (`--auto` in `$ARGUMENTS`)
+Run by `scripts/run-loop.ps1` with the Unity Editor **closed** and nobody watching. Everything below applies,
+with these overrides:
+- **Never ask a question.** Where this command would ask or stop for a human, end with `HALT` instead.
+- **Pick** the first ready G task that (a) does not depend, directly or through its deps, on G0.1 or G0.2
+  (no live engine, no generated DTOs), (b) has no `Owner-run:` line, and (c) whose `Done when` needs no
+  screenshot, live run or open Editor. Skip the others. If no task qualifies but a ready task (either track)
+  is `Owner-run`, end with `OWNER_RUN <first such id>` after printing its steps; otherwise
+  `HALT no ready auto task`.
+- **Editor closed:** RED runs use `unity test <repo> --mode EditMode --filter <Name> --output
+  %LOCALAPPDATA%\NpcDemoUnity\reports\red.xml`; the gate runs in batch. Do not use `unity command` or the
+  playbook. `unity` lives in `%LOCALAPPDATA%\Unity\bin` (the runner puts it on PATH).
+- **Stop conditions of §1.3** (D-NNN proposal, engine ISSUE, package, ProjectSettings) → `HALT <reason>`;
+  write nothing outside this repo.
+- **Red gate you cannot fix** in this session → leave the work uncommitted and `HALT gate red: <step>`.
+- On success the tree must be clean after the one commit: stage every file the task created.
+- The **last line** of the final message is exactly one of:
+  `AUTO_STATUS: TASK_COMPLETE <id>` | `AUTO_STATUS: OWNER_RUN <id>` | `AUTO_STATUS: HALT <reason>`
+  (reason on one line, no backticks). Nothing may follow it.
 
 ## 1. Pick and orient
 1. Read `CLAUDE.md`, then the LOOP:QUEUE fence of `planning/ROADMAP.md`. A task is **ready** when it is `[ ]`

@@ -54,4 +54,4 @@ before every commit. `-Live` adds the live smoke test against the running releas
 - Blender MCP for modelling and cleanup (skills `demo-blender-build`, `demo-asset-checks`).
 - Generation lab: `..\AssetLab` (separate repo). A night runs the NPCSystem loop, the demo stack **or**
   generation, never two: 12 GB of VRAM.
-- One task per session: `/expand-next`.
+- One task per session: `/demo-next`.

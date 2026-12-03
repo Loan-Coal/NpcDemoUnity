@@ -1,6 +1,6 @@
 # NpcDemoUnity — Roadmap (full v1)
 
-**How to use:** one task per session with `/expand-next`. It picks the first open task whose `Deps:` are all
+**How to use:** one task per session with `/demo-next`. It picks the first open task whose `Deps:` are all
 ticked, by default from track G. Track A is mostly `Owner-run` (you judge the art) or overnight generation in
 `..\AssetLab`. The detail lives here so a session loads one task, not the whole design.
 
@@ -8,7 +8,7 @@ ticked, by default from track G. Track A is mostly `Owner-run` (you judge the ar
 **Format** (linted by `scripts/check_roadmap.py`, part of the gate):
 - every open task has `Deps:` (`none` allowed; task or phase ids) and `Files:` (backticked paths);
 - no task in G0–G6 may depend on track A: the greybox never waits for art;
-- `Owner-run:` = a human step; `/expand-next` stops and prints the instructions instead of doing it.
+- `Owner-run:` = a human step; `/demo-next` stops and prints the instructions instead of doing it.
 
 Two tracks run in parallel in *your* time: track G in sessions, track A overnight/weekends. They meet at G7/G8.
 

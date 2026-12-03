@@ -73,3 +73,19 @@ large surfaces; generated textures only on single objects. A separate session ca
 verification) → `Deps: none`; G2.1 keeps `Deps: G0.3`; G1.2 is split into G1.2a (SafeEnum and its tests, no
 generated DTOs, `Deps: none`) and G1.2b (the fallback line on timeout or engine-down, `Deps: G1.1`). Every task
 that calls the engine or uses generated DTOs stays behind G0.2.
+
+## D-012: `/demo-next`, its headless `--auto` mode and the serial loop runner
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (owner)
+- The project command is renamed `/expand-next` → `/demo-next`: a global `~/.claude/commands/expand-next.md`
+  (the project harness) shadowed it. D-002's wording predates the rename.
+- `/demo-next --auto` never asks a question. It picks the first ready G task that does not depend on G0.1/G0.2,
+  has no `Owner-run:` line and needs no live Editor, and ends with exactly one line:
+  `AUTO_STATUS: TASK_COMPLETE <id>` | `AUTO_STATUS: OWNER_RUN <id>` | `AUTO_STATUS: HALT <reason>`.
+- `scripts/run-loop.ps1` runs fresh `claude -p "/demo-next --auto"` sessions one after another (D-002: no
+  parallelism) with the Unity Editor closed. It stops on HALT, OWNER_RUN, a red gate it re-runs itself, a dirty
+  tree, or `-MaxTasks` (default 3), and appends one row per task to `planning/LOOP_LOG.md` (uncommitted).
+- Permissions: `.claude/settings.json` allowlists only what tasks need (unity test/status, git add/commit/status/
+  diff, `py -3.12` roadmap lint and tests, the gate script, Read/Edit in the repo) and denies history rewrites,
+  `ProjectSettings/`, `Packages/`, generated DTOs, the asset-candidates file and sibling repos. Self-protection
+  (`.claude/`, the runner, its settings, `check.ps1`) lives in `scripts/loop.settings.json`, loaded only by the
+  headless sessions, so interactive sessions can still maintain the loop. Never `--dangerously-skip-permissions`.
