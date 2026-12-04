@@ -235,7 +235,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Done when: unit tests parse every smoke job and the compose services they name; `VERSIONS.md` lists the pinned commits and images.
 - [ ] **A0.2b** Run the GPU smoke
   Files: `../AssetLab/docs/VERSIONS.md`
-  Deps: A0.2a
+  Deps: A0.2a, A8.1
   Owner-run: before bed, one command beside the loop: `python ..\AssetLab\run_queue.py ..\AssetLab\queue\smoke` (it waits for the GPU lock, builds the images once, runs each job). Hosted Hy3D 3.6 is not part of the lab (D-007).
   Done when: each model produced a GLB (or an image, for ComfyUI), or has an ISSUE explaining why it cannot run on sm_120 in Docker; `VERSIONS.md` records CUDA, driver, peak VRAM and whether offload was needed.
 - [ ] **A0.3** Blender MCP registered and MPFB2 installed
@@ -317,8 +317,8 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Done when: the file is committed.
 - [ ] **A6.4b** Every inbox drawing through recipe A, unattended
   Files: `../AssetLab/recipes/char_from_2d.json`, `Assets/Art/Characters/`, `docs/ASSET_MANIFEST.md`, `docs/BAKEOFF.md`
-  Deps: A6.4a, A6.2, A7.2, A7.3, G7.1
-  Spec: each drawing in `ArtSource/inbox/characters/` without a run gets `new` + `run` (headless body from recipe presets, auto-gates) and is promoted under its npc_id.
+  Deps: A6.4a, A6.2, A7.2, A7.3, G7.1, A8.5
+  Spec: each drawing in `ArtSource/inbox/characters/` without a run gets `new` + `run` (body by the route ART-DEC-003 accepted; recipe presets if it was rejected; auto-gates) and is promoted under its npc_id.
   Done when: promoted and passing G7.1; renders in `planning/REVIEW.md`; hand-work minutes (0 unless you redo a step) in `docs/BAKEOFF.md`.
 - [ ] **A6.5** GPU step kind for the pipeline
   Files: `../AssetLab/pipeline/executors/gpu.py`, `../AssetLab/tests/test_gpu_executor.py`
@@ -380,6 +380,34 @@ Goal: AssetLab runs a whole recipe with no one at the keyboard; you review one p
   Spec: the lock of NPCSystem DEC-376: `%LOCALAPPDATA%\hackathons\gpu.lock`, a directory holding the holder's Windows pid (+ `owner`); a dead pid is reclaimed; a pid-less dir younger than 30 s is held. `gpu_preflight` drops the `npcsystem-*` container check (those containers hold no VRAM) and keeps the VRAM baseline; GPU work waits for the lock (timeout) instead of refusing. `run_queue.py` uses it and stops crashing when nvidia-smi fails (ISSUE-A001).
   Done when: unit tests mirror NPCSystem's (exclusive while alive, dead pid reclaimed, release leaves another's lock) and cover the wait timeout.
 
+### Phase A8 — Body from the drawing (ART-DEC-003)
+Goal: the drawing sets the body, with no slider work. Two routes are scored on Rino; the owner picks one.
+- [ ] **A8.1** StdGEN and AniGen service images and smoke jobs
+  Files: `../AssetLab/services/stdgen/`, `../AssetLab/services/anigen/`, `../AssetLab/compose.yaml`, `../AssetLab/queue/smoke/`, `../AssetLab/docs/VERSIONS.md`
+  Deps: A7.5
+  Spec: pinned Dockerfiles (sm_120 wheels, low-VRAM/offload on, 12 GB) for StdGEN (prefer StdGEN++ if its code is public by then; record which) and AniGen (VAST-AI). One smoke job each on Rino's prepped drawing (`runs/rino-s-swim-20261204-110122/01_prep`), taking the GPU lock. `VERSIONS.md` records each repo's commit and licence (AniGen: MIT core, `extensions/CUBVH` non-commercial; StdGEN: as found). A licence that forbids personal use → `HALT A8.1 licence: <model>`.
+  Done when: unit tests parse both smoke jobs and the services they name; `VERSIONS.md` has both rows.
+- [ ] **A8.2** Route B: fit the MPFB body to a reference mesh
+  Files: `../AssetLab/blender/steps/fit_body.py`, `../AssetLab/tests/test_fit_body.py`
+  Deps: A7.2
+  Spec: a headless Blender step taking a body-only mesh in A-pose (StdGEN's body layer) and solving MPFB's macros and height so the MPFB body matches it: scale by height, then least-squares on measurements (shoulder, chest, waist, hip widths and depths, arm and leg lengths, head size) at fixed height ratios. Writes the solved params for 02_body and a residual per measurement.
+  Done when: test: an MPFB body built from known non-default macros, exported as the target, is fitted from defaults to every measurement within 2 % of height; the residuals are in the step's metrics.
+- [ ] **A8.3** Route A: AniGen's rig to a Unity Humanoid
+  Files: `../AssetLab/blender/steps/anigen_humanoid.py`, `../AssetLab/tests/test_anigen_humanoid.py`
+  Deps: A8.1, A0.2b, G7.1
+  Spec: map AniGen's generated skeleton onto Unity's Humanoid bones (by chain topology and position, not names), keep its skin weights, export with the locked FBX settings. No face shapes (background NPCs and animals only).
+  Done when: Rino's AniGen GLB from the A0.2b smoke passes G7.1's Humanoid check and plays the UAL clips, or the test reports which required bones cannot be mapped and the task records that in `docs/BAKEOFF.md`.
+- [ ] **A8.4** The body bake-off on Rino
+  Files: `../AssetLab/recipes/char_from_2d.json`, `docs/BAKEOFF.md`, `planning/REVIEW.md`
+  Deps: A8.2, A8.3, A6.5, A7.3
+  Spec: route B = a `gpu` StdGEN step → `fit_body` → recipe A 02–07; route A = AniGen → A8.3. Both on Rino's drawing, beside her approved hand-shaped body (the baseline). Each gets a BAKEOFF row: G7.1 pass, deformation at the ROM markers, wall time, peak VRAM, hand-work minutes (0 expected), an empty owner-score column.
+  Done when: both rows filled; stills (drawing | baseline | route B | route A, front and side, plus ROM frames) in `docs/review/A8.4/`; a REVIEW.md line asks for the scores.
+- [ ] **A8.5** Pick the body route
+  Files: `planning/DECISIONS.md`
+  Deps: A8.4
+  Owner-run: score the A8.4 rows; accept route B, route A (and for which NPCs), or neither (ART-DEC-003).
+  Done when: ART-DEC-003 is ACCEPTED or REJECTED with the route named.
+
 <!-- LOOP:QUEUE end -->
 
 ## Session log
@@ -395,3 +423,4 @@ Goal: AssetLab runs a whole recipe with no one at the keyboard; you review one p
 | 2026-12-04 | plan | D-015/D-016, ART-DEC-001/002: art lands here (LFS), engine-free tasks run before the release (G7–G10 split), village exterior (G2.4), world-pipeline slice phase A6. |
 | 2026-12-04 | A6.1 | Git LFS tracks fbx/blend/png/jpg/tga/exr/psd/wav/ogg; a staged FBX became a pointer; URP.png renormalised to LFS. |
 | 2026-12-04 | plan | D-017: every engine-free task gets a loop-provable Done-when (tests or rendered stills in `docs/review/`); owner steps isolated as Owner-run (A0.2b, A6.4a, A6.10); new phase A7 makes the AssetLab pipeline run unattended. |
+| 2026-12-04 | plan | ART-DEC-003: phase A8 scores StdGEN → MPFB fit against AniGen alone on Rino; NPC #2 waits for the pick; one owner smoke run covers all four models. |

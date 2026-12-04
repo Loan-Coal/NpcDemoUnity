@@ -146,6 +146,19 @@ The Quaternius Medieval Village MegaKit (CC0, stylised low-poly, 176 pieces) is 
 - **Ground and vegetation** come from CC0 tileables and Poly Haven models first, and are generated only for gaps (recipe D).
 Risk: stylised proportions survive realistic materials. The slice (one street corner) shows whether that's acceptable before any bulk work.
 
+## ART-DEC-003: The body comes from the drawing, not from sliders (experiment)
+**Date:** 2026-12-04 · **Status:** 🧪 EXPERIMENT (owner), decided by A8.5
+MPFB never reads the drawing: today someone shapes 02_body by eye. Two routes remove that, scored on Rino (A8.4):
+- **Route B, StdGEN → MPFB fit (main candidate):** StdGEN is trained on anime characters and returns body, clothes
+  and hair as separate layers in A-pose, so the MPFB macros are fitted to the bare body, not the outfit. MPFB keeps
+  what made Rino pass in Unity: the Humanoid rig, 67 face shapes and separate clothes. StdGEN's clothes and hair
+  layers may later replace library pieces (not in scope).
+- **Route A, AniGen alone:** one image → mesh, skeleton and skin weights, no MPFB. No face shapes and a generated
+  skeleton to remap, so it is aimed at background villagers and animals (MPFB makes only people).
+- **Dropped: AniGen → MPFB fit.** It discards AniGen's rig, and its fused, clothed mesh measures the outfit, not the body.
+Both need a full-body drawing; clothed is fine. Not used: DRiVE (no confirmed official code release), SMPL-X fitting
+(made for photos, research licence). Licences go in AssetLab `VERSIONS.md`; outputs stay personal-use.
+
 ## D-017: The loop runs unattended all night, beside the NPCSystem loop, and may work in AssetLab
 **Date:** 2026-12-04 · **Status:** ✅ ACCEPTED (owner) · amends D-002, D-012
 The owner reviews once in the morning and asks for small redos, rather than being needed at every stage.
