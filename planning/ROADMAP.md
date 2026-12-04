@@ -287,7 +287,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 
 ### Phase A6 — World-pipeline slice (D-015, D-016, ART-DEC-002)
 Goal: prove on one street corner that every kind of asset goes through the pipeline into this project, then bulk (A5).
-- [ ] **A6.1** Git LFS for art binaries
+- [x] **A6.1** Git LFS for art binaries
   Files: `.gitattributes`
   Deps: none
   Spec: LFS for `*.fbx *.blend *.png *.jpg *.tga *.exr *.psd *.wav *.ogg`; keep the managed Unity merge block.
@@ -347,3 +347,4 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
 | 2026-12-03 | G2.2 | `PlayerController` (Input System, WASD+shift run) + `Interactor` (E→OverlapSphere→InteractRequested, Tab→JournalRequested); `NpcMarker`; PlayMode RED confirmed; gate green. |
 | 2026-12-03 | ISSUE-003 | Rewrote `InteractorTests` with `InputTestFixture` + `KeyboardState` events; added out-of-range and walking-into-range tests; gate green. |
 | 2026-12-04 | plan | D-015/D-016, ART-DEC-001/002: art lands here (LFS), engine-free tasks run before the release (G7–G10 split), village exterior (G2.4), world-pipeline slice phase A6. |
+| 2026-12-04 | A6.1 | Git LFS tracks fbx/blend/png/jpg/tga/exr/psd/wav/ogg; a staged FBX became a pointer; URP.png renormalised to LFS. |
