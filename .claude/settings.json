@@ -37,7 +37,8 @@
       "PowerShell(py -3.12 scripts/check_roadmap.py*)",
       "PowerShell(py -3.12 -m unittest *)",
       "PowerShell(powershell -NoProfile -File scripts/check.ps1*)",
-      "PowerShell(powershell -NoProfile -File scripts\\check.ps1*)"
+      "PowerShell(powershell -NoProfile -File scripts\\check.ps1*)",
+      "Edit(../AssetLab/**)"
     ],
     "deny": [
       "Bash(git push*)",
@@ -52,8 +53,7 @@
       "Edit(./ProjectSettings/**)",
       "Edit(./Packages/**)",
       "Edit(./Assets/Game/EngineApi/Generated/**)",
-      "Edit(./docs/FREE_ASSET_CANDIDATES.md)",
-      "Edit(../**)"
+      "Edit(./docs/FREE_ASSET_CANDIDATES.md)"
     ]
   }
 }

@@ -86,8 +86,8 @@ that calls the engine or uses generated DTOs stays behind G0.2.
   tree, or `-MaxTasks` (default 3), and appends one row per task to `planning/LOOP_LOG.md` (uncommitted).
 - Permissions: `.claude/settings.json` allowlists only what tasks need (unity test/status, git add/commit/status/
   diff, `py -3.12` roadmap lint and tests, the gate script, Read/Edit in the repo) and denies history rewrites,
-  `ProjectSettings/`, `Packages/`, generated DTOs, the asset-candidates file and sibling repos. Self-protection
-  (`.claude/`, the runner, its settings, `check.ps1`) lives in `scripts/loop.settings.json`, loaded only by the
+  `ProjectSettings/`, `Packages/`, generated DTOs, the asset-candidates file. Self-protection
+  (`.claude/`, the runner, its settings, `check.ps1`) and the sibling-repo deny (`Edit(../**)`, moved there by D-014's session) live in `scripts/loop.settings.json`, loaded only by the
   headless sessions, so interactive sessions can still maintain the loop. Never `--dangerously-skip-permissions`.
 
 ## D-013: Scene-builder idempotency is content-equal, not byte-identical
@@ -99,3 +99,15 @@ fragile to drive headless. `WorldSceneBuilderTests.Rebuild_Produces_Identical_Co
 canonical signature (hierarchy + component full-type names + localPosition/euler/scale + BoxCollider trigger/size/
 centre). Generated scenes (`Thornfield.unity`) are therefore not committed as task artifacts; the builder
 regenerates them on demand. Resolves ISSUE-002.
+
+## D-014: Clothing and hair come from MPFB, not Hunyuan (amends D-006)
+**Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (owner, AssetLab pipeline review)
+Hunyuan3D-2.1 gives one closed, thick solid per image, in the drawing's proportions and with baked lighting. A
+garment made that way needs the full post-chain plus shrinkwrap, Data Transfer and manual poke-through cleanup, and
+still clips when it deforms. Clothing therefore uses, in order: (1) an MPFB/MakeHuman library garment re-textured
+from the 2D art, then (2) a garment derived from the body (select body faces → MPFB MakeClothes; suits swimsuits,
+leggings, tight tops). (3) Hunyuan only for **rigid accessories** (hats, belts, bags, jewellery, weapons) and the
+rare garment with no library match. Hair uses MPFB/MakeHuman hair-card assets, never a Hunyuan solid. Proxies
+follow the body's shape keys and carry delete-groups, which removes most fitting work. The owner installs the
+MakeHuman system-asset pack (CC0) when clothing work starts. The owner judges generated-asset quality by eye in
+Blender; agents don't view outputs.
