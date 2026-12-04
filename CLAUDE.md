@@ -52,6 +52,7 @@ before every commit. `-Live` adds the live smoke test against the running releas
 ## Tooling
 - Unity CLI: `unity` (skills `unity-cli`, `unity-pipeline`). Always pass `--project-path`.
 - Blender MCP for modelling and cleanup (skills `demo-blender-build`, `demo-asset-checks`).
-- Generation lab: `..\AssetLab` (separate repo). A night runs the NPCSystem loop, the demo stack **or**
-  generation, never two: 12 GB of VRAM.
+- Generation lab: `..\AssetLab` (separate repo; the loop may work there, D-017). The 12 GB GPU is shared through
+  one lock (`%LOCALAPPDATA%\hackathons\gpu.lock`, NPCSystem DEC-376): NPCSystem's Ollama and AssetLab's GPU
+  steps take turns; the demo loop (CPU) runs beside either. The demo engine stack never runs on an NPCSystem night.
 - One task per session: `/demo-next`.

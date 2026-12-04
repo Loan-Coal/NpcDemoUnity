@@ -145,3 +145,21 @@ The Quaternius Medieval Village MegaKit (CC0, stylised low-poly, 176 pieces) is 
   to the original's bbox and pivot (recipe C `prop_regen`). Each prop is scored against its Poly Haven CC0 equivalent.
 - **Ground and vegetation** come from CC0 tileables and Poly Haven models first, and are generated only for gaps (recipe D).
 Risk: stylised proportions survive realistic materials. The slice (one street corner) shows whether that's acceptable before any bulk work.
+
+## D-017: The loop runs unattended all night, beside the NPCSystem loop, and may work in AssetLab
+**Date:** 2026-12-04 · **Status:** ✅ ACCEPTED (owner) · amends D-002, D-012
+The owner reviews once in the morning and asks for small redos, rather than being needed at every stage.
+- **Runner** (`scripts/run-loop.ps1`): a per-session timeout with a process-tree kill; stale Unity lockfile, orphan
+  batch Unity and `.git/index.lock` cleared before each task; TASK_COMPLETE believed only with a new commit naming the
+  id, a ticked box and a green gate (AssetLab's tests too when it changed); a failed task (HALT, unproven, timeout)
+  is stashed and skipped and the night goes on (stop after 3 failures in a row); a usage limit sleeps until the
+  named reset (both loops share one Claude account); BelowNormal priority; ends at `-StopAt`, `-MaxTasks`, an empty
+  queue or a red HEAD. Covered by `scripts/test_run_loop.py` with a fake `claude`.
+- **Picking:** either track, file order, skipping Owner-run tasks and tonight's failures; `OWNER_RUN` only when
+  nothing else is left. Visual checks are PNGs rendered by code into `docs/review/<id>/`, listed in
+  `planning/REVIEW.md` for the morning review.
+- **AssetLab:** sessions get `--add-dir ../AssetLab`, its tests and `git -C ../AssetLab` add/commit (AssetLab first,
+  then the tick here). The sibling deny is now explicit: `../NPCSystem*`, `../npc-engine-release`, `../DemoGame`
+  (the NPCSystem loop stops its night when its worktrees change).
+- **GPU:** one lock shared with NPCSystem (DEC-376) and AssetLab; replaces CLAUDE.md's "never two" rule.
+- **Gate reports** move to `Logs/gate/` (gitignored, readable by sessions); a batch failure prints the failing tests.

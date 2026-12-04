@@ -5,14 +5,15 @@
   Project closed  -> `unity test` starts its own batch Editor per mode (a compile error fails the run, exit 6).
   Project open    -> `unity recompile` against the open Editor, then the tests run inside it through the
                      Pipeline package. The open Editor must not be in Play mode.
-  Reports go outside the repo (%LOCALAPPDATA%\NpcDemoUnity\reports) so `--affected` stays accurate.
+  Reports and Unity logs go to Logs/gate/ (gitignored) so a headless session can read why a run failed;
+  a batch failure also prints the failing tests.
   -Live adds the live smoke tests (category "Live") against the running release stack.
   -Fast runs EditMode only (inner loop); a commit needs the full gate.
 #>
 param([switch]$Live, [switch]$Fast)
 $ErrorActionPreference = 'Stop'
 $Root    = Split-Path $PSScriptRoot -Parent
-$Reports = Join-Path $env:LOCALAPPDATA 'NpcDemoUnity\reports'
+$Reports = Join-Path $Root 'Logs/gate'
 $TestTimeoutSec = 900
 New-Item -ItemType Directory -Force $Reports | Out-Null
 $failures = @()
@@ -50,13 +51,22 @@ function Invoke-OpenEditorTests([string]$mode) {
     $global:LASTEXITCODE = if ($s.summary.failed -gt 0) { 8 } else { 0 }   # total 0 = no PlayMode tests yet
 }
 
+function Show-Failures([string]$xml) {
+    if (-not (Test-Path $xml)) { return }
+    ([xml](Get-Content $xml -Raw)).SelectNodes("//test-case[@result='Failed']") |
+        ForEach-Object { Write-Host "FAIL $($_.fullname): $($_.failure.message.'#cdata-section')" }
+}
+
 if ($editorOpen) {
     Invoke-Step 'compile (open Editor)' { unity recompile --project-path $Root --strict }
     foreach ($m in $modes) { Invoke-Step "$m tests (open Editor)" { Invoke-OpenEditorTests $m } }
 } else {
     foreach ($m in $modes) {
         Invoke-Step "$m tests (batch)" {
-            unity test $Root --mode $m --timeout $TestTimeoutSec --output (Join-Path $Reports "$m.xml")
+            unity test $Root --mode $m --timeout $TestTimeoutSec --output (Join-Path $Reports "$m.xml") -- -logFile (Join-Path $Reports "$m.log")
+            $code = $LASTEXITCODE
+            Show-Failures (Join-Path $Reports "$m.xml")
+            $global:LASTEXITCODE = $code
         }
     }
     if ($Live) {

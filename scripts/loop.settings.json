@@ -6,7 +6,14 @@
       "Edit(./scripts/loop.settings.json)",
       "Edit(./scripts/check.ps1)",
       "Edit(./docs/FREE_ASSET_CANDIDATES.md)",
-      "Edit(../**)"
+      "Edit(./scripts/fake_claude.py)",
+      "Edit(./scripts/test_run_loop.py)",
+      "Edit(../NPCSystem*/**)",
+      "Edit(../npc-engine-release/**)",
+      "Edit(../DemoGame/**)",
+      "Edit(../AssetLab/config/pipeline.json)",
+      "Bash(git stash*)",
+      "PowerShell(git stash*)"
     ]
   }
 }
