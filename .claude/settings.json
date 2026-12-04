@@ -50,6 +50,7 @@
       "Bash(git mv *)",
       "Bash(git rm *)",
       "Bash(python -m unittest discover -s ../AssetLab -t ../AssetLab*)",
+      "Bash(python ../AssetLab/al.py *)",
       "PowerShell(git -C ../AssetLab status*)",
       "PowerShell(git -C ../AssetLab diff*)",
       "PowerShell(git -C ../AssetLab log*)",
@@ -59,7 +60,8 @@
       "PowerShell(git -C ../AssetLab commit *)",
       "PowerShell(git mv *)",
       "PowerShell(git rm *)",
-      "PowerShell(python -m unittest discover -s ../AssetLab -t ../AssetLab*)"
+      "PowerShell(python -m unittest discover -s ../AssetLab -t ../AssetLab*)",
+      "PowerShell(python ../AssetLab/al.py *)"
     ],
     "deny": [
       "Bash(git push*)",
