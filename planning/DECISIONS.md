@@ -111,3 +111,37 @@ rare garment with no library match. Hair uses MPFB/MakeHuman hair-card assets, n
 follow the body's shape keys and carry delete-groups, which removes most fitting work. The owner installs the
 MakeHuman system-asset pack (CC0) when clothing work starts. The owner judges generated-asset quality by eye in
 Blender; agents don't view outputs.
+
+## D-015: Art lands in NpcDemoUnity; binaries in Git LFS
+**Date:** 2026-12-04 · **Status:** ✅ ACCEPTED (owner)
+Approved AssetLab outputs are promoted into `Assets/Art/<Kind>/<id>/` (Characters, Animation, Modular, Props, Ground,
+Vegetation) with a manifest row, and are checked there by NpcDemoUnity's own import checks (G7.1, G8.0). No side Unity
+projects: the scratch `AssetLab/scratch/UnityHumanoidCheck` is ported into G7.1 and deleted once Rino passes in this
+project. Art binaries (`*.fbx *.blend *.png *.jpg *.tga *.exr *.psd *.wav *.ogg`) are tracked by Git LFS. Unity locks a
+project to one Editor: batch checks need the Editor closed, otherwise they drive the running Editor (`unity-pipeline`).
+
+## D-016: Everything that does not need the engine runs before the release (amends D-011, G6.2)
+**Date:** 2026-12-04 · **Status:** ✅ ACCEPTED (owner)
+The old rule "no art integration (G7+) before the greybox gate G6.2" is dropped. A task waits for G0.1/G0.2 (or a task
+behind them) only if it calls the engine or uses generated DTOs. Mixed tasks are split into an engine-free part and an
+engine part (G7.2, G7.3, G8.2, G9.1). The roadmap lint's R4 still holds: the greybox never waits for art.
+The owner's goal: prove that the pipeline can build the whole world (several villages, many NPCs), then build it, tie
+the seed to it, release the engine and code the rest of the game.
+
+## ART-DEC-001: A village exterior joins the four sets
+**Date:** 2026-12-04 · **Status:** ✅ ACCEPTED (owner)
+Beyond design phase 8 (tavern, back room, market square, barracks), the world gets an outdoor village that joins the
+sets: streets, houses, ground and vegetation. `layout.json` gains a village id per location, so further villages are
+data (task G2.4).
+
+## ART-DEC-002: MegaKit to realistic, split by kind of asset (experiment)
+**Date:** 2026-12-04 · **Status:** 🧪 EXPERIMENT (owner), decided by the slice (A6.9)
+The Quaternius Medieval Village MegaKit (CC0, stylised low-poly, 176 pieces) is the layout source, made realistic:
+- **Modular pieces** (walls, roofs, floors, doors, windows) keep their geometry, so the grid and the snapping edges
+  survive. Headless Blender bevels them, sets weighted normals and world-space UVs at a fixed texel density, and puts
+  ambientCG / Poly Haven PBR sets on them (recipe B `realify_modular`). Regenerating these pieces with Hunyuan would break
+  the grid and the seams, and would bake lighting in (D-010).
+- **Props** are regenerated with AI: a turntable render → ComfyUI img2img → Hunyuan3D-2.1 shape and paint → post-chain → fit
+  to the original's bbox and pivot (recipe C `prop_regen`). Each prop is scored against its Poly Haven CC0 equivalent.
+- **Ground and vegetation** come from CC0 tileables and Poly Haven models first, and are generated only for gaps (recipe D).
+Risk: stylised proportions survive realistic materials. The slice (one street corner) shows whether that's acceptable before any bulk work.
