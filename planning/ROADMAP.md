@@ -12,6 +12,9 @@ ticked, by default from track G. Track A is mostly `Owner-run` (you judge the ar
 
 Two tracks run in parallel in *your* time: track G in sessions, track A overnight/weekends. They meet at G7/G8.
 **D-016:** every task that does not call the engine runs before the release; only engine-bound tasks wait for G0.1/G0.2.
+**D-017:** the loop runs unattended. A loop task's `Done when` is proven by tests; anything to look at is rendered by code into
+`docs/review/<id>/` and listed in `planning/REVIEW.md`. You review that list in the morning and ask for small redos.
+`Owner-run:` is kept for what only you can do; it never blocks unrelated tasks.
 
 <!-- LOOP:QUEUE start -->
 
@@ -141,22 +144,22 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Deps: A6.1
   Spec: an AssetPostprocessor + check for `Assets/Art/Characters/`, ported from `../AssetLab/unity_check/HumanoidCheck.cs`: valid Humanoid avatar and bone map, blend shapes recorded, ≤ 4 bones per vertex, URP Lit (or the bible's shared skin/hair shader), triangle budget from `docs/ART_BIBLE.md`; plays UAL clips with the Animator on AlwaysAnimate (a batch Editor has no camera). The UAL1/UAL2 Unity FBXs move to `Assets/Art/Animation/` with manifest rows. `run_check.py` targets this project (batch if the Editor is closed, `unity-pipeline` otherwise).
   RED anchor: `CharacterImportCheckTests.Generic_Rig_Is_Rejected`.
-  Done when: Rino imports clean with the scratch numbers (52 bones mapped, 67 blend shapes, 4 bones/vertex); the owner OKs deleting `../AssetLab/scratch/UnityHumanoidCheck`.
+  Done when: EditMode tests: the UAL mannequin FBX (CC0) imports as a valid Humanoid and plays a clip with its feet above −5 cm; the same FBX forced Generic is rejected; the check records bones, blend shapes and bones/vertex. Rino's numbers are checked in A6.3.
 - [ ] **G7.2a** NPC bodies: animation and look-at (engine-free)
   Files: `Assets/Game/Presentation/NpcBody.cs`, `Assets/Game/Presentation/NpcAnimator.cs`
   Deps: G7.1, A6.3
   Spec: a body from `Assets/Art/Characters/` replaces a capsule; idle, walk, talk and think from the D-009 sources (Quaternius UAL 1+2 first) through Unity Humanoid; Foot IK on locomotion states (Rino's walk dips 3 cm without it); look-at toward the player.
-  Done when: Rino stands, idles, talks and looks at the player in the greybox; screenshot.
+  Done when: PlayMode tests: the body's Animator reaches idle, talk and walk; Foot IK is on for walk; the head turns toward the player within 1 s. Renders of each state in `docs/review/G7.2a/`.
 - [ ] **G7.2b** Seed npc_id → body mapping for the bodies
   Files: `Assets/Game/Data/npc_bodies.json`
   Deps: G7.2a, G3.1
   Spec: the 5 design NPCs (and later more) map to promoted bodies; the rest stay `OffScreen`.
-  Done when: all mapped NPCs stand in their locations; screenshot per NPC.
+  Done when: a test places every mapped body in its location; a render per NPC in `docs/review/G7.2b/`.
 - [ ] **G7.3a** Dialogue camera (engine-free)
   Files: `Assets/Game/Presentation/DialogueCamera.cs`
   Deps: G7.2a
   Spec: Cinemachine medium shot for every NPC; a close-up only when the body has usable blendshapes.
-  Done when: interacting with each body frames it (fake dialogue source).
+  Done when: a PlayMode test with a fake dialogue source frames each body (head in the upper third); renders in `docs/review/G7.3a/`.
 - [ ] **G7.3b** Emotion badge
   Files: `Assets/Game/Presentation/EmotionBadge.cs`
   Deps: G7.3a, G1.1
@@ -169,17 +172,17 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Deps: A6.1
   Spec: a check for `Assets/Art/{Modular,Props,Ground,Vegetation}/`: metres, applied transforms, UV0, triangle budget per kind (ART_BIBLE), named material slots, a manifest row. `GallerySceneBuilder` builds `Assets/Scenes/Gallery.unity` from `art_gallery.json`: every imported asset on a grid under URP lighting, labelled with tris, route and source. The owner reviews art here (D-003: built, not edited).
   RED anchor: `EnvironmentImportCheckTests.Missing_Manifest_Row_Fails`.
-  Done when: the gallery builds from data with one sample asset; screenshot via `unity-pipeline`.
+  Done when: the gallery builds from data with one sample asset (Poly Haven `WoodenChair_01`, CC0, with its manifest row) and the rebuild is content-equal (D-013); a render in `docs/review/G8.0/`.
 - [ ] **G8.1** Real sets and the village from the kit
   Files: `Assets/Game/Data/layout.json`, `Assets/Game/Editor/SceneBuild/WorldSceneBuilder.cs`
   Deps: A5.2, G2.4
   Spec: the builder places kit pieces and props (from A5.2) instead of boxes, in the 4 sets and the village exterior; the layout stays data.
-  Done when: all 4 sets and the exterior built; frame rate ≥ 60 in the editor on the laptop.
+  Done when: the builder places every kit piece and prop named in `layout.json` (test); a PlayMode test averages ≥ 60 fps over 10 s per set; renders per set in `docs/review/G8.1/`.
 - [ ] **G8.2a** Lighting
   Files: `Assets/Game/Editor/SceneBuild/LightingBuilder.cs`, `docs/PERF.md`
   Deps: G8.1
-  Spec: URP with Adaptive Probe Volumes and baked GI; warm tavern, daylight market, colder barracks (design §7.1.1). Profile VRAM without the engine stack.
-  Done when: lit per the design table; `docs/PERF.md` records the engine-less VRAM.
+  Spec: URP with Adaptive Probe Volumes and baked GI; warm tavern, daylight market, colder barracks (design §7.1.1), as per-location data in `Assets/Game/Data/lighting.json`.
+  Done when: a test checks each location's key light colour temperature and angle against `lighting.json`; renders per location in `docs/review/G8.2a/`.
 - [ ] **G8.2b** The VRAM gate with the engine stack up
   Files: `docs/PERF.md`
   Deps: G8.2a, G0.1
@@ -190,24 +193,24 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Files: `Assets/Game/Presentation/UI/`
   Deps: none
   Spec: theme (USS), serif subtitle font, panel frames, portrait-card template rendered from the bodies in `Assets/Art/Characters/`; a UI gallery screen shows every element.
-  Done when: the UI gallery is reachable by keyboard; screenshot.
+  Done when: a PlayMode test reaches every element of the UI gallery by keyboard; a render in `docs/review/G9.1a/`.
 - [ ] **G9.1b** UI pass on the 7 screens
   Files: `Assets/Game/Presentation/UI/`
   Deps: G9.1a, G6.1
   Spec: the 7 screens styled with the kit; portrait cards from the real characters.
-  Done when: every screen reachable by keyboard; screenshots in the summary.
+  Done when: a PlayMode test reaches every screen by keyboard; renders in `docs/review/G9.1b/`.
 - [ ] **G9.2** Audio
   Files: `Assets/Game/Presentation/Audio/`, `docs/ASSET_MANIFEST.md`
   Deps: G8.1
   Spec: 3 ambience loops, 4 UI sounds (CC0), each with a manifest row.
-  Done when: ambience follows the location; sounds play on UI events.
+  Done when: PlayMode tests: entering a location switches the ambience; each UI event plays its sound.
 
 ### Phase G10 — Content polish and acceptance (design phase 10)
 - [ ] **G10.1** Notice boards and authored text
   Files: `Assets/Game/Data/notice_boards.json`
   Deps: none
-  Spec: the 9 notice-board texts; Aldric's confession (design open item).
-  Done when: all boards readable in game.
+  Spec: author the 9 notice-board texts (3 tiers × 3 locations, design §phase 10; town name Thornfield); Aldric's confession is already authored in the design (§7, `aldric_confession`). Interacting with a board shows its current-tier text.
+  Done when: a test opens each board at each tier and reads its text; the 9 texts are listed in `planning/REVIEW.md` for your read.
 - [ ] **G10.2** v1 acceptance run
   Files: `docs/ACCEPTANCE.md`
   Deps: G6.2, G7.2b, G7.3b, G8.2b, G9.1b, G9.2, G10.1
@@ -225,11 +228,16 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Deps: none
   Spec: separate local git repo. One compose service per model, pinned tags, GPU reservation, shared model-cache volume. `run_queue.py` reads `queue/*.json`, refuses to start if more than 1 GB of VRAM is in use, writes `out/<job>/` with `metrics.json` (wall time, peak VRAM, triangles).
   Done when: a forced preflight failure refuses; a dummy job writes metrics.
-- [ ] **A0.2** One smoke render per model
-  Files: `../AssetLab/services/`, `../AssetLab/docs/VERSIONS.md`
-  Deps: A0.1
-  Owner-run: overnight: `python run_queue.py queue/smoke` (Hunyuan3D-2.1 shape and paint, UniRig, ComfyUI). Hosted Hy3D 3.6 is not part of the lab (D-007).
-  Done when: each model produced a GLB (or an image, for ComfyUI) from the sample input, or has an ISSUE explaining why it cannot run on sm_120 in Docker; `VERSIONS.md` records image tags, CUDA and driver; it records whether the WSL2 sysmem spill worked or the model's offload mode was needed.
+- [ ] **A0.2a** Service images and smoke jobs (no GPU needed to write them)
+  Files: `../AssetLab/services/`, `../AssetLab/compose.yaml`, `../AssetLab/queue/smoke/`, `../AssetLab/docs/VERSIONS.md`
+  Deps: A7.5
+  Spec: real Dockerfiles for `hunyuan3d` (Hunyuan3D-2.1 shape + paint, pinned commit, sm_120 wheels, low-VRAM/offload mode on) and `comfyui` (pinned); drop `trellis2`/`sf3d` (D-007, ISSUE-A002); one smoke job each in `queue/smoke/`. Jobs take the GPU lock (A7.5).
+  Done when: unit tests parse every smoke job and the compose services they name; `VERSIONS.md` lists the pinned commits and images.
+- [ ] **A0.2b** Run the GPU smoke
+  Files: `../AssetLab/docs/VERSIONS.md`
+  Deps: A0.2a
+  Owner-run: before bed, one command beside the loop: `python ..\AssetLab\run_queue.py ..\AssetLab\queue\smoke` (it waits for the GPU lock, builds the images once, runs each job). Hosted Hy3D 3.6 is not part of the lab (D-007).
+  Done when: each model produced a GLB (or an image, for ComfyUI), or has an ISSUE explaining why it cannot run on sm_120 in Docker; `VERSIONS.md` records CUDA, driver, peak VRAM and whether offload was needed.
 - [ ] **A0.3** Blender MCP registered and MPFB2 installed
   Files: `docs/AGENT_PLAYBOOK.md`
   Deps: none
@@ -247,7 +255,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 ### Phase A2 — Art bible
 - [ ] **A2.1** Lock the art bible on evidence
   Files: `docs/ART_BIBLE.md`, `planning/DECISIONS.md`
-  Deps: A1.1, A6.9
+  Deps: A1.1, A6.10
   Spec: from the inventory and the slice (A6.9): character realism level, one skin/hair shader decision, per-location palettes and references, triangle and texture budgets (hero NPC 30–60k, props ≤ 2k small / ≤ 10k hero, 2K textures default), the casting of each of the 11 NPCs to a source or route.
   Owner-run: approve the bible.
   Done when: approved; an ART-DEC in `planning/DECISIONS.md`.
@@ -255,7 +263,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 ### Phase A3 — Concept sheets
 - [ ] **A3.1** A-pose turnarounds for the bake-off subjects
   Files: `../AssetLab/queue/concepts/`, `docs/BAKEOFF.md`
-  Deps: A0.2, A2.1
+  Deps: A0.2b, A2.1
   Spec: ComfyUI jobs producing a front/side/back A-pose sheet in period costume for `mira_innkeeper` and `old_henryk`, from the inventory references (IP-Adapter or img2img); plain background, full body.
   Owner-run: overnight run, then pick one sheet per subject.
   Done when: one approved sheet per subject is committed under `ArtSource/concepts/`.
@@ -276,12 +284,12 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 ### Phase A5 — Production
 - [ ] **A5.1** The five hero NPCs
   Files: `../AssetLab/queue/production/`, `docs/ASSET_MANIFEST.md`, `Assets/Art/Characters/`
-  Deps: A4.2, A6.9
+  Deps: A4.2, A6.10
   Spec: Mira, Lira (female route), Sorn, Aldric, Henryk (male route), through the winning chain. Morning review: you flag defects in `../AssetLab/review.md`; the next session writes corrective jobs.
   Done when: all 5 pass `demo-asset-checks` and you accept them; manifest rows have provenance.
 - [ ] **A5.2** Kit and props for the four sets and the village
   Files: `Assets/Art/Modular/`, `Assets/Art/Props/`, `docs/ASSET_MANIFEST.md`
-  Deps: A4.2, A6.9
+  Deps: A4.2, A6.10
   Spec: CC0 first (Poly Haven models, HDRIs and textures; ambientCG tileables), then free Asset Store, then Blender MCP modular kit, then generation (Hy3D 3.6 for hero props and façades, Hunyuan 2.1 for bulk). Tileable materials on large surfaces; generated textures only on single objects (D-010). Candidates: `docs/FREE_ASSET_CANDIDATES.md` (read-only here). Props by room as listed in design phase 8.
   Done when: every prop in the design list exists, passes `demo-asset-checks`, and has a manifest row.
 
@@ -299,29 +307,34 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Done when: unit tests cover each kind, a refused unapproved run, and an existing id.
 - [ ] **A6.3** Rino as `lira_fence`
   Files: `Assets/Art/Characters/lira_fence/`, `docs/ASSET_MANIFEST.md`
-  Deps: A6.2, G7.1
-  Owner-run: review 07 (`blender --python blender/launch_review.py -- runs/rino-s-swim-20261204-110122`), then redo 04 with period clothing for a hooded fence (MPFB library, D-014); 06/07 re-run with your approved settings.
-  Done when: promoted; passes G7.1's check; manifest row `redistributable: no` (XR source, D-005).
-- [ ] **A6.4** NPC #2 through recipe A
-  Files: `Assets/Art/Characters/`, `docs/ASSET_MANIFEST.md`
-  Deps: A6.2, G7.1
-  Owner-run: pick the image and the npc_id; shape 02–05 in Blender.
-  Done when: promoted and passing G7.1; hand-work minutes recorded in `docs/BAKEOFF.md`.
+  Deps: A6.2, G7.1, A7.1, A7.3
+  Spec: on run `rino-s-swim-20261204-110122`: `fix` 04 and dress her for a hooded fence from the installed MPFB library (`blender/tools/add_assets.py`; a cloak/hood, shirt, trousers or dress, boots: record the picks), then `run` (A7.1) re-runs 05–07 with the approved settings and auto-gates. Promote as `lira_fence`.
+  Done when: promoted; passes G7.1's check with Rino's numbers (52 bones mapped, ≥ 60 blend shapes, 4 bones/vertex); manifest row `redistributable: no` (XR source, D-005); the outfit renders are in `planning/REVIEW.md`; a REVIEW.md line proposes deleting `../AssetLab/scratch/UnityHumanoidCheck`.
+- [ ] **A6.4a** NPC #2: the drawing
+  Files: `ArtSource/inbox/characters/`
+  Deps: none
+  Owner-run: drop the drawing as `ArtSource/inbox/characters/<npc_id>.png` (the file name is the npc_id) and commit it.
+  Done when: the file is committed.
+- [ ] **A6.4b** Every inbox drawing through recipe A, unattended
+  Files: `../AssetLab/recipes/char_from_2d.json`, `Assets/Art/Characters/`, `docs/ASSET_MANIFEST.md`, `docs/BAKEOFF.md`
+  Deps: A6.4a, A6.2, A7.2, A7.3, G7.1
+  Spec: each drawing in `ArtSource/inbox/characters/` without a run gets `new` + `run` (headless body from recipe presets, auto-gates) and is promoted under its npc_id.
+  Done when: promoted and passing G7.1; renders in `planning/REVIEW.md`; hand-work minutes (0 unless you redo a step) in `docs/BAKEOFF.md`.
 - [ ] **A6.5** GPU step kind for the pipeline
   Files: `../AssetLab/pipeline/executors/gpu.py`, `../AssetLab/tests/test_gpu_executor.py`
-  Deps: A0.2
-  Spec: a `gpu` step runs a compose service (pinned image) on the attempt's inputs, behind `pipeline/guards` (engine stack and VRAM baseline). Fix ISSUE-A001 and ISSUE-A002 on the way.
+  Deps: A7.5
+  Spec: a `gpu` step runs a compose service (pinned image) on the attempt's inputs, holding the shared GPU lock (A7.5) and behind `gpu_preflight`; per-step timeout from the recipe.
   Done when: a recipe step runs the `noop` service end to end; preflight refusal tested.
 - [ ] **A6.6** Recipe B `realify_modular` (no GPU)
   Files: `../AssetLab/recipes/realify_modular.json`, `../AssetLab/blender/steps/realify.py`
   Deps: A6.2
   Spec: import MegaKit pieces (metres, inventory) → material map (MegaKit slot → ambientCG/Poly Haven set, a reviewed table) → realify (bevel, weighted normals, world-space UVs at a fixed texel density, PBR, optional displacement) → export with the locked FBX settings. Pieces stay on the kit grid.
-  Done when: one house's pieces (~10) pass G8.0's check in the gallery.
+  Done when: one house's pieces (~10), run with `run` (A7.1) and promoted, pass G8.0's check in the gallery; renders in `planning/REVIEW.md`.
 - [ ] **A6.7** Recipe C `prop_regen` (AI)
   Files: `../AssetLab/recipes/prop_regen.json`, `../AssetLab/blender/steps/turntable.py`, `../AssetLab/blender/steps/fit_to_source.py`
-  Deps: A6.5, A6.2
+  Deps: A6.5, A6.2, A0.2b, A7.4
   Spec: turntable render of the low-poly prop → ComfyUI img2img (realistic) → Hunyuan3D-2.1 shape + paint → decimate to budget, re-unwrap, bake → fit to the original's bbox and pivot → export.
-  Done when: 5 MegaKit props pass G8.0's check, each beside its Poly Haven CC0 equivalent in the gallery.
+  Done when: 5 MegaKit props, run with `night` (A7.4) and promoted, pass G8.0's check, each beside its Poly Haven CC0 equivalent in the gallery; renders in `planning/REVIEW.md`.
 - [ ] **A6.8** Recipe D `ground_vegetation`
   Files: `../AssetLab/recipes/ground_vegetation.json`, `Assets/Art/Ground/`, `Assets/Art/Vegetation/`
   Deps: A6.2, G8.0
@@ -329,10 +342,43 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Done when: the assets pass G8.0's check in the gallery.
 - [ ] **A6.9** The slice: one village street corner
   Files: `Assets/Game/Data/layout.json`, `docs/BAKEOFF.md`
-  Deps: A6.3, A6.4, A6.6, A6.7, A6.8, G2.4, G7.2a, G8.0
-  Spec: the house (B), the 5 props (C), the street, verge and trees (D) and both NPCs (A) placed by the builder at `village_slice`. `docs/BAKEOFF.md` gets a row per asset: wall time, peak VRAM, tris, **hand-work minutes**, owner score 1–5.
-  Owner-run: score the rows; accept the slice or change a route.
-  Done when: accepted. Then A2.1 locks budgets on this evidence and A5 bulk writes queues per village.
+  Deps: A6.3, A6.4b, A6.6, A6.7, A6.8, G2.4, G7.2a, G8.0
+  Spec: the house (B), the 5 props (C), the street, verge and trees (D) and both NPCs (A) placed by the builder at `village_slice`. `docs/BAKEOFF.md` gets a row per asset: wall time, peak VRAM, tris, **hand-work minutes**, an empty owner-score column.
+  Done when: the builder places every slice asset (test); renders from 4 street-level views in `docs/review/A6.9/`; BAKEOFF rows filled; a REVIEW.md line asks for the scores.
+- [ ] **A6.10** Accept the slice
+  Files: `docs/BAKEOFF.md`, `planning/DECISIONS.md`
+  Deps: A6.9
+  Owner-run: score the BAKEOFF rows 1–5; accept the slice, or name the routes to change (an ART-DEC). This is the one stop before bulk work.
+  Done when: scored; ART-DEC-002 moves from EXPERIMENT to ACCEPTED or names the changes.
+
+### Phase A7 — Unattended asset pipeline (D-017)
+Goal: AssetLab runs a whole recipe with no one at the keyboard; you review one page per asset in the morning and
+`rewind` a single stage when something is off.
+- [ ] **A7.1** `run`: auto-decide through a recipe, from anywhere
+  Files: `../AssetLab/al.py`, `../AssetLab/pipeline/engine.py`, `../AssetLab/pipeline/recipe.py`, `../AssetLab/pipeline/cli.py`, `../AssetLab/tests/test_auto_run.py`
+  Deps: none
+  Spec: `python ../AssetLab/al.py <command> …` runs the pipeline CLI from any working directory. A recipe step may declare `"auto": {"approve_if": {<metric>: <value or {"min"/"max"}>}}` (fail closed: a missing metric does not pass) or `"auto": "pass"` (manual steps). `run <run>` loops `advance` and auto-decides; each auto decision is logged with `"auto": true` and the gate result; it stops at the first failed step or one whose gate does not pass, leaving it in `review`. Fix ISSUE-A006 (a plain `redo` keeps the redone attempt's params).
+  Done when: unit tests cover approve-on-pass, stop-on-fail, a missing metric, auto-pass of a manual step, and redo keeping params.
+- [ ] **A7.2** Headless 02_body and recipe A gates
+  Files: `../AssetLab/blender/steps/make_body.py`, `../AssetLab/recipes/char_from_2d.json`, `../AssetLab/tests/test_blender_smoke.py`
+  Deps: A7.1
+  Spec: 02_body becomes a `blender` step building the MPFB human from params (height, macros, skin, eyes, hair, clothes) with recipe presets; 03–05 `auto: pass`; 06 `approve_if` no Humanoid problems, not over budget, no skipped assets; 07 `approve_if` lowest toe > −0.05 m and idle hand clearance > 0.12 m. `rewind`/`fix` still opens any stage in Blender for hand work.
+  Done when: the Blender smoke test runs recipe A end to end with `run` and every step auto-approves.
+- [ ] **A7.3** Review renders and the morning page
+  Files: `../AssetLab/blender/steps/review_stills.py`, `../AssetLab/pipeline/review.py`, `planning/REVIEW.md`
+  Deps: A7.1, A6.2
+  Spec: Workbench stills (no GPU lock needed): body beside the drawing, one still per ROM marker, 3 frames per clip, front/side/top for props and pieces. `runs/<run>/review.md` holds the stills, the metrics and which decisions were auto. `promote` copies the stills to `docs/review/<id>/` and appends `- [ ] <id>: … → docs/review/<id>/` to `planning/REVIEW.md`.
+  Done when: tests: a smoke run produces the stills and review.md; promote writes the REVIEW.md line.
+- [ ] **A7.4** `night`: many runs, nothing stops the night
+  Files: `../AssetLab/pipeline/night.py`, `../AssetLab/pipeline/runfolder.py`, `../AssetLab/pipeline/executors/blender.py`, `../AssetLab/tests/test_night.py`
+  Deps: A7.1
+  Spec: `night <queue-dir> [--max-minutes N]`: one `new` + `run` per input not yet run; a failed run is logged and skipped; one heavy step at a time (a global lock beside the run locks); resumable. Fix ISSUE-A005 (record the Blender PID in the attempt, kill it on recovery), the run-lock race (pid written atomically) and ISSUE-A003; per-step `timeout_s` in the recipe.
+  Done when: unit tests cover skip-on-failure, resume, the lock race and the orphan kill.
+- [ ] **A7.5** The shared GPU lock in AssetLab
+  Files: `../AssetLab/pipeline/guards.py`, `../AssetLab/run_queue.py`, `../AssetLab/tests/test_guards.py`
+  Deps: none
+  Spec: the lock of NPCSystem DEC-376: `%LOCALAPPDATA%\hackathons\gpu.lock`, a directory holding the holder's Windows pid (+ `owner`); a dead pid is reclaimed; a pid-less dir younger than 30 s is held. `gpu_preflight` drops the `npcsystem-*` container check (those containers hold no VRAM) and keeps the VRAM baseline; GPU work waits for the lock (timeout) instead of refusing. `run_queue.py` uses it and stops crashing when nvidia-smi fails (ISSUE-A001).
+  Done when: unit tests mirror NPCSystem's (exclusive while alive, dead pid reclaimed, release leaves another's lock) and cover the wait timeout.
 
 <!-- LOOP:QUEUE end -->
 
@@ -348,3 +394,4 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
 | 2026-12-03 | ISSUE-003 | Rewrote `InteractorTests` with `InputTestFixture` + `KeyboardState` events; added out-of-range and walking-into-range tests; gate green. |
 | 2026-12-04 | plan | D-015/D-016, ART-DEC-001/002: art lands here (LFS), engine-free tasks run before the release (G7–G10 split), village exterior (G2.4), world-pipeline slice phase A6. |
 | 2026-12-04 | A6.1 | Git LFS tracks fbx/blend/png/jpg/tga/exr/psd/wav/ogg; a staged FBX became a pointer; URP.png renormalised to LFS. |
+| 2026-12-04 | plan | D-017: every engine-free task gets a loop-provable Done-when (tests or rendered stills in `docs/review/`); owner steps isolated as Owner-run (A0.2b, A6.4a, A6.10); new phase A7 makes the AssetLab pipeline run unattended. |
