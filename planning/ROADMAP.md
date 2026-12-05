@@ -236,7 +236,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 - [ ] **A0.2b** Run the GPU smoke
   Files: `../AssetLab/docs/VERSIONS.md`
   Deps: A0.2a, A8.1
-  Owner-run: before bed, one command beside the loop: `python ..\AssetLab\run_queue.py ..\AssetLab\queue\smoke` (it waits for the GPU lock, builds the images once, runs each job). Hosted Hy3D 3.6 is not part of the lab (D-007).
+  Owner-run: before bed, one command beside the loop: `python ..\AssetLab\run_queue.py ..\AssetLab\queue\smoke` (it waits for the GPU lock, builds the images once, runs each job). The folder also holds the A8.1 jobs (StdGEN on Rino and poledance0, ~18 min each; AniGen on Rino, ~30 min): start it at least 2.5 h before the morning. Hosted Hy3D 3.6 is not part of the lab (D-007).
   Done when: each model produced a GLB (or an image, for ComfyUI), or has an ISSUE explaining why it cannot run on sm_120 in Docker; `VERSIONS.md` records CUDA, driver, peak VRAM and whether offload was needed.
 - [ ] **A0.3** Blender MCP registered and MPFB2 installed
   Files: `docs/AGENT_PLAYBOOK.md`
@@ -374,7 +374,7 @@ Goal: AssetLab runs a whole recipe with no one at the keyboard; you review one p
   Deps: A7.1
   Spec: `night <queue-dir> [--max-minutes N]`: one `new` + `run` per input not yet run; a failed run is logged and skipped; one heavy step at a time (a global lock beside the run locks); resumable. Fix ISSUE-A005 (record the Blender PID in the attempt, kill it on recovery), the run-lock race (pid written atomically) and ISSUE-A003; per-step `timeout_s` in the recipe.
   Done when: unit tests cover skip-on-failure, resume, the lock race and the orphan kill.
-- [ ] **A7.5** The shared GPU lock in AssetLab
+- [x] **A7.5** The shared GPU lock in AssetLab
   Files: `../AssetLab/pipeline/guards.py`, `../AssetLab/run_queue.py`, `../AssetLab/tests/test_guards.py`
   Deps: none
   Spec: the lock of NPCSystem DEC-376: `%LOCALAPPDATA%\hackathons\gpu.lock`, a directory holding the holder's Windows pid (+ `owner`); a dead pid is reclaimed; a pid-less dir younger than 30 s is held. `gpu_preflight` drops the `npcsystem-*` container check (those containers hold no VRAM) and keeps the VRAM baseline; GPU work waits for the lock (timeout) instead of refusing. `run_queue.py` uses it and stops crashing when nvidia-smi fails (ISSUE-A001).
@@ -382,7 +382,7 @@ Goal: AssetLab runs a whole recipe with no one at the keyboard; you review one p
 
 ### Phase A8 — Body from the drawing (ART-DEC-003)
 Goal: the drawing sets the body, with no slider work. Two routes are scored on Rino; the owner picks one.
-- [ ] **A8.1** StdGEN and AniGen service images and smoke jobs
+- [x] **A8.1** StdGEN and AniGen service images and smoke jobs
   Files: `../AssetLab/services/stdgen/`, `../AssetLab/services/anigen/`, `../AssetLab/compose.yaml`, `../AssetLab/queue/smoke/`, `../AssetLab/docs/VERSIONS.md`
   Deps: A7.5
   Spec: pinned Dockerfiles (sm_120 wheels, low-VRAM/offload on, 12 GB) for StdGEN (prefer StdGEN++ if its code is public by then; record which) and AniGen (VAST-AI). One smoke job each on Rino's prepped drawing (`runs/rino-s-swim-20261204-110122/01_prep`), taking the GPU lock. `VERSIONS.md` records each repo's commit and licence (AniGen: MIT core, `extensions/CUBVH` non-commercial; StdGEN: as found). A licence that forbids personal use → `HALT A8.1 licence: <model>`.
@@ -392,6 +392,16 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
   Deps: A7.2
   Spec: a headless Blender step taking a body-only mesh in A-pose (StdGEN's body layer) and solving MPFB's macros and height so the MPFB body matches it: scale by height, then least-squares on measurements (shoulder, chest, waist, hip widths and depths, arm and leg lengths, head size) at fixed height ratios. Writes the solved params for 02_body and a residual per measurement. Then **surface conform** (owner, 2026-12-05): the macro-fitted body is projected onto the reference surface (nearest-surface along normals, Laplacian-smoothed, face/hands/feet masked out) and stored as a shape key `AL_conform` with a `conform_strength` param (0 = pure MPFB, 1 = the reference); the armature is re-fitted to the conformed rest shape so bones follow the new silhouette. Metrics: mean and max surface distance after conform.
   Done when: test: an MPFB body built from known non-default macros, exported as the target, is fitted from defaults to every measurement within 2 % of height; the residuals are in the step's metrics. A second test: a target with a shape no macro reaches (a scaled-up chest region) conforms at strength 1 to a mean surface distance under 5 mm, at 0 leaves the macro body unchanged, and the Humanoid check still passes.
+- [ ] **A8.2b** Prop cutout in 01_prep
+  Files: `../AssetLab/pipeline/steps/prep.py`, `../AssetLab/services/stdgen/run_cutout.py`, `../AssetLab/recipes/char_from_2d.json`, `../AssetLab/tests/test_cutout.py`
+  Deps: A6.5
+  Spec: a drawing with props in contact with the body (a pole, a platform) gets them removed before StdGEN. Optional run params `cutout: {"remove": [{"box": [x0,y0,x1,y1]} | {"points": [[x,y],…]}]}`; when present, a `gpu` step in the StdGEN image (it ships SAM ViT-H) masks each prompt, subtracts it from the figure mask, and writes the RGBA the next step reads; absent params skip the step (`auto: pass`). The one-off `../AssetLab/scratch/cutout_poledance.py` is the reference: read it, do not import it.
+  Done when: unit tests cover the param parsing and the skip; a GPU test (skipped when no GPU) cuts `in/poledance0.png`'s source with the prompts the one-off used and reaches mask IoU ≥ 0.95 against `in/poledance0.png`.
+- [ ] **A8.2c** Route B on the owner's drawing
+  Files: `../AssetLab/recipes/char_from_2d.json`, `docs/review/A8.2c/`, `planning/REVIEW.md`
+  Deps: A8.2, A8.2b, A6.5, A7.3, G7.1
+  Spec: `python ../AssetLab/al.py new` on the poledance0 drawing (with the A8.2b cutout prompts), then `run`: StdGEN `gpu` step → `fit_body` (macros + conform at strength 1) → recipe A 03–07, every step auto-gated. Not promoted (no npc_id yet).
+  Done when: the run reaches 07 approved; the export passes G7.1's check; stills (drawing | route B body, front and side, plus the ROM frames) are in `docs/review/A8.2c/` and a REVIEW.md line asks the owner to look; fit residuals and conform distances are in the stills' caption.
 - [ ] **A8.3** Route A: AniGen's rig to a Unity Humanoid
   Files: `../AssetLab/blender/steps/anigen_humanoid.py`, `../AssetLab/tests/test_anigen_humanoid.py`
   Deps: A8.1, A0.2b, G7.1
@@ -425,3 +435,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-04 | plan | D-017: every engine-free task gets a loop-provable Done-when (tests or rendered stills in `docs/review/`); owner steps isolated as Owner-run (A0.2b, A6.4a, A6.10); new phase A7 makes the AssetLab pipeline run unattended. |
 | 2026-12-04 | plan | ART-DEC-003: phase A8 scores StdGEN → MPFB fit against AniGen alone on Rino; NPC #2 waits for the pick; one owner smoke run covers all four models. |
 | 2026-12-05 | G2.4 | `village` id on every location; outdoor `loc_village_hub` + `village_slice` corner with reciprocal doors into the 3 sets; `Every_Location_Belongs_To_A_Village` test; builder/content-equal tests still green. |
+| 2026-12-05 | A7.5, A8.1 | AssetLab 994429a/320de60: shared GPU lock; StdGEN + AniGen on sm_120 pass their smokes on 12 GB (StdGEN 18.4 min, 11.2 GB; AniGen 5.5 min, 11.9 GB). Added A8.2b (prop cutout) and A8.2c (route B on the owner's drawing) so the loop can carry the rest. |
