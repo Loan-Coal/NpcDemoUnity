@@ -2,6 +2,7 @@
     "locations": [
         {
             "id": "loc_tavern",
+            "village": "thornfield",
             "displayName": "The Thornfield Tavern",
             "backRoom": false,
             "position": { "x": 0, "y": 0, "z": 0 },
@@ -19,11 +20,18 @@
                     "to": "loc_tavern_backroom",
                     "position": { "x": 0, "y": 1, "z": 4 },
                     "size": { "x": 2, "y": 3, "z": 1 }
+                },
+                {
+                    "id": "door_tavern_village",
+                    "to": "loc_village_hub",
+                    "position": { "x": 0, "y": 1, "z": -4 },
+                    "size": { "x": 2, "y": 3, "z": 1 }
                 }
             ]
         },
         {
             "id": "loc_tavern_backroom",
+            "village": "thornfield",
             "displayName": "The Back Room",
             "backRoom": true,
             "position": { "x": 0, "y": 0, "z": 10 },
@@ -40,6 +48,7 @@
         },
         {
             "id": "loc_market_square",
+            "village": "thornfield",
             "displayName": "Market Square",
             "backRoom": false,
             "position": { "x": 18, "y": 0, "z": 0 },
@@ -57,11 +66,18 @@
                     "to": "loc_guard_barracks",
                     "position": { "x": 26, "y": 1, "z": 0 },
                     "size": { "x": 1, "y": 3, "z": 2 }
+                },
+                {
+                    "id": "door_market_village",
+                    "to": "loc_village_hub",
+                    "position": { "x": 18, "y": 1, "z": -8 },
+                    "size": { "x": 2, "y": 3, "z": 1 }
                 }
             ]
         },
         {
             "id": "loc_guard_barracks",
+            "village": "thornfield",
             "displayName": "Guard Barracks",
             "backRoom": false,
             "position": { "x": 38, "y": 0, "z": 0 },
@@ -72,6 +88,64 @@
                     "id": "door_barracks_market",
                     "to": "loc_market_square",
                     "position": { "x": 32, "y": 1, "z": 0 },
+                    "size": { "x": 1, "y": 3, "z": 2 }
+                },
+                {
+                    "id": "door_barracks_village",
+                    "to": "loc_village_hub",
+                    "position": { "x": 38, "y": 1, "z": -5 },
+                    "size": { "x": 2, "y": 3, "z": 1 }
+                }
+            ]
+        },
+        {
+            "id": "loc_village_hub",
+            "village": "thornfield",
+            "displayName": "Thornfield Village",
+            "backRoom": false,
+            "position": { "x": 19, "y": 0, "z": -20 },
+            "size": { "x": 50, "y": 6, "z": 16 },
+            "spawn": { "x": 19, "y": 0, "z": -20 },
+            "doors": [
+                {
+                    "id": "door_village_tavern",
+                    "to": "loc_tavern",
+                    "position": { "x": 0, "y": 1, "z": -12 },
+                    "size": { "x": 2, "y": 3, "z": 1 }
+                },
+                {
+                    "id": "door_village_market",
+                    "to": "loc_market_square",
+                    "position": { "x": 18, "y": 1, "z": -12 },
+                    "size": { "x": 2, "y": 3, "z": 1 }
+                },
+                {
+                    "id": "door_village_barracks",
+                    "to": "loc_guard_barracks",
+                    "position": { "x": 38, "y": 1, "z": -12 },
+                    "size": { "x": 2, "y": 3, "z": 1 }
+                },
+                {
+                    "id": "door_village_slice",
+                    "to": "village_slice",
+                    "position": { "x": -6, "y": 1, "z": -20 },
+                    "size": { "x": 1, "y": 3, "z": 2 }
+                }
+            ]
+        },
+        {
+            "id": "village_slice",
+            "village": "thornfield",
+            "displayName": "Village Street Corner",
+            "backRoom": false,
+            "position": { "x": -16, "y": 0, "z": -20 },
+            "size": { "x": 12, "y": 6, "z": 12 },
+            "spawn": { "x": -16, "y": 0, "z": -20 },
+            "doors": [
+                {
+                    "id": "door_slice_village",
+                    "to": "loc_village_hub",
+                    "position": { "x": -10, "y": 1, "z": -20 },
                     "size": { "x": 1, "y": 3, "z": 2 }
                 }
             ]

@@ -75,7 +75,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Spec: third-person move/run (Input System; Starter Assets as the reference, not a copy), E to interact, Tab for the journal stub.
   RED anchor: PlayMode `InteractorTests.E_Near_Npc_Raises_Interact`.
   Done when: a PlayMode test walks the capsule into a trigger and raises the event.
-- [ ] **G2.4** Village exterior greybox and multi-village layout (ART-DEC-001)
+- [x] **G2.4** Village exterior greybox and multi-village layout (ART-DEC-001)
   Files: `Assets/Game/Data/layout.json`, `Assets/Game/Editor/SceneBuild/WorldSceneBuilder.cs`, `Assets/Game/Tests/EditMode/LayoutTests.cs`
   Deps: none
   Spec: every location gets a `village` id; add the outdoor village hub (streets, house plots, a `village_slice` street corner for A6.9) with doors into the 4 sets. More villages = more JSON, no code.
@@ -424,3 +424,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-04 | A6.1 | Git LFS tracks fbx/blend/png/jpg/tga/exr/psd/wav/ogg; a staged FBX became a pointer; URP.png renormalised to LFS. |
 | 2026-12-04 | plan | D-017: every engine-free task gets a loop-provable Done-when (tests or rendered stills in `docs/review/`); owner steps isolated as Owner-run (A0.2b, A6.4a, A6.10); new phase A7 makes the AssetLab pipeline run unattended. |
 | 2026-12-04 | plan | ART-DEC-003: phase A8 scores StdGEN → MPFB fit against AniGen alone on Rino; NPC #2 waits for the pick; one owner smoke run covers all four models. |
+| 2026-12-05 | G2.4 | `village` id on every location; outdoor `loc_village_hub` + `village_slice` corner with reciprocal doors into the 3 sets; `Every_Location_Belongs_To_A_Village` test; builder/content-equal tests still green. |

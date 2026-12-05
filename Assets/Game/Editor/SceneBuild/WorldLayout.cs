@@ -27,6 +27,10 @@ namespace NpcDemo.Editor.SceneBuild
             /// <summary>Stable id matching a seed location (e.g. <c>loc_tavern</c>).</summary>
             public string id;
 
+            /// <summary>Id of the village this location belongs to (e.g. <c>thornfield</c>); more villages are
+            /// data, not code (ART-DEC-001, G2.4).</summary>
+            public string village;
+
             /// <summary>Human-readable name for subtitles and the journal.</summary>
             public string displayName;
 

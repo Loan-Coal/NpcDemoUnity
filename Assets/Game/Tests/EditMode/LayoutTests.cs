@@ -32,5 +32,17 @@ namespace NpcDemo.Tests.EditMode
                 }
             }
         }
+
+        [Test]
+        public void Every_Location_Belongs_To_A_Village()
+        {
+            var layout = WorldLayout.Load(WorldLayout.LayoutPath);
+
+            Assert.That(layout.locations, Is.Not.Empty, "the layout declares at least one location");
+            foreach (var loc in layout.locations)
+            {
+                Assert.That(loc.village, Is.Not.Null.And.Not.Empty, $"{loc.id} declares a village");
+            }
+        }
     }
 }
