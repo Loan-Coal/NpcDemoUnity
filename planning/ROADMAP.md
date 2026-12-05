@@ -206,7 +206,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Done when: PlayMode tests: entering a location switches the ambience; each UI event plays its sound.
 
 ### Phase G10 — Content polish and acceptance (design phase 10)
-- [ ] **G10.1** Notice boards and authored text
+- [x] **G10.1** Notice boards and authored text
   Files: `Assets/Game/Data/notice_boards.json`
   Deps: none
   Spec: author the 9 notice-board texts (3 tiers × 3 locations, design §phase 10; town name Thornfield); Aldric's confession is already authored in the design (§7, `aldric_confession`). Interacting with a board shows its current-tier text.
@@ -436,4 +436,5 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-04 | plan | ART-DEC-003: phase A8 scores StdGEN → MPFB fit against AniGen alone on Rino; NPC #2 waits for the pick; one owner smoke run covers all four models. |
 | 2026-12-05 | G2.4 | `village` id on every location; outdoor `loc_village_hub` + `village_slice` corner with reciprocal doors into the 3 sets; `Every_Location_Belongs_To_A_Village` test; builder/content-equal tests still green. |
 | 2026-12-05 | A7.5, A8.1 | AssetLab 994429a/320de60: shared GPU lock; StdGEN + AniGen on sm_120 pass their smokes on 12 GB (StdGEN 18.4 min, 11.2 GB; AniGen 5.5 min, 11.9 GB). Added A8.2b (prop cutout) and A8.2c (route B on the owner's drawing) so the loop can carry the rest. |
+| 2026-12-06 | G10.1 | `notice_boards.json`: 3 boards (tavern/market/barracks) × 3 rumor tiers of authored Thornfield text; `NoticeBoards` loader + `TextFor`; 3 EditMode tests read every board at every tier; 9 texts listed in REVIEW.md. |
 | 2026-12-06 | G9.1a | UI Toolkit style kit (`UiKit.uss` + runtime theme, subtitle/body/panel/portrait card/buttons/badge/focus outline); `UiGallery` steps focus by Tab and renders the panel to a RenderTexture; PlayMode reaches every element, render in docs/review/G9.1a/; serif font deferred (ISSUE-004). |

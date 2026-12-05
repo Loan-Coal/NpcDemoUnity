@@ -8,3 +8,19 @@ Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
 - [ ] G9.1a: the UI style kit (subtitle, body, panel frame, portrait card, two buttons, badge, focus outline) — check the look and colours; subtitle font is sans until a serif is added (ISSUE-004) → docs/review/G9.1a/
+- [ ] G10.1: the 9 authored notice-board texts (3 boards × 3 rumor tiers) — read them for voice, the Thornfield name, and that tier 2 reads as a recognisable distortion of the watch's (Sorn's) tier-1 truth → `Assets/Game/Data/notice_boards.json`
+
+  **board_tavern — The Broken Flagon notice board** (`loc_tavern`)
+  - PreWar: THE BROKEN FLAGON — Thornfield's own house since the old bridge. Mira's stew tonight, two coppers a bowl. Lost: a grey cat answering to Sixpence. Rooms above — ask at the bar. Mind the step.
+  - Spreading: Note from Mira — if you're drinking to forget bad news off the north road, do it quietly. A guardsman came asking after a traveller who passed through Thornfield weeks back. I keep no man's secrets and no man's debts. Tabs settled by week's end, if you please.
+  - Distorted: Scrawled over Mira's note — ask about the amulet and the deserter if you want the truth they won't pin up in the square. Old Henryk swears the whole northern army turned and ran, and the cursed thing one of them left behind is still in Thornfield. (Mira has crossed most of this out.)
+
+  **board_market — Market Square notice board** (`loc_market_square`)
+  - PreWar: THORNFIELD MARKET — Autumn levy on cloth and salt due by the full moon. Stalls cleared by the dusk bell. The well on Cooper's Row is mended; draw freely. Aldric the wine merchant trading again by the south arch.
+  - Spreading: NOTICE — Carters report the Riverwheel road closed; northern wool and salt may dear by a tenth. Travellers are delayed. The Thornfield watch asks that any stranger of a soldier's bearing be named to the barracks.
+  - Distorted: By order of no one in particular — they say a whole garrison burned in the north and the king's men march on every town that sheltered a deserter. Bar your doors, Thornfield. Trust no stranger with a soldier's walk. (The sheet is torn, re-pinned, half the hand gone to the rain.)
+
+  **board_barracks — Guard Barracks notice board** (`loc_guard_barracks`)
+  - PreWar: THORNFIELD WATCH — Patrol roster posted within. Recruits drill at first light. Captain Sorn reminds all that the gate bell is not a plaything. Report lost or found property to the duty sergeant.
+  - Spreading: WATCH ORDER, by Captain Sorn — all persons who travelled the northern road this past month are to present themselves for questioning. A skirmish was reported near the northern garrison; one post was abandoned before the alarm was raised. Any man of Thornfield found sheltering a deserter answers to the watch.
+  - Distorted: Posted, then half torn down — the tale in the square has it a hundred dead and the north in open revolt. That is not the watch's word. One soldier left his post early; one skirmish, since contained. Spread the larger lie in Thornfield and you will share his cell. — Sorn
