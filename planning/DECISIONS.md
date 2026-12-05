@@ -155,6 +155,9 @@ MPFB never reads the drawing: today someone shapes 02_body by eye. Two routes re
   layers may later replace library pieces (not in scope).
 - **Route A, AniGen alone:** one image → mesh, skeleton and skin weights, no MPFB. No face shapes and a generated
   skeleton to remap, so it is aimed at background villagers and animals (MPFB makes only people).
+- **Route B goes beyond the sliders (owner, 2026-12-05):** after the macro fit, the MPFB body is conformed to StdGEN's
+  surface as a smoothed shape key with a strength (A8.2). MPFB's topology, rig and face shapes stay; the shape can
+  exceed MPFB's macro range. Raw StdGEN mesh + auto-rig was rejected: uneven joint topology, no face shapes, guessed weights.
 - **Dropped: AniGen → MPFB fit.** It discards AniGen's rig, and its fused, clothed mesh measures the outfit, not the body.
 Both need a full-body drawing; clothed is fine. Not used: DRiVE (no confirmed official code release), SMPL-X fitting
 (made for photos, research licence). Licences go in AssetLab `VERSIONS.md`; outputs stay personal-use.
