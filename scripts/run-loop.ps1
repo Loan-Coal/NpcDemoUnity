@@ -7,6 +7,8 @@
   id, the box is ticked and the gate is green (AssetLab's tests too when AssetLab changed).
   A failed task (HALT <id>, unproven, timeout) has its leftovers stashed and is skipped; the night goes on.
   A usage limit sleeps until the reset the message names, then retries.
+  -Claude resolves to a runnable .exe/.cmd/.bat (never npm's extensionless sh shim) and is test-launched with
+  --version before the night; a claude that cannot start ends the night with one HALT row, not -MaxFailures FAILs.
   The night ends at -MaxTasks, -StopAt, "no ready auto task", OWNER_RUN, a red HEAD, or -MaxFailures in a row.
   Rows go to planning/LOOP_LOG.md (uncommitted); full transcripts to %LOCALAPPDATA%\NpcDemoUnity\loop.
   Runs at BelowNormal priority (children inherit it) so the NPCSystem loop keeps its timing.
@@ -82,12 +84,38 @@ function Invoke-Gates([bool]$withAssetLab) {
     return 'green'
 }
 
+function Resolve-Claude([string]$name) {
+    # Start-Process can run only a Win32 program. A bare `claude` resolves to npm's claude.ps1, and .NET then picks
+    # the extensionless sh shim beside it ("%1 is not a valid Win32 application"): take the .exe/.cmd/.bat.
+    if (Test-Path -LiteralPath $name -PathType Leaf) { return (Resolve-Path -LiteralPath $name).Path }
+    $runnable = @(Get-Command $name -CommandType Application -All -ErrorAction SilentlyContinue |
+        Where-Object { [IO.Path]::GetExtension($_.Source) -in @('.exe', '.cmd', '.bat') })
+    if ($runnable.Count) { return $runnable[0].Source }
+    return $null
+}
+
+function Test-ClaudeLaunch([string]$exe) {
+    # Returns '' when `claude --version` runs the way a session will be started, else the reason.
+    if (-not $exe) { return "'$Claude' resolves to no .exe/.cmd/.bat" }
+    $out = Join-Path $Transcripts 'launch-check.txt'
+    try {
+        $p = Start-Process -FilePath $exe -ArgumentList '--version' -NoNewWindow -PassThru -ErrorAction Stop `
+            -RedirectStandardOutput $out -RedirectStandardError "$out.err"
+    } catch { return "$($_.Exception.Message)" }
+    $null = $p.Handle  # without touching Handle before exit, a -PassThru process reports an empty ExitCode
+    if (-not $p.WaitForExit(120000)) { taskkill /T /F /PID $p.Id | Out-Null; return "$exe --version hung" }
+    if ($p.ExitCode -ne 0) { return "$exe --version exited $($p.ExitCode)" }
+    return ''
+}
+
 function Invoke-Session([string]$transcript, [string[]]$skip) {
     $prompt = if ($skip.Count) { "/demo-next --auto --skip $($skip -join ',')" } else { '/demo-next --auto' }
     $argv = @('-p', "`"$prompt`"", '--output-format', 'stream-json', '--verbose', '--permission-mode', 'default',
               '--settings', "`"$LoopSettings`"", '--add-dir', "`"$AssetLab`"")
-    $p = Start-Process -FilePath $Claude -ArgumentList $argv -WorkingDirectory $Root -NoNewWindow -PassThru `
-        -RedirectStandardOutput $transcript -RedirectStandardError "$transcript.err"
+    try {
+        $p = Start-Process -FilePath $ClaudeExe -ArgumentList $argv -WorkingDirectory $Root -NoNewWindow -PassThru `
+            -ErrorAction Stop -RedirectStandardOutput $transcript -RedirectStandardError "$transcript.err"
+    } catch { return @{ TimedOut = $false; LaunchError = "$($_.Exception.Message)" } }
     if (-not $p.WaitForExit([int]($SessionMinutes * 60000))) {
         taskkill /T /F /PID $p.Id | Out-Null
         return @{ TimedOut = $true }
@@ -138,6 +166,13 @@ function Test-Proof([string]$id, [string]$before) {
     return ''
 }
 
+function Stop-CannotLaunch([int]$session, [string]$why) {
+    # Not a task failure: no task is skipped and the night ends at once instead of burning -MaxFailures.
+    Add-LogRow @((Get-Date -Format 'yyyy-MM-dd HH:mm'), $session, 'HALT', "cannot launch claude: $why", 'skipped', 'clean', (git rev-parse --short HEAD))
+    Write-Host "Cannot launch claude ($why); stopping."
+    exit 1
+}
+
 function Save-Leftovers([string]$why) {
     foreach ($repo in @($Root, $AssetLab)) {
         if ((Get-Dirty $repo).Count) { git -C $repo stash push -u -m "loop $why $(Get-Date -Format s)" | Out-Null }
@@ -148,6 +183,10 @@ function Save-Leftovers([string]$why) {
 $deadline = Get-Deadline $StopAt
 if (-not (Clear-StaleLocks)) { Write-Host 'Close the Unity Editor first (the gate runs in batch).'; exit 2 }
 if ((Get-Dirty $Root).Count -or (Get-Dirty $AssetLab).Count) { Write-Host 'A working tree is dirty (NpcDemoUnity or AssetLab); commit or stash first.'; exit 2 }
+$ClaudeExe = Resolve-Claude $Claude
+$launchError = Test-ClaudeLaunch $ClaudeExe
+if ($launchError) { Stop-CannotLaunch 0 $launchError }
+Write-Host "claude: $ClaudeExe"
 if (-not $SkipInitialGate) {
     $g = Invoke-Gates $true
     if ($g -ne 'green') { Add-LogRow @((Get-Date -Format 'yyyy-MM-dd HH:mm'), 0, 'HALT', 'HEAD is red before the night', $g, 'clean', (git rev-parse --short HEAD)); exit 1 }
@@ -163,6 +202,7 @@ while ($done -lt $MaxTasks) {
     $transcript = Join-Path $Transcripts "$(Get-Date -Format 'yyyyMMdd-HHmmss').jsonl"
     Write-Host "== session $i ($transcript)"
     $run = Invoke-Session $transcript $skip
+    if ($run.LaunchError) { Stop-CannotLaunch $i $run.LaunchError }
     $o = Read-Outcome $transcript
     $detail = $o.Detail
     if ($o.Denied.Count) { $detail += "; denied: $($o.Denied -join ', ')" }

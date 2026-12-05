@@ -24,6 +24,9 @@ def _result(text: str) -> None:
 
 
 def main() -> int:
+    if "--version" in sys.argv[1:]:  # the runner's launch preflight; not a session, so it is not counted
+        print("0.0.0 (fake)", flush=True)
+        return 0
     counter = Path(os.environ["FAKE_COUNTER"])
     n = int(counter.read_text()) if counter.exists() else 0
     counter.write_text(str(n + 1))

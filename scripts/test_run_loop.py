@@ -48,14 +48,18 @@ class RunLoopTests(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def _run(self, actions: list[str], *extra: str, gate_rc: int = 0) -> tuple[int, str]:
+    def _run(self, actions: list[str], *extra: str, gate_rc: int = 0, claude: str | None = "fixture",
+             path_first: Path | None = None) -> tuple[int, str]:
         (self.tmp / "script.txt").write_text("\n".join(actions))
         env = {**os.environ, "FAKE_SCRIPT": str(self.tmp / "script.txt"), "FAKE_COUNTER": str(self.tmp / "n.txt"),
                "FAKE_GATE_RC": str(gate_rc), "LOCALAPPDATA": str(self.tmp / "local")}
+        if path_first:
+            env["PATH"] = f"{path_first}{os.pathsep}{env['PATH']}"
+        claude_arg = str(self.claude) if claude == "fixture" else claude
         done = subprocess.run(
             ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(RUNNER),
              "-Root", str(self.repo), "-AssetLab", str(self.tmp / "no-assetlab"), "-Gate", str(self.gate),
-             "-Claude", str(self.claude), "-StopAt", "23:59:59", *extra],
+             *(["-Claude", claude_arg] if claude_arg else []), "-StopAt", "23:59:59", *extra],
             env=env, capture_output=True, text=True, timeout=240)
         log = self.repo / "planning" / "LOOP_LOG.md"
         return done.returncode, (log.read_text(encoding="utf-8-sig") if log.exists() else "") + done.stdout
@@ -101,6 +105,35 @@ class RunLoopTests(unittest.TestCase):
         rc, out = self._run(["complete:G1.1"], gate_rc=1)
         self.assertEqual(rc, 1, out)
         self.assertIn("HEAD is red before the night", out)
+
+    def _npm_like_bin(self) -> Path:
+        """A PATH dir shaped like %APPDATA%\\npm: claude.ps1, an extensionless sh shim and the runnable claude.cmd.
+
+        claude.ps1 matters: PowerShell resolves the bare name to it first, Start-Process cannot run a script, and
+        .NET then finds the extensionless sh file.
+        """
+        bin_dir = self.tmp / "bin"
+        bin_dir.mkdir()
+        (bin_dir / "claude").write_text('#!/bin/sh\nexec node "$basedir/cli.js" "$@"\n')
+        (bin_dir / "claude.ps1").write_text('& "$PSScriptRoot\\claude.cmd" @args\nexit $LASTEXITCODE\n')
+        (bin_dir / "claude.cmd").write_text(self.claude.read_text())
+        return bin_dir
+
+    def test_bare_claude_on_path_resolves_to_a_runnable_shim(self) -> None:
+        # Regression, night of 2026-12-04: Start-Process picked npm's extensionless sh shim and every session
+        # died before it began ("%1 is not a valid Win32 application").
+        rc, out = self._run(["complete:G1.1", "empty"], claude=None, path_first=self._npm_like_bin())
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| TASK_COMPLETE | G1.1", out)
+
+    def test_an_unlaunchable_claude_halts_the_night_once(self) -> None:
+        shim = self._npm_like_bin() / "claude"
+        rc, out = self._run(["complete:G1.1"], claude=str(shim))
+        self.assertEqual(rc, 1, out)
+        self.assertEqual(out.count("| HALT |"), 1, out)
+        self.assertIn("cannot launch claude", out)
+        self.assertNotIn("| FAIL |", out)
+        self.assertFalse((self.tmp / "n.txt").exists(), "no task session may start")
 
 
 if __name__ == "__main__":
