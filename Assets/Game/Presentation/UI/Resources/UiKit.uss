@@ -1,0 +1,83 @@
+/*
+ * NpcDemo UI style kit (G9.1a). Mirrors NpcDemo.Presentation.UI.UiKit.
+ * Colours are hex of the UiKit palette (candle-lit medieval). The subtitle wants a
+ * serif font asset (ISSUE-004); until one is dropped in it falls back to the panel font.
+ */
+
+.npc-gallery {
+    flex-grow: 1;
+    background-color: rgb(27, 23, 16);
+    padding: 24px;
+}
+
+.npc-subtitle {
+    color: rgb(217, 179, 108);
+    font-size: 26px;
+    -unity-font-style: bold;
+    margin-bottom: 8px;
+}
+
+.npc-body {
+    color: rgb(232, 220, 197);
+    font-size: 15px;
+    white-space: normal;
+    margin-bottom: 12px;
+}
+
+.npc-panel {
+    flex-direction: row;
+    align-items: center;
+    background-color: rgb(42, 34, 25);
+    border-color: rgb(122, 92, 52);
+    border-width: 2px;
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.npc-card {
+    width: 160px;
+    height: 200px;
+    border-color: rgb(122, 92, 52);
+    border-width: 2px;
+    border-radius: 6px;
+    margin-right: 12px;
+    overflow: hidden;
+}
+
+.npc-card__image {
+    flex-grow: 1;
+    background-color: rgb(74, 61, 44);
+}
+
+.npc-card__name {
+    color: rgb(232, 220, 197);
+    -unity-text-align: middle-center;
+    padding: 4px;
+}
+
+.npc-button {
+    color: rgb(232, 220, 197);
+    background-color: rgb(122, 92, 52);
+    border-color: rgb(122, 92, 52);
+    border-width: 2px;
+    border-radius: 6px;
+    padding: 8px 16px;
+    margin-left: 12px;
+}
+
+.npc-button--alt {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.npc-badge {
+    color: rgb(27, 23, 16);
+    background-color: rgb(217, 179, 108);
+    border-radius: 6px;
+    padding: 4px 10px;
+    margin-left: 12px;
+}
+
+.is-focused {
+    border-color: rgb(255, 215, 122);
+    border-width: 3px;
+}

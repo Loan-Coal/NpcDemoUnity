@@ -7,3 +7,4 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
+- [ ] G9.1a: the UI style kit (subtitle, body, panel frame, portrait card, two buttons, badge, focus outline) — check the look and colours; subtitle font is sans until a serif is added (ISSUE-004) → docs/review/G9.1a/
