@@ -139,7 +139,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Done when: 5/5 recorded in `docs/GREYBOX_GATE.md` with the engine tag. Below 5/5 → an NPCSystem ISSUE, not a game workaround. (Art no longer waits for this gate: D-016.)
 
 ### Phase G7 — Characters and dialogue camera (design phase 7)
-- [ ] **G7.1** Character import check in this project (replaces AssetLab's scratch Unity project, D-015)
+- [x] **G7.1** Character import check in this project (replaces AssetLab's scratch Unity project, D-015)
   Files: `Assets/Game/Editor/Import/CharacterImportCheck.cs`, `Assets/Game/Tests/EditMode/CharacterImportCheckTests.cs`, `Assets/Art/Animation/`, `../AssetLab/unity_check/run_check.py`
   Deps: A6.1
   Spec: an AssetPostprocessor + check for `Assets/Art/Characters/`, ported from `../AssetLab/unity_check/HumanoidCheck.cs`: valid Humanoid avatar and bone map, blend shapes recorded, ≤ 4 bones per vertex, URP Lit (or the bible's shared skin/hair shader), triangle budget from `docs/ART_BIBLE.md`; plays UAL clips with the Animator on AlwaysAnimate (a batch Editor has no camera). The UAL1/UAL2 Unity FBXs move to `Assets/Art/Animation/` with manifest rows. `run_check.py` targets this project (batch if the Editor is closed, `unity-pipeline` otherwise).
@@ -437,4 +437,5 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-05 | G2.4 | `village` id on every location; outdoor `loc_village_hub` + `village_slice` corner with reciprocal doors into the 3 sets; `Every_Location_Belongs_To_A_Village` test; builder/content-equal tests still green. |
 | 2026-12-05 | A7.5, A8.1 | AssetLab 994429a/320de60: shared GPU lock; StdGEN + AniGen on sm_120 pass their smokes on 12 GB (StdGEN 18.4 min, 11.2 GB; AniGen 5.5 min, 11.9 GB). Added A8.2b (prop cutout) and A8.2c (route B on the owner's drawing) so the loop can carry the rest. |
 | 2026-12-06 | G10.1 | `notice_boards.json`: 3 boards (tavern/market/barracks) × 3 rumor tiers of authored Thornfield text; `NoticeBoards` loader + `TextFor`; 3 EditMode tests read every board at every tier; 9 texts listed in REVIEW.md. |
+| 2026-12-06 | G7.1 | `CharacterImportCheck` (AssetPostprocessor + static Check): Humanoid avatar, mesh budget, URP Lit, UAL clip playback; UAL1/UAL2/Mannequin_F staged to `Assets/Art/Animation/`; `run_check.py` retargeted to NpcDemoUnity; 4 EditMode tests green; gate green. |
 | 2026-12-06 | G9.1a | UI Toolkit style kit (`UiKit.uss` + runtime theme, subtitle/body/panel/portrait card/buttons/badge/focus outline); `UiGallery` steps focus by Tab and renders the panel to a RenderTexture; PlayMode reaches every element, render in docs/review/G9.1a/; serif font deferred (ISSUE-004). |
