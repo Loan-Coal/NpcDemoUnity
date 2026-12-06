@@ -364,7 +364,7 @@ Goal: AssetLab runs a whole recipe with no one at the keyboard; you review one p
   Deps: A7.1
   Spec: 02_body becomes a `blender` step building the MPFB human from params (height, macros, skin, eyes, hair, clothes) with recipe presets; 03–05 `auto: pass`; 06 `approve_if` no Humanoid problems, not over budget, no skipped assets; 07 `approve_if` lowest toe > −0.05 m and idle hand clearance > 0.12 m. `rewind`/`fix` still opens any stage in Blender for hand work.
   Done when: the Blender smoke test runs recipe A end to end with `run` and every step auto-approves.
-- [ ] **A7.3** Review renders and the morning page
+- [x] **A7.3** Review renders and the morning page
   Files: `../AssetLab/blender/steps/review_stills.py`, `../AssetLab/pipeline/review.py`, `planning/REVIEW.md`
   Deps: A7.1, A6.2
   Spec: Workbench stills (no GPU lock needed): body beside the drawing, one still per ROM marker, 3 frames per clip, front/side/top for props and pieces. `runs/<run>/review.md` holds the stills, the metrics and which decisions were auto. `promote` copies the stills to `docs/review/<id>/` and appends `- [ ] <id>: … → docs/review/<id>/` to `planning/REVIEW.md`.
@@ -443,3 +443,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-06 | A0.2a | AssetLab Dockerfiles for hunyuan3d (Hy3D-2.1, sm_120 FA3 fix, low-VRAM) and comfyui (EmptyImage→SaveImage smoke, no weights); trellis2/sf3d removed (D-007/ISSUE-A002); smoke jobs + VERSIONS.md non-stub rows; 158/158 tests green. |
 | 2026-12-06 | A7.1 | AssetLab 06a8cbf: `al.py` runs the pipeline CLI from any cwd; recipe `auto` (`"pass"` / `approve_if` fail-closed) + `recipe.approve_if_result`; `run` loops advance+auto-decide, stops at a failed step or ungated review; ISSUE-A006 fixed (plain redo keeps the redone attempt's params); 12 new tests, 170/170 AssetLab green. |
 | 2026-12-06 | A7.2 | AssetLab 82d2376: 02_body is now a `blender` step (`make_body`, MPFB human from macros + library assets); recipe A auto-gates (01/02 approve_if, 03–05 auto-pass, 06 humanoid_ok/over_budget/skipped_count, 07 toe/idle-hand); rig_export+anim_preview emit the gate scalars; `RecipeAEndToEndTests` runs the recipe end to end with `run` (118 s), every step auto-approves; 171/171 AssetLab green. |
+| 2026-12-06 | A7.3 | AssetLab: `review_stills.py` (headless Workbench, no GPU lock) renders body/ROM-marker/clip/prop stills into `runs/<run>/review/`; `pipeline/review.py` builds `review.md` (per-step metrics + auto-vs-human decision + stills); `promote` copies stills + review.md into `docs/review/<id>/` and appends the `- [ ] <id>: … → docs/review/<id>/` line to `planning/REVIEW.md`; Blender smoke renders 2 marker stills + review.md (7.6 s); 177/177 AssetLab green. |
