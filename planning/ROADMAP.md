@@ -354,7 +354,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
 ### Phase A7 — Unattended asset pipeline (D-017)
 Goal: AssetLab runs a whole recipe with no one at the keyboard; you review one page per asset in the morning and
 `rewind` a single stage when something is off.
-- [ ] **A7.1** `run`: auto-decide through a recipe, from anywhere
+- [x] **A7.1** `run`: auto-decide through a recipe, from anywhere
   Files: `../AssetLab/al.py`, `../AssetLab/pipeline/engine.py`, `../AssetLab/pipeline/recipe.py`, `../AssetLab/pipeline/cli.py`, `../AssetLab/tests/test_auto_run.py`
   Deps: none
   Spec: `python ../AssetLab/al.py <command> …` runs the pipeline CLI from any working directory. A recipe step may declare `"auto": {"approve_if": {<metric>: <value or {"min"/"max"}>}}` (fail closed: a missing metric does not pass) or `"auto": "pass"` (manual steps). `run <run>` loops `advance` and auto-decides; each auto decision is logged with `"auto": true` and the gate result; it stops at the first failed step or one whose gate does not pass, leaving it in `review`. Fix ISSUE-A006 (a plain `redo` keeps the redone attempt's params).
@@ -441,3 +441,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-06 | G9.1a | UI Toolkit style kit (`UiKit.uss` + runtime theme, subtitle/body/panel/portrait card/buttons/badge/focus outline); `UiGallery` steps focus by Tab and renders the panel to a RenderTexture; PlayMode reaches every element, render in docs/review/G9.1a/; serif font deferred (ISSUE-004). |
 | 2026-12-06 | G8.0 | `EnvironmentImportCheck` (manifest row, UV0, applied transforms, triangle budgets, material slots) + `EnvironmentAssetPostprocessor`; `GallerySceneBuilder` builds Gallery.unity from art_gallery.json with WoodenChair_01 (CC0 Poly Haven, manifest row); content-equal rebuild; render in docs/review/G8.0/; 5 EditMode tests green; gate green. |
 | 2026-12-06 | A0.2a | AssetLab Dockerfiles for hunyuan3d (Hy3D-2.1, sm_120 FA3 fix, low-VRAM) and comfyui (EmptyImage→SaveImage smoke, no weights); trellis2/sf3d removed (D-007/ISSUE-A002); smoke jobs + VERSIONS.md non-stub rows; 158/158 tests green. |
+| 2026-12-06 | A7.1 | AssetLab 06a8cbf: `al.py` runs the pipeline CLI from any cwd; recipe `auto` (`"pass"` / `approve_if` fail-closed) + `recipe.approve_if_result`; `run` loops advance+auto-decide, stops at a failed step or ungated review; ISSUE-A006 fixed (plain redo keeps the redone attempt's params); 12 new tests, 170/170 AssetLab green. |
