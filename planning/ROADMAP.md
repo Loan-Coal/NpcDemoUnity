@@ -228,7 +228,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Deps: none
   Spec: separate local git repo. One compose service per model, pinned tags, GPU reservation, shared model-cache volume. `run_queue.py` reads `queue/*.json`, refuses to start if more than 1 GB of VRAM is in use, writes `out/<job>/` with `metrics.json` (wall time, peak VRAM, triangles).
   Done when: a forced preflight failure refuses; a dummy job writes metrics.
-- [ ] **A0.2a** Service images and smoke jobs (no GPU needed to write them)
+- [x] **A0.2a** Service images and smoke jobs (no GPU needed to write them)
   Files: `../AssetLab/services/`, `../AssetLab/compose.yaml`, `../AssetLab/queue/smoke/`, `../AssetLab/docs/VERSIONS.md`
   Deps: A7.5
   Spec: real Dockerfiles for `hunyuan3d` (Hunyuan3D-2.1 shape + paint, pinned commit, sm_120 wheels, low-VRAM/offload mode on) and `comfyui` (pinned); drop `trellis2`/`sf3d` (D-007, ISSUE-A002); one smoke job each in `queue/smoke/`. Jobs take the GPU lock (A7.5).
@@ -440,3 +440,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-06 | G7.1 | `CharacterImportCheck` (AssetPostprocessor + static Check): Humanoid avatar, mesh budget, URP Lit, UAL clip playback; UAL1/UAL2/Mannequin_F staged to `Assets/Art/Animation/`; `run_check.py` retargeted to NpcDemoUnity; 4 EditMode tests green; gate green. |
 | 2026-12-06 | G9.1a | UI Toolkit style kit (`UiKit.uss` + runtime theme, subtitle/body/panel/portrait card/buttons/badge/focus outline); `UiGallery` steps focus by Tab and renders the panel to a RenderTexture; PlayMode reaches every element, render in docs/review/G9.1a/; serif font deferred (ISSUE-004). |
 | 2026-12-06 | G8.0 | `EnvironmentImportCheck` (manifest row, UV0, applied transforms, triangle budgets, material slots) + `EnvironmentAssetPostprocessor`; `GallerySceneBuilder` builds Gallery.unity from art_gallery.json with WoodenChair_01 (CC0 Poly Haven, manifest row); content-equal rebuild; render in docs/review/G8.0/; 5 EditMode tests green; gate green. |
+| 2026-12-06 | A0.2a | AssetLab Dockerfiles for hunyuan3d (Hy3D-2.1, sm_120 FA3 fix, low-VRAM) and comfyui (EmptyImage→SaveImage smoke, no weights); trellis2/sf3d removed (D-007/ISSUE-A002); smoke jobs + VERSIONS.md non-stub rows; 158/158 tests green. |
