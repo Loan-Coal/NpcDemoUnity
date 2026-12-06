@@ -192,6 +192,7 @@ Sessions started at 40–52k tokens, read the whole roadmap, and some went to ta
 - **`Needs:`** names input files; a missing one starts no session. Lint rule R5: a cited open task must be a dep.
 - **Permissions:** sessions skip prompts (`bypassPermissions`); the deny rules stay, with the `git -C` forms added. A shell
   command can get around an edit deny, so a commit touching a protected file is moved to `loop-failed/<id>-protected`.
+- **No ungated commits:** the commits of any other task that did not complete are moved to `loop-failed/<id>`.
 - **Usage limit:** the tree stays, the runner waits and continues the same session; past `-StopAt` the next launch does.
   `-MaxUsageSleeps` is gone.
 - A6.6 and A6.8 are split. A6.8b may download from polyhaven.com only.

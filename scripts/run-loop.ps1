@@ -159,7 +159,7 @@ function Read-Outcome([string]$transcript) {
     $resLine = $lines | Where-Object { $_ -match '^\{"type":\s*"result"' } | Select-Object -Last 1
     $res = if ($resLine) { $resLine | ConvertFrom-Json } else { $null }
     $text = if ($res) { "$($res.result)" } else { $errText }   # never the whole transcript: it quotes files
-    $o = @{ Status = 'NONE'; Detail = ''; Text = $text; Subtype = "$($res.subtype)"
+    $o = @{ Status = 'NONE'; Detail = ''; Text = "$text`n$errText"; Subtype = "$($res.subtype)"
             ApiError = [bool]$res.is_error; Lost = "$errText`n$text" -match 'No conversation found'
             Denied = @($res.permission_denials | Where-Object { $_ } | ForEach-Object { $_.tool_name }) }
     $tail = @($text -split "`n" | Where-Object { $_.Trim() } | Select-Object -Last 5)
@@ -176,7 +176,7 @@ function Get-UsageSleepSec([string]$text) {
     $now = Get-Date
     if ($text -match 'resets (at )?(\d{1,2}(:\d{2})?\s*[ap]m)') {
         try {
-            $t = [datetime]::Parse("$($now.ToString('yyyy-MM-dd')) $($Matches[2])")
+            $t = [datetime]::Parse("$($now.ToString('yyyy-MM-dd')) $($Matches[2])", [Globalization.CultureInfo]::InvariantCulture)
             if ($t -le $now) { $t = $t.AddDays(1) }
             return [math]::Min($MaxUsageSleepSec, [int]($t - $now).TotalSeconds + $ResetMarginSec)
         } catch { Write-Host "unparsed reset time '$($Matches[2])'" }
@@ -194,15 +194,18 @@ function Test-Proof([string]$id, [string]$before) {
     return ''
 }
 
-function Undo-ProtectedCommit([string]$id, [string]$before) {
-    # Returns '' when the task's commits are fine; otherwise sets them aside on a branch and names the file.
-    $hit = @(git -C $Root log --format= --name-only --no-renames "$before..HEAD" | Where-Object { $_ -match $ProtectedRe }) | Select-Object -First 1
-    if (-not $hit) { return '' }
+function Get-ProtectedHit([string]$before) {
+    "$(git -C $Root log --format= --name-only --no-renames "$before..HEAD" | Where-Object { $_ -match $ProtectedRe } | Select-Object -First 1)"
+}
+function Undo-Commits([string]$id, [string]$before, [string]$branch) {
+    # A task that did not complete leaves no ungated commit (or ticked box) for the next one to build on. Its commits
+    # go to a branch. AssetLab commits stay: that repo is committed first and has its own gate.
+    if ((Get-Head $Root) -eq $before) { return '' }
     Save-Leftovers "skip $id"
-    git -C $Root branch -f "loop-failed/$id-protected" HEAD | Out-Host
-    if ($LASTEXITCODE -ne 0) { Write-Host 'Could not keep the commit on a branch; stopping.'; exit 1 }
+    git -C $Root branch -f $branch HEAD | Out-Host
+    if ($LASTEXITCODE -ne 0) { Write-Host 'Could not keep the commits on a branch; stopping.'; exit 1 }
     git -C $Root reset --hard -q $before | Out-Host
-    return "protected file: $hit (kept on loop-failed/$id-protected)"
+    return "; commits kept on $branch"
 }
 
 function Read-Halted {
@@ -249,7 +252,7 @@ function Stop-CannotLaunch([int]$session, [string]$why) {
 
 function Save-Leftovers([string]$why) {
     foreach ($repo in @($Root, $AssetLab)) {
-        if ((Get-Dirty $repo).Count) { git -C $repo stash push -u -m "loop $why $(Get-Date -Format s)" | Out-Null }
+        if ((Get-Dirty $repo).Count) { git -C $repo stash push -u -m "loop $why $(Get-Date -Format s)" -- . ':!planning/LOOP_LOG.md' | Out-Null }
     }
 }
 
@@ -321,8 +324,8 @@ while ($done -lt $MaxTasks) {
     }
     Remove-Item $ResumeFile -ErrorAction SilentlyContinue
 
-    $why = Undo-ProtectedCommit $id $task.Before
-    if ($why) { $o.Status = 'FAIL'; $detail = $why }
+    $hit = Get-ProtectedHit $task.Before
+    if ($hit) { $o.Status = 'FAIL'; $detail = "protected file: $hit" }
     if ($o.Status -eq 'TASK_COMPLETE') {
         $why = Test-Proof $id $task.Before
         if ($why) { $o.Status = 'FAIL'; $detail = "unproven: $why" }
@@ -333,6 +336,10 @@ while ($done -lt $MaxTasks) {
                 Write-Host 'Gate red on the new HEAD; stopping (fix by hand before the next night).'; exit 1
             }
         }
+    }
+    if ($o.Status -ne 'TASK_COMPLETE') {
+        $detail += Undo-Commits $id $task.Before "loop-failed/$id$(if ($hit) { '-protected' })"
+        if ("$(Get-Head $AssetLab)" -ne $task.BeforeLab) { $detail += '; its AssetLab commits stay' }
     }
     $tree = if ((Get-Dirty $Root).Count -or (Get-Dirty $AssetLab).Count) { 'DIRTY' } else { 'clean' }
     if ($o.Status -ne 'TASK_COMPLETE' -and $tree -eq 'DIRTY') { Save-Leftovers "skip $id"; $tree = 'stashed' }

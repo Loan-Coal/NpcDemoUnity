@@ -108,6 +108,19 @@ class RunLoopTests(unittest.TestCase):
         self.assertIn("| TASK_COMPLETE | G1.2", out)
         self.assertIn("loop skip G1.1", _git(self.repo, "stash", "list"))
 
+    def test_a_stash_leaves_the_night_log_alone(self) -> None:
+        self._run(["halt:G1.1", "halt:G1.2"], "-MaxFailures", "2")
+        log = (self.repo / "planning" / "LOOP_LOG.md").read_text(encoding="utf-8-sig")
+        self.assertIn("| HALT | G1.1", log)
+        self.assertIn("| HALT | G1.2", log)
+
+    def test_commits_of_a_task_that_did_not_complete_are_set_aside(self) -> None:
+        before = _git(self.repo, "rev-parse", "HEAD")
+        _, out = self._run(["partial:G1.1"], "-MaxFailures", "1")
+        self.assertEqual(_git(self.repo, "rev-parse", "HEAD"), before, out)
+        self.assertIn("feat(G1.1)", _git(self.repo, "log", "-1", "--format=%s", "loop-failed/G1.1"))
+        self.assertIn("kept on loop-failed/G1.1", out)
+
     def test_a_missing_input_file_starts_no_session(self) -> None:
         roadmap = self.repo / "planning" / "ROADMAP.md"
         text = ROADMAP.replace("** one \u2014 first\n", "** one \u2014 first\n  Needs: `raw/none.jpg`\n")

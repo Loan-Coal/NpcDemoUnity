@@ -7,6 +7,7 @@ FAKE_SCRIPT holds one action per line; FAKE_COUNTER counts calls. Actions:
   hang            sleep (the runner must kill the session)
   limit           leave a dirty file, print the CLI's session-limit message, no status line
   protected:<id>  like complete, but the commit also edits scripts/check.ps1
+  partial:<id>    commit and tick, then report HALT
   lost            what `--resume` prints for a session that no longer exists (exit 1)
   apierror        an error result with no status line
 Each call appends its arguments to FAKE_COUNTER.args and its stdin to FAKE_COUNTER.stdin.
@@ -42,14 +43,14 @@ def main() -> int:
     kind, _, task = action.partition(":")
     print(json.dumps({"type": "system", "subtype": "init"}), flush=True)
     print(json.dumps({"type": "assistant", "message": {"id": "m1", "usage": {"input_tokens": 7}}}), flush=True)
-    if kind in ("complete", "protected"):
+    if kind in ("complete", "protected", "partial"):
         if kind == "protected":
             Path("scripts/check.ps1").write_text("exit 0")
         roadmap = Path("planning/ROADMAP.md")
         roadmap.write_text(roadmap.read_text(encoding="utf-8").replace(f"- [ ] **{task}**", f"- [x] **{task}**"), encoding="utf-8")
         subprocess.run(["git", "add", "-A", "--", ".", ":!planning/LOOP_LOG.md"], check=True)
         subprocess.run(["git", "commit", "-qm", f"feat({task}): done"], check=True)
-        _result(f"Done.\nAUTO_STATUS: TASK_COMPLETE")
+        _result("AUTO_STATUS: HALT gate red" if kind == "partial" else "Done.\nAUTO_STATUS: TASK_COMPLETE")
     elif kind == "lie":
         _result("AUTO_STATUS: TASK_COMPLETE")
     elif kind == "halt":
