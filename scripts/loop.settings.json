@@ -12,6 +12,7 @@
       "Edit(../npc-engine-release/**)",
       "Edit(../DemoGame/**)",
       "Edit(../AssetLab/config/pipeline.json)",
+      "Edit(//c/Users/lohan/Documents/hackathons/AssetLab/config/pipeline.json)",
       "Bash(git stash*)",
       "PowerShell(git stash*)"
     ]
