@@ -179,3 +179,19 @@ The owner reviews once in the morning and asks for small redos, rather than bein
   (the NPCSystem loop stops its night when its worktrees change).
 - **GPU:** one lock shared with NPCSystem (DEC-376) and AssetLab; replaces CLAUDE.md's "never two" rule.
 - **Gate reports** move to `Logs/gate/` (gitignored, readable by sessions); a batch failure prints the failing tests.
+
+## D-018: Lean loop sessions; the runner picks the task; halts are remembered; limits are resumed
+**Date:** 2026-12-06 · **Status:** ✅ ACCEPTED (owner) · amends D-012, D-017
+Sessions started at 40–52k tokens, read the whole roadmap, and some went to tasks that could not finish (A6.3, A6.6, A6.8).
+- **The runner picks** (`scripts/roadmap_task.py --next`) and sends `scripts/loop_prompt.md` plus the phase intro and that
+  one task on stdin. `/demo-next` is interactive only; `--auto`, `--skip` and `OWNER_RUN` are gone.
+- **Lean flags:** sonnet, effort high, project and local settings only, no MCP servers, six tools. `usage.csv` gets a row
+  per session.
+- **Remembered halts:** `halted.json` maps a failed task to a hash of its text. It is skipped until the text changes or
+  `-Retry <id>`. An API error is not held against the task.
+- **`Needs:`** names input files; a missing one starts no session. Lint rule R5: a cited open task must be a dep.
+- **Permissions:** sessions skip prompts (`bypassPermissions`); the deny rules stay, with the `git -C` forms added. A shell
+  command can get around an edit deny, so a commit touching a protected file is moved to `loop-failed/<id>-protected`.
+- **Usage limit:** the tree stays, the runner waits and continues the same session; past `-StopAt` the next launch does.
+  `-MaxUsageSleeps` is gone.
+- A6.6 and A6.8 are split. A6.8b may download from polyhaven.com only.

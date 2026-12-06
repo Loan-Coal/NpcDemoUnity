@@ -1,25 +1,31 @@
 <#
 .SYNOPSIS
-  Overnight task runner (D-002, D-012, D-017): one fresh `claude -p "/demo-next --auto"` session per task.
+  Overnight task runner (D-002, D-017, D-018): one fresh, lean `claude -p` session per task.
 .DESCRIPTION
-  Built to run unattended beside the NPCSystem loop. Per task: clear stale Unity/git locks, run one session
-  (killed after -SessionMinutes), then prove it: TASK_COMPLETE counts only if HEAD moved, a commit names the
-  id, the box is ticked and the gate is green (AssetLab's tests too when AssetLab changed).
-  A failed task (HALT <id>, unproven, timeout) has its leftovers stashed and is skipped; the night goes on.
-  A usage limit sleeps until the reset the message names, then retries.
-  -Claude resolves to a runnable .exe/.cmd/.bat (never npm's extensionless sh shim) and is test-launched with
-  --version before the night; a claude that cannot start ends the night with one HALT row, not -MaxFailures FAILs.
-  The night ends at -MaxTasks, -StopAt, "no ready auto task", OWNER_RUN, a red HEAD, or -MaxFailures in a row.
-  Rows go to planning/LOOP_LOG.md (uncommitted); full transcripts to %LOCALAPPDATA%\NpcDemoUnity\loop.
-  Runs at BelowNormal priority (children inherit it) so the NPCSystem loop keeps its timing.
+  Built to run unattended beside the NPCSystem loop. The runner picks the task (roadmap_task.py --next) and sends
+  scripts/loop_prompt.md plus that task's brief on stdin. Then it proves the result: TASK_COMPLETE counts only if
+  HEAD moved, a commit names the id, the box is ticked, no protected file changed and the gate is green (AssetLab's
+  tests too when AssetLab changed).
+  A failed task (HALT, unproven, timeout) has its leftovers stashed and is remembered in halted.json: it is skipped on
+  every launch until its text changes or you pass -Retry <id>[,<id>].
+  A usage limit keeps the tree, waits for the reset and continues the same session. If the reset is past -StopAt, the
+  next launch continues it (resume.json), as long as nobody committed in between.
+  Sessions skip permission prompts; the deny rules in .claude/settings.json and loop.settings.json still apply.
+  A claude that cannot start ends the night with one HALT row (-Claude must resolve to an .exe/.cmd/.bat).
+  The night ends at -MaxTasks, -StopAt, nothing left to start, a red HEAD, or -MaxFailures in a row.
+  Rows go to planning/LOOP_LOG.md (uncommitted). Transcripts, usage.csv and the state files are in
+  %LOCALAPPDATA%\NpcDemoUnity\loop. Runs at BelowNormal priority so the NPCSystem loop keeps its timing.
 #>
 param(
     [int]$MaxTasks = 20,
     [string]$StopAt = '07:30',
     [double]$SessionMinutes = 90,
     [int]$MaxFailures = 3,
-    [int]$MaxUsageSleeps = 3,
     [int]$MaxUsageSleepSec = 21600,
+    [int]$ResetMarginSec = 300,
+    [string]$Model = 'sonnet',
+    [string]$Effort = 'high',
+    [string]$Retry = '',
     [string]$Claude = 'claude',
     [string]$Root = (Split-Path $PSScriptRoot -Parent),
     [string]$AssetLab = '',
@@ -32,6 +38,17 @@ $Gate = if ($Gate) { $Gate } else { Join-Path $Root 'scripts\check.ps1' }
 $Log = Join-Path $Root 'planning\LOOP_LOG.md'
 $LoopSettings = Join-Path $Root 'scripts\loop.settings.json'
 $Transcripts = Join-Path $env:LOCALAPPDATA 'NpcDemoUnity\loop'
+$HaltedFile = Join-Path $Transcripts 'halted.json'
+$ResumeFile = Join-Path $Transcripts 'resume.json'
+$Roadmap = Join-Path $Root 'planning\ROADMAP.md'
+$RoadmapTool = Join-Path $PSScriptRoot 'roadmap_task.py'
+$SessionTools = 'Bash,Read,Edit,Write,Glob,Grep'
+$MinSecBetweenLimits = 300
+$ResumePrompt = 'The usage limit interrupted you and has now reset. Both working trees are as you left them. Continue the task and finish it as instructed, ending with the AUTO_STATUS line.'
+# A shell command can get around an Edit deny rule, so the runner checks the commits too.
+$ProtectedRe = '^(\.claude/|ProjectSettings/|Packages/|Assets/Game/EngineApi/Generated/|docs/FREE_ASSET_CANDIDATES\.md$|' +
+    'scripts/(run-loop\.ps1|check\.ps1|loop\.settings\.json|loop_prompt\.md|loop_usage\.py|fake_claude\.py|' +
+    'roadmap_task\.py|check_roadmap\.py|test_run_loop\.py|test_roadmap_task\.py|test_check_roadmap\.py)$)'
 $LimitRe = 'hit your [a-z ]*limit|usage limit|resets (at )?\d'
 $env:PATH = "$(Join-Path $env:LOCALAPPDATA 'Unity\bin');$env:PATH"
 New-Item -ItemType Directory -Force $Transcripts | Out-Null
@@ -52,6 +69,7 @@ function Add-LogRow([string[]]$cells) {
     if (-not (Test-Path $Log)) {
         Set-Content $Log "# Loop log`n`n| Time | # | Status | Detail | Gate | Tree | HEAD |`n|---|---|---|---|---|---|---|" -Encoding utf8
     }
+    $cells = @((Get-Date -Format 'yyyy-MM-dd HH:mm')) + $cells + @(git -C $Root rev-parse --short HEAD)
     Add-Content $Log ('| ' + (($cells | ForEach-Object { "$_" -replace '\|', '/' }) -join ' | ') + ' |') -Encoding utf8
 }
 
@@ -108,38 +126,49 @@ function Test-ClaudeLaunch([string]$exe) {
     return ''
 }
 
-function Invoke-Session([string]$transcript, [string[]]$skip) {
-    $prompt = if ($skip.Count) { "/demo-next --auto --skip $($skip -join ',')" } else { '/demo-next --auto' }
-    $argv = @('-p', "`"$prompt`"", '--output-format', 'stream-json', '--verbose', '--permission-mode', 'default',
-              '--settings', "`"$LoopSettings`"", '--add-dir', "`"$AssetLab`"")
+function Write-Utf8([string]$path, [string]$text) {
+    [IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $false))
+}
+
+function Invoke-Session([string]$transcript, [hashtable]$task, [bool]$resuming) {
+    $promptFile = "$transcript.prompt.md"
+    if ($resuming) { Write-Utf8 $promptFile $ResumePrompt; $sessionArgs = @('--resume', $task.Session) }
+    else {
+        py -3.12 $RoadmapTool --roadmap $Roadmap --brief $task.Id --contract (Join-Path $PSScriptRoot 'loop_prompt.md') --out $promptFile | Out-Host
+        if ($LASTEXITCODE -ne 0) { return @{ TimedOut = $false; LaunchError = "no brief for $($task.Id)" } }
+        $sessionArgs = @('--session-id', $task.Session)
+    }
+    $argv = @('-p') + $sessionArgs + @('--model', $Model, '--effort', $Effort, '--output-format', 'stream-json', '--verbose',
+              '--setting-sources', '"project,local"', '--strict-mcp-config', '--tools', "`"$SessionTools`"",
+              '--permission-mode', 'bypassPermissions', '--settings', "`"$LoopSettings`"", '--add-dir', "`"$AssetLab`"")
     try {
-        $p = Start-Process -FilePath $ClaudeExe -ArgumentList $argv -WorkingDirectory $Root -NoNewWindow -PassThru `
+        # cmd does the stdin redirect: npm's claude.cmd gets an empty stdin from -RedirectStandardInput.
+        $line = "/d /s /c `"`"$ClaudeExe`" $($argv -join ' ') < `"$promptFile`"`""
+        $p = Start-Process -FilePath $env:ComSpec -ArgumentList $line -WorkingDirectory $Root -NoNewWindow -PassThru `
             -ErrorAction Stop -RedirectStandardOutput $transcript -RedirectStandardError "$transcript.err"
     } catch { return @{ TimedOut = $false; LaunchError = "$($_.Exception.Message)" } }
-    if (-not $p.WaitForExit([int]($SessionMinutes * 60000))) {
-        taskkill /T /F /PID $p.Id | Out-Null
-        return @{ TimedOut = $true }
-    }
-    return @{ TimedOut = $false }
+    $timedOut = -not $p.WaitForExit([int]($SessionMinutes * 60000))
+    if ($timedOut) { taskkill /T /F /PID $p.Id | Out-Null }
+    py -3.12 (Join-Path $PSScriptRoot 'loop_usage.py') $transcript $task.Id (Join-Path $Transcripts 'usage.csv') | Out-Host
+    return @{ TimedOut = $timedOut }
 }
 
 function Read-Outcome([string]$transcript) {
     $lines = @(Get-Content $transcript -Encoding UTF8 -ErrorAction SilentlyContinue)
+    $errText = @(Get-Content "$transcript.err" -ErrorAction SilentlyContinue) -join "`n"
     $resLine = $lines | Where-Object { $_ -match '^\{"type":\s*"result"' } | Select-Object -Last 1
     $res = if ($resLine) { $resLine | ConvertFrom-Json } else { $null }
-    $text = if ($res) { "$($res.result)" } else { ($lines + @(Get-Content "$transcript.err" -ErrorAction SilentlyContinue)) -join "`n" }
-    $task = ([regex]::Matches(($lines -join "`n"), 'AUTO_TASK:\s*([A-Z]\d+(\.\d+[a-z]?)?)') | Select-Object -Last 1)
-    $o = @{ Status = 'NONE'; Detail = ''; Task = $(if ($task) { $task.Groups[1].Value } else { '' }); Text = $text
-            Denied = @($res.permission_denials | Where-Object { $_ } | ForEach-Object { $_.tool_name }); Subtype = "$($res.subtype)" }
+    $text = if ($res) { "$($res.result)" } else { $errText }   # never the whole transcript: it quotes files
+    $o = @{ Status = 'NONE'; Detail = ''; Text = $text; Subtype = "$($res.subtype)"
+            ApiError = [bool]$res.is_error; Lost = "$errText`n$text" -match 'No conversation found'
+            Denied = @($res.permission_denials | Where-Object { $_ } | ForEach-Object { $_.tool_name }) }
     $tail = @($text -split "`n" | Where-Object { $_.Trim() } | Select-Object -Last 5)
     [array]::Reverse($tail)
     foreach ($l in $tail) {
-        if ($l -match 'AUTO_STATUS:\s*(TASK_COMPLETE|OWNER_RUN|HALT)\b[ \t]*([^`*\r\n]*)') {
+        if ($l -match 'AUTO_STATUS:\s*(TASK_COMPLETE|HALT)\b[ \t]*([^`*\r\n]*)') {
             $o.Status = $Matches[1]; $o.Detail = $Matches[2].Trim(); break
         }
     }
-    if ($o.Status -eq 'TASK_COMPLETE' -and $o.Detail) { $o.Task = ($o.Detail -split '\s+')[0] }
-    if ($o.Status -eq 'HALT' -and $o.Detail -match '^([A-Z]\d+(\.\d+[a-z]?)?)\b') { $o.Task = $Matches[1] }
     return $o
 }
 
@@ -149,7 +178,7 @@ function Get-UsageSleepSec([string]$text) {
         try {
             $t = [datetime]::Parse("$($now.ToString('yyyy-MM-dd')) $($Matches[2])")
             if ($t -le $now) { $t = $t.AddDays(1) }
-            return [math]::Min($MaxUsageSleepSec, [int]($t - $now).TotalSeconds + 300)
+            return [math]::Min($MaxUsageSleepSec, [int]($t - $now).TotalSeconds + $ResetMarginSec)
         } catch { Write-Host "unparsed reset time '$($Matches[2])'" }
     }
     return [math]::Min($MaxUsageSleepSec, 18000)
@@ -157,18 +186,63 @@ function Get-UsageSleepSec([string]$text) {
 
 function Test-Proof([string]$id, [string]$before) {
     # TASK_COMPLETE is believed only with a new commit naming the id and the box ticked.
-    if (-not $id) { return 'no task id in the status line' }
     if ((Get-Head $Root) -eq $before) { return 'HEAD did not move' }
     $subjects = (git -C $Root log --format=%s "$before..HEAD") -join "`n"
     if ($subjects -notmatch [regex]::Escape("($id)")) { return "no commit names ($id)" }
-    $roadmap = Get-Content (Join-Path $Root 'planning\ROADMAP.md') -Raw -Encoding UTF8
+    $roadmap = Get-Content $Roadmap -Raw -Encoding UTF8
     if ($roadmap -notmatch [regex]::Escape("- [x] **$id**")) { return "$id not ticked" }
     return ''
 }
 
+function Undo-ProtectedCommit([string]$id, [string]$before) {
+    # Returns '' when the task's commits are fine; otherwise sets them aside on a branch and names the file.
+    $hit = @(git -C $Root log --format= --name-only --no-renames "$before..HEAD" | Where-Object { $_ -match $ProtectedRe }) | Select-Object -First 1
+    if (-not $hit) { return '' }
+    Save-Leftovers "skip $id"
+    git -C $Root branch -f "loop-failed/$id-protected" HEAD | Out-Host
+    if ($LASTEXITCODE -ne 0) { Write-Host 'Could not keep the commit on a branch; stopping.'; exit 1 }
+    git -C $Root reset --hard -q $before | Out-Host
+    return "protected file: $hit (kept on loop-failed/$id-protected)"
+}
+
+function Read-Halted {
+    $map = @{}
+    if (Test-Path $HaltedFile) {
+        (Get-Content $HaltedFile -Raw -Encoding UTF8 | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $map[$_.Name] = $_.Value }
+    }
+    return $map
+}
+function Save-Halted([hashtable]$map) { Write-Utf8 $HaltedFile ($map | ConvertTo-Json -Depth 4) }
+
+function Get-NextTask {
+    $next = py -3.12 $RoadmapTool --roadmap $Roadmap --next --halted $HaltedFile | ConvertFrom-Json
+    if (-not $next) { Write-Host 'roadmap_task.py --next failed; stopping.'; exit 1 }
+    foreach ($s in @($next.skipped | Where-Object { $_ })) { Write-Host "   skipping $($s.id): $($s.why)" }
+    if (-not $next.task) {
+        Write-Host "Nothing left to start. Waiting for you: $($next.owner_run -join ', ')"
+        return $null
+    }
+    return @{ Id = $next.task; Hash = $next.hash; Session = [guid]::NewGuid().ToString()
+              Before = (Get-Head $Root); BeforeLab = "$(Get-Head $AssetLab)" }
+}
+
+function Save-Resume([hashtable]$task) {
+    Write-Utf8 $ResumeFile (($task + @{ Head = (Get-Head $Root); HeadLab = "$(Get-Head $AssetLab)" }) | ConvertTo-Json)
+}
+function Read-Resume {
+    # The interrupted task, or $null when there is none or somebody committed since.
+    if (-not (Test-Path $ResumeFile)) { return $null }
+    $r = Get-Content $ResumeFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($r.Head -ne (Get-Head $Root) -or $r.HeadLab -ne "$(Get-Head $AssetLab)") {
+        Write-Host "HEAD moved since $($r.Id) was interrupted; it will start afresh."
+        Remove-Item $ResumeFile; return $null
+    }
+    return @{ Id = $r.Id; Hash = $r.Hash; Session = $r.Session; Before = $r.Before; BeforeLab = $r.BeforeLab }
+}
+
 function Stop-CannotLaunch([int]$session, [string]$why) {
     # Not a task failure: no task is skipped and the night ends at once instead of burning -MaxFailures.
-    Add-LogRow @((Get-Date -Format 'yyyy-MM-dd HH:mm'), $session, 'HALT', "cannot launch claude: $why", 'skipped', 'clean', (git rev-parse --short HEAD))
+    Add-LogRow @($session, 'HALT', "cannot launch claude: $why", 'skipped', 'clean')
     Write-Host "Cannot launch claude ($why); stopping."
     exit 1
 }
@@ -182,75 +256,101 @@ function Save-Leftovers([string]$why) {
 # ---------------------------------------------------------------- preflight
 $deadline = Get-Deadline $StopAt
 if (-not (Clear-StaleLocks)) { Write-Host 'Close the Unity Editor first (the gate runs in batch).'; exit 2 }
-if ((Get-Dirty $Root).Count -or (Get-Dirty $AssetLab).Count) { Write-Host 'A working tree is dirty (NpcDemoUnity or AssetLab); commit or stash first.'; exit 2 }
+$task = Read-Resume
+$resuming = [bool]$task
+if (-not $resuming -and ((Get-Dirty $Root).Count -or (Get-Dirty $AssetLab).Count)) { Write-Host 'A working tree is dirty (NpcDemoUnity or AssetLab); commit or stash first.'; exit 2 }
 $ClaudeExe = Resolve-Claude $Claude
 $launchError = Test-ClaudeLaunch $ClaudeExe
 if ($launchError) { Stop-CannotLaunch 0 $launchError }
 Write-Host "claude: $ClaudeExe"
-if (-not $SkipInitialGate) {
+if ($Retry) {
+    $halted = Read-Halted
+    $Retry -split '[,\s]+' | ForEach-Object { $halted.Remove($_) }
+    Save-Halted $halted
+}
+if (-not $SkipInitialGate -and -not $resuming) {   # an interrupted task's tree is half done: its own gate decides
     $g = Invoke-Gates $true
-    if ($g -ne 'green') { Add-LogRow @((Get-Date -Format 'yyyy-MM-dd HH:mm'), 0, 'HALT', 'HEAD is red before the night', $g, 'clean', (git rev-parse --short HEAD)); exit 1 }
+    if ($g -ne 'green') { Add-LogRow @(0, 'HALT', 'HEAD is red before the night', $g, 'clean'); exit 1 }
 }
 
 # ---------------------------------------------------------------- the night
-$skip = @(); $failures = 0; $usageSleeps = 0; $done = 0; $i = 0
+$failures = 0; $done = 0; $i = 0; $wokeAt = [datetime]::MinValue
 while ($done -lt $MaxTasks) {
     if ((Get-Date) -ge $deadline) { Write-Host "Stop time $StopAt reached."; break }
     if (-not (Clear-StaleLocks)) { Write-Host 'An Editor opened on this project; stopping.'; exit 1 }
+    if (-not $resuming) { $task = Get-NextTask }
+    if (-not $task) { break }
     $i++
-    $before = Get-Head $Root; $beforeLab = Get-Head $AssetLab
-    $transcript = Join-Path $Transcripts "$(Get-Date -Format 'yyyyMMdd-HHmmss').jsonl"
-    Write-Host "== session $i ($transcript)"
-    $run = Invoke-Session $transcript $skip
+    $id = $task.Id
+    $transcript = Join-Path $Transcripts "$(Get-Date -Format 'yyyyMMdd-HHmmss')-$i.jsonl"
+    Write-Host "== session $i $id$(if ($resuming) { ' (resumed)' }) ($transcript)"
+    $run = Invoke-Session $transcript $task $resuming
     if ($run.LaunchError) { Stop-CannotLaunch $i $run.LaunchError }
     $o = Read-Outcome $transcript
+    $wasResumed = $resuming; $resuming = $false
     $detail = $o.Detail
     if ($o.Denied.Count) { $detail += "; denied: $($o.Denied -join ', ')" }
     $verdict = 'skipped'
 
+    git -C $Root merge-base --is-ancestor $task.Before HEAD
+    if ($LASTEXITCODE -ne 0) { Add-LogRow @($i, 'HALT', "$id rewrote history (was $($task.Before))", 'skipped', 'kept'); Write-Host 'History rewritten; stopping.'; exit 1 }
+
     if ($run.TimedOut) { $o.Status = 'TIMEOUT'; $detail = "session killed after $SessionMinutes min" }
     elseif ($o.Status -eq 'NONE' -and $o.Text -match $LimitRe) {
-        $usageSleeps++
+        Save-Resume $task
         $secs = Get-UsageSleepSec $o.Text
         $wake = (Get-Date).AddSeconds($secs)
-        Save-Leftovers 'usage-limit'
-        Add-LogRow @((Get-Date -Format 'yyyy-MM-dd HH:mm'), $i, 'USAGE', "sleep ${secs}s until $($wake.ToString('HH:mm'))", 'skipped', 'stashed', (git rev-parse --short HEAD))
-        if ($usageSleeps -gt $MaxUsageSleeps -or $wake -ge $deadline) { Write-Host 'Usage limit: no time left tonight.'; break }
+        Add-LogRow @($i, 'USAGE', "$id waits ${secs}s until $($wake.ToString('yyyy-MM-dd HH:mm'))", 'skipped', 'kept')
+        if (((Get-Date) - $wokeAt).TotalSeconds -lt $MinSecBetweenLimits) { Write-Host "Still limited right after waking; the next launch continues $id."; break }
+        if ($wake -ge $deadline) { Write-Host "The limit resets after the stop time; the next launch continues $id."; break }
         Start-Sleep -Seconds $secs
+        $wokeAt = Get-Date; $resuming = $true
         continue
     }
-    elseif ($o.Status -eq 'NONE') { $o.Status = 'FAIL'; $detail = "no status line ($($o.Subtype))" }
+    elseif ($wasResumed -and $o.Lost) {
+        if (Test-Proof $id $task.Before) {
+            Save-Leftovers "lost session $id"; Remove-Item $ResumeFile -ErrorAction SilentlyContinue
+            Add-LogRow @($i, 'LOST', "$id session is gone; starting it afresh", 'skipped', 'stashed')
+            continue
+        }
+        $o.Status = 'TASK_COMPLETE'; $detail = 'committed before the limit'
+    }
+    elseif ($o.Status -eq 'NONE') {
+        $o.Status = if ($o.ApiError) { 'ERROR' } else { 'FAIL' }
+        $detail = "no status line ($($o.Subtype)) $(if ($o.ApiError) { ($o.Text -split "`n")[0] })".Trim()
+    }
+    Remove-Item $ResumeFile -ErrorAction SilentlyContinue
 
+    $why = Undo-ProtectedCommit $id $task.Before
+    if ($why) { $o.Status = 'FAIL'; $detail = $why }
     if ($o.Status -eq 'TASK_COMPLETE') {
-        $why = Test-Proof $o.Task $before
+        $why = Test-Proof $id $task.Before
         if ($why) { $o.Status = 'FAIL'; $detail = "unproven: $why" }
         else {
-            $verdict = Invoke-Gates ((Get-Head $AssetLab) -ne $beforeLab)
+            $verdict = Invoke-Gates ("$(Get-Head $AssetLab)" -ne $task.BeforeLab)
             if ($verdict -ne 'green') {
-                Add-LogRow @((Get-Date -Format 'yyyy-MM-dd HH:mm'), $i, 'TASK_COMPLETE', "$detail; HEAD is red", $verdict, 'clean', (git rev-parse --short HEAD))
+                Add-LogRow @($i, 'TASK_COMPLETE', "$id $detail; HEAD is red", $verdict, 'clean')
                 Write-Host 'Gate red on the new HEAD; stopping (fix by hand before the next night).'; exit 1
             }
         }
     }
     $tree = if ((Get-Dirty $Root).Count -or (Get-Dirty $AssetLab).Count) { 'DIRTY' } else { 'clean' }
-    if ($o.Status -ne 'TASK_COMPLETE' -and $tree -eq 'DIRTY') { Save-Leftovers "skip $($o.Task)"; $tree = 'stashed' }
-    Add-LogRow @((Get-Date -Format 'yyyy-MM-dd HH:mm'), $i, $o.Status, "$($o.Task) $detail".Trim(), $verdict, $tree, (git rev-parse --short HEAD))
-    Write-Host "   $($o.Status) $($o.Task) $detail | gate $verdict | tree $tree"
+    if ($o.Status -ne 'TASK_COMPLETE' -and $tree -eq 'DIRTY') { Save-Leftovers "skip $id"; $tree = 'stashed' }
+    Add-LogRow @($i, $o.Status, "$id $detail".Trim(), $verdict, $tree)
+    Write-Host "   $($o.Status) $id $detail | gate $verdict | tree $tree"
 
-    switch ($o.Status) {
-        'TASK_COMPLETE' {
-            if ($tree -ne 'clean') { Write-Host 'Tree dirty after a completed task; stopping.'; exit 1 }
-            $done++; $failures = 0; $usageSleeps = 0
-        }
-        'OWNER_RUN' { Write-Host "Only owner-run tasks are left: $detail"; exit 0 }
-        'HALT' {
-            if ($detail -match '^no ready auto task') { Write-Host 'Queue empty.'; exit 0 }
-            if ($o.Task) { $skip += $o.Task }
-            $failures++
-        }
-        default { if ($o.Task) { $skip += $o.Task }; $failures++ }
+    if ($o.Status -eq 'TASK_COMPLETE') {
+        if ($tree -ne 'clean') { Write-Host 'Tree dirty after a completed task; stopping.'; exit 1 }
+        $done++; $failures = 0
+        continue
+    }
+    $failures++
+    if ($o.Status -ne 'ERROR') {   # an API error says nothing about the task
+        $halted = Read-Halted
+        $halted[$id] = @{ hash = $task.Hash; reason = "$($o.Status) $detail".Trim(); time = (Get-Date -Format s) }
+        Save-Halted $halted
     }
     if ($failures -ge $MaxFailures) { Write-Host "$failures failed sessions in a row; stopping."; exit 1 }
 }
-Write-Host "Done: $done task(s) completed, skipped: $($skip -join ', ')."
+Write-Host "Done: $done task(s) completed. Halted tasks: $((Read-Halted).Keys -join ', ') ($HaltedFile)."
 exit 0

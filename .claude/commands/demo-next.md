@@ -6,50 +6,7 @@ description: Implement exactly ONE open task from planning/ROADMAP.md (Unity dem
 
 One task per session. The task block in `planning/ROADMAP.md` is the spec; this command holds no task knowledge.
 `$ARGUMENTS` may name a task id (`G1.2`) or a track (`A`); default: the first ready task in track G.
-
-## Headless mode (`--auto` in `$ARGUMENTS`)
-Run by `scripts/run-loop.ps1` with the Unity Editor **closed**, nobody watching, often beside the NPCSystem loop
-(D-017). The owner reviews once, in the morning. Everything below applies, with these overrides:
-- **Never ask a question.** Where this command would ask or stop for a human, end with `HALT <id> <reason>`.
-- **Pick** the first ready task in file order, either track, that (a) is not in `--skip <ids>` (the runner's
-  list of tasks that failed tonight; treat them as not done), (b) does not depend, directly or through its
-  deps, on G0.1 or G0.2 (no live engine, no generated DTOs), and (c) has no `Owner-run:` line. If none qualifies
-  but ready `Owner-run` tasks exist, end with `OWNER_RUN <their ids, comma-separated>`; otherwise
-  `HALT no ready auto task`.
-- **Announce the pick** as soon as it is made, on its own line: `AUTO_TASK: <id>` (the runner uses it if the
-  session is killed).
-- **Known environment, do not probe it:** `unity` is on PATH, the Editor is closed, `ENGINE_VERSION` is
-  irrelevant. Do not use `unity command`, the playbook or `engine-up.ps1`. Use Glob/Grep, never `find`/`ls`.
-- **RED:** `unity test . --mode EditMode --filter <Name> --output Logs/gate/red.xml`, then Read
-  `Logs/gate/red.xml` (gitignored). Compile errors are in `Logs/gate/*.log` after a gate run.
-- **Gate:** exactly `powershell -NoProfile -File scripts/check.ps1`, with the tool timeout at 600000 ms. A red
-  run prints the failing tests; the reports and Unity logs are in `Logs/gate/`.
-- **One command per call:** no `cd`, no `&&`, `;` or multi-line chains (they match no allow rule). The
-  working directory is already the repo root.
-- **Done-when is literal:** before ticking, quote the task's `Done when` and point to the test that does exactly
-  that. If a test only approximates it, finish it or `HALT <id> done-when not met: <why>`.
-- **Visual results are rendered, not looked at:** anything the owner should see (a scene, a model, a UI) is
-  rendered to PNG by code (a camera render in an EditMode test, or Blender Workbench stills) into
-  `docs/review/<id>/`, and the task adds `- [ ] <id>: <what to look at> → docs/review/<id>/` to
-  `planning/REVIEW.md`. That replaces a screenshot.
-- **Git:** plain `git …` from the repo root. Moves and deletes go through `git mv` / `git rm` (a `.cs` file and
-  its `.meta` together). Nothing that rewrites history, no stash.
-- **AssetLab (`../AssetLab`, its own repo):** a task whose `Files:` are there edits there; its gate is
-  `python -m unittest discover -s ../AssetLab -t ../AssetLab` (tool timeout 600000 ms). Commit there **first**:
-  `git -C ../AssetLab add <files>`, then `git -C ../AssetLab commit -m "<type>(<id>): …"`; then the commit here
-  that ticks the box. Never edit `../AssetLab/config/pipeline.json` (owner-local).
-- **Never touch** `../NPCSystem*`, `../npc-engine-release` or `../DemoGame`: the NPCSystem loop stops its night
-  when its worktrees change. An engine gap → `HALT <id> engine issue: <one line>` (the owner files it).
-- **Other stop conditions of §1.3** (package, ProjectSettings) → `HALT <id> <reason>`. A new `D-NNN` that adopts
-  an option an open ISSUE already lists as acceptable is written as `✅ ACCEPTED (headless, pre-sanctioned by
-  ISSUE-NNN)` and the task continues. Any other new decision: write it as `📝 PROPOSED (headless)`, leave it
-  uncommitted and end with `HALT <id> decision needed: D-NNN` (the runner keeps the work in a stash).
-- **Red gate you cannot fix** in this session → leave the work uncommitted and `HALT <id> gate red: <step>`.
-- On success both trees must be clean: stage every file the task created, in each repo.
-- The **last line** of the final message is exactly one of:
-  `AUTO_STATUS: TASK_COMPLETE <id>` | `AUTO_STATUS: OWNER_RUN <ids>` | `AUTO_STATUS: HALT <id> <reason>` |
-  `AUTO_STATUS: HALT no ready auto task`
-  (plain text: no backticks, bold or list marker; one line). Nothing may follow it.
+Interactive only: the overnight loop (`scripts/run-loop.ps1`) sends `scripts/loop_prompt.md` instead (D-018).
 
 ## 1. Pick and orient
 1. Read `CLAUDE.md`, then the LOOP:QUEUE fence of `planning/ROADMAP.md`. A task is **ready** when it is `[ ]`

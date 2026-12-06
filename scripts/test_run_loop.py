@@ -14,7 +14,8 @@ HERE = Path(__file__).resolve().parent
 RUNNER = HERE / "run-loop.ps1"
 ROADMAP = """# Roadmap
 <!-- LOOP:QUEUE start -->
-- [ ] **G1.1** one
+### Phase G1 — test
+- [ ] **G1.1** one — first
 - [ ] **G1.2** two
 - [ ] **G1.3** three
 <!-- LOOP:QUEUE end -->
@@ -32,7 +33,7 @@ class RunLoopTests(unittest.TestCase):
         self.repo = self.tmp / "repo"
         (self.repo / "planning").mkdir(parents=True)
         (self.repo / "scripts").mkdir()
-        (self.repo / "planning" / "ROADMAP.md").write_text(ROADMAP)
+        (self.repo / "planning" / "ROADMAP.md").write_text(ROADMAP, encoding="utf-8")
         (self.repo / "scripts" / "loop.settings.json").write_text("{}")
         _git(self.repo, "init", "-q")
         _git(self.repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "init")
@@ -64,40 +65,112 @@ class RunLoopTests(unittest.TestCase):
         log = self.repo / "planning" / "LOOP_LOG.md"
         return done.returncode, (log.read_text(encoding="utf-8-sig") if log.exists() else "") + done.stdout
 
-    def test_proven_tasks_complete_until_the_queue_is_empty(self) -> None:
-        rc, out = self._run(["complete:G1.1", "complete:G1.2", "empty"])
-        self.assertEqual(rc, 0, out)
-        self.assertEqual(out.count("| TASK_COMPLETE |"), 2, out)
-        self.assertIn("Queue empty", out)
+    def _calls(self) -> list[str]:
+        return (self.tmp / "n.txt.args").read_text().splitlines()
 
-    def test_an_unproven_completion_is_a_failure_and_skipped(self) -> None:
-        rc, out = self._run(["lie:G1.1", "complete:G1.2", "empty"])
+    def _prompts(self) -> list[str]:
+        return (self.tmp / "n.txt.stdin").read_bytes().decode("utf-8").split("\n=====\n")[:-1]
+
+    def _state(self, name: str) -> Path:
+        return self.tmp / "local" / "NpcDemoUnity" / "loop" / name
+
+    def test_the_runner_picks_each_task_until_the_queue_is_empty(self) -> None:
+        rc, out = self._run(["complete:G1.1", "complete:G1.2", "complete:G1.3"])
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(out.count("| TASK_COMPLETE |"), 3, out)
+        self.assertIn("Nothing left to start", out)
+        self.assertEqual(len(self._calls()), 3, "no session may be spent on an empty queue")
+
+    def test_a_session_is_lean_and_gets_only_its_own_task(self) -> None:
+        self._run(["complete:G1.1"], "-MaxTasks", "1")
+        call, prompt = self._calls()[0], self._prompts()[0]
+        for flag in ("--model sonnet", "--effort high", "--setting-sources project,local", "--strict-mcp-config",
+                     "--tools Bash,Read,Edit,Write,Glob,Grep", "--settings", "--session-id"):
+            self.assertIn(flag, call)
+        self.assertIn("**G1.1** one \u2014 first", prompt)
+        self.assertNotIn("**G1.2**", prompt)
+        self.assertIn("AUTO_STATUS", prompt)
+        self.assertIn("G1.1", self._state("usage.csv").read_text())
+
+    def test_a_failed_task_is_remembered_until_it_changes_or_is_retried(self) -> None:
+        rc, out = self._run(["lie:G1.1", "complete:G1.2"], "-MaxTasks", "1")
         self.assertEqual(rc, 0, out)
         self.assertIn("unproven: HEAD did not move", out)
-        second_call = (self.tmp / "n.txt.args").read_text().splitlines()[1]
-        self.assertIn("--skip G1.1", second_call)
+        self._run(["x", "x", "halt:G1.3"], "-MaxFailures", "1")
+        self.assertIn("**G1.3**", self._prompts()[2], "the next launch still skips G1.1")
+        self._run(["x", "x", "x", "complete:G1.1"], "-MaxTasks", "1", "-Retry", "G1.1")
+        self.assertIn("**G1.1**", self._prompts()[3])
 
     def test_a_halted_task_is_stashed_and_the_night_goes_on(self) -> None:
-        rc, out = self._run(["halt:G1.1", "complete:G1.2", "empty"])
+        rc, out = self._run(["halt:G1.1", "complete:G1.2"], "-MaxTasks", "1")
         self.assertEqual(rc, 0, out)
         self.assertIn("| HALT | G1.1", out)
-        self.assertIn("stashed", out)
         self.assertIn("| TASK_COMPLETE | G1.2", out)
         self.assertIn("loop skip G1.1", _git(self.repo, "stash", "list"))
 
+    def test_a_missing_input_file_starts_no_session(self) -> None:
+        roadmap = self.repo / "planning" / "ROADMAP.md"
+        text = ROADMAP.replace("** one \u2014 first\n", "** one \u2014 first\n  Needs: `raw/none.jpg`\n")
+        roadmap.write_text(text, encoding="utf-8")
+        _git(self.repo, "commit", "-qam", "needs")
+        _, out = self._run(["complete:G1.2"], "-MaxTasks", "1")
+        self.assertIn("missing: raw/none.jpg", out)
+        self.assertIn("**G1.2**", self._prompts()[0])
+
+    def test_a_commit_to_a_protected_file_is_set_aside(self) -> None:
+        before = _git(self.repo, "rev-parse", "HEAD")
+        rc, out = self._run(["protected:G1.1"], "-MaxFailures", "1")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("protected file: scripts/check.ps1", out)
+        self.assertEqual(_git(self.repo, "rev-parse", "HEAD"), before)
+        self.assertIn("feat(G1.1)", _git(self.repo, "log", "-1", "--format=%s", "loop-failed/G1.1-protected"))
+
     def test_a_hung_session_is_killed(self) -> None:
-        rc, out = self._run(["hang:G1.1", "empty"], "-SessionMinutes", "0.15")
-        self.assertEqual(rc, 0, out)
+        rc, out = self._run(["hang:G1.1"], "-SessionMinutes", "0.15", "-MaxFailures", "1")
+        self.assertEqual(rc, 1, out)
         self.assertIn("| TIMEOUT | G1.1 session killed", out)
 
-    def test_a_usage_limit_sleeps_and_retries_the_same_task(self) -> None:
-        rc, out = self._run(["limit", "complete:G1.1", "empty"], "-MaxUsageSleepSec", "1")
+    def test_a_usage_limit_keeps_the_work_and_resumes_the_session(self) -> None:
+        rc, out = self._run(["limit", "complete:G1.1"], "-MaxUsageSleepSec", "1", "-MaxTasks", "1")
         self.assertEqual(rc, 0, out)
         self.assertIn("| USAGE |", out)
         self.assertIn("| TASK_COMPLETE | G1.1", out)
+        first, second = self._calls()
+        session = first.split("--session-id ")[1].split()[0]
+        self.assertIn(f"--resume {session}", second)
+        self.assertIn("wip.txt", _git(self.repo, "show", "--name-only", "HEAD"))
+        self.assertEqual(_git(self.repo, "stash", "list"), "")
+        self.assertFalse(self._state("resume.json").exists())
+
+    def test_a_limit_past_the_stop_time_resumes_at_the_next_launch(self) -> None:
+        rc, out = self._run(["limit"], "-MaxUsageSleepSec", "90000", "-ResetMarginSec", "86400")
+        self.assertEqual(rc, 0, out)
+        self.assertTrue(self._state("resume.json").exists(), out)
+        rc, out = self._run(["x", "complete:G1.1"], "-MaxTasks", "1")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("--resume", self._calls()[1])
+
+    def test_a_limit_right_after_waking_stops_the_night(self) -> None:
+        rc, out = self._run(["limit", "limit", "complete:G1.1"], "-MaxUsageSleepSec", "1")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(len(self._calls()), 2, out)
+        self.assertTrue(self._state("resume.json").exists())
+
+    def test_a_lost_session_starts_the_task_afresh(self) -> None:
+        rc, out = self._run(["limit", "lost", "complete:G1.1"], "-MaxUsageSleepSec", "1", "-MaxTasks", "1")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("--session-id", self._calls()[2])
+        self.assertIn("loop lost session G1.1", _git(self.repo, "stash", "list"))
+
+    def test_an_api_error_is_not_held_against_the_task(self) -> None:
+        rc, out = self._run(["apierror", "apierror"], "-MaxFailures", "2")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("2 failed sessions in a row", out)
+        self.assertIn("**G1.1**", self._prompts()[1])
+        self.assertFalse(self._state("halted.json").exists())
 
     def test_repeated_failures_stop_the_night(self) -> None:
-        rc, out = self._run(["lie:G1.1", "lie:G1.2", "lie:G1.3", "complete:G1.1"], "-MaxFailures", "3")
+        rc, out = self._run(["lie:G1.1", "lie:G1.2", "lie:G1.3"], "-MaxFailures", "3")
         self.assertEqual(rc, 1, out)
         self.assertIn("3 failed sessions in a row", out)
 
@@ -122,7 +195,7 @@ class RunLoopTests(unittest.TestCase):
     def test_bare_claude_on_path_resolves_to_a_runnable_shim(self) -> None:
         # Regression, night of 2026-12-04: Start-Process picked npm's extensionless sh shim and every session
         # died before it began ("%1 is not a valid Win32 application").
-        rc, out = self._run(["complete:G1.1", "empty"], claude=None, path_first=self._npm_like_bin())
+        rc, out = self._run(["complete:G1.1"], "-MaxTasks", "1", claude=None, path_first=self._npm_like_bin())
         self.assertEqual(rc, 0, out)
         self.assertIn("| TASK_COMPLETE | G1.1", out)
 

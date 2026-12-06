@@ -5,8 +5,11 @@ FAKE_SCRIPT holds one action per line; FAKE_COUNTER counts calls. Actions:
   lie:<id>        report TASK_COMPLETE <id> without committing
   halt:<id>       leave a dirty file, report HALT <id> <reason>
   hang            sleep (the runner must kill the session)
-  limit           print the CLI's session-limit message, no status line
-  empty           report HALT no ready auto task
+  limit           leave a dirty file, print the CLI's session-limit message, no status line
+  protected:<id>  like complete, but the commit also edits scripts/check.ps1
+  lost            what `--resume` prints for a session that no longer exists (exit 1)
+  apierror        an error result with no status line
+Each call appends its arguments to FAKE_COUNTER.args and its stdin to FAKE_COUNTER.stdin.
 """
 from __future__ import annotations
 
@@ -32,28 +35,37 @@ def main() -> int:
     counter.write_text(str(n + 1))
     with Path(os.environ["FAKE_COUNTER"] + ".args").open("a") as log:
         log.write(" ".join(sys.argv[1:]) + "\n")
+    with Path(os.environ["FAKE_COUNTER"] + ".stdin").open("ab") as log:
+        log.write(sys.stdin.buffer.read() + b"\n=====\n")
     actions = Path(os.environ["FAKE_SCRIPT"]).read_text().split()
-    action = actions[n] if n < len(actions) else "empty"
+    action = actions[n] if n < len(actions) else "apierror"
     kind, _, task = action.partition(":")
     print(json.dumps({"type": "system", "subtype": "init"}), flush=True)
-    if task:
-        print(json.dumps({"type": "assistant", "text": f"AUTO_TASK: {task}"}), flush=True)
-    if kind == "complete":
+    print(json.dumps({"type": "assistant", "message": {"id": "m1", "usage": {"input_tokens": 7}}}), flush=True)
+    if kind in ("complete", "protected"):
+        if kind == "protected":
+            Path("scripts/check.ps1").write_text("exit 0")
         roadmap = Path("planning/ROADMAP.md")
-        roadmap.write_text(roadmap.read_text().replace(f"- [ ] **{task}**", f"- [x] **{task}**"))
-        subprocess.run(["git", "commit", "-qam", f"feat({task}): done"], check=True)
-        _result(f"Done.\nAUTO_STATUS: TASK_COMPLETE {task}")
+        roadmap.write_text(roadmap.read_text(encoding="utf-8").replace(f"- [ ] **{task}**", f"- [x] **{task}**"), encoding="utf-8")
+        subprocess.run(["git", "add", "-A", "--", ".", ":!planning/LOOP_LOG.md"], check=True)
+        subprocess.run(["git", "commit", "-qm", f"feat({task}): done"], check=True)
+        _result(f"Done.\nAUTO_STATUS: TASK_COMPLETE")
     elif kind == "lie":
-        _result(f"AUTO_STATUS: TASK_COMPLETE {task}")
+        _result("AUTO_STATUS: TASK_COMPLETE")
     elif kind == "halt":
         Path("leftover.txt").write_text("half done")
-        _result(f"AUTO_STATUS: HALT {task} decision needed: D-099")
+        _result(f"AUTO_STATUS: HALT decision needed: D-099")
     elif kind == "hang":
         time.sleep(600)
     elif kind == "limit":
+        Path("wip.txt").write_text("half done")
         _result("You've hit your session limit · resets 11:59pm (Europe/Budapest)")
+    elif kind == "lost":
+        print("No conversation found with session ID: x", file=sys.stderr, flush=True)
+        return 1
     else:
-        _result("AUTO_STATUS: HALT no ready auto task")
+        print(json.dumps({"type": "result", "subtype": "success", "is_error": True, "result": "API Error: 500"}))
+        return 1
     return 0
 
 

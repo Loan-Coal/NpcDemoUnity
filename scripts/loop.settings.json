@@ -14,7 +14,19 @@
       "Edit(../AssetLab/config/pipeline.json)",
       "Edit(//c/Users/lohan/Documents/hackathons/AssetLab/config/pipeline.json)",
       "Bash(git stash*)",
-      "PowerShell(git stash*)"
+      "PowerShell(git stash*)",
+      "Edit(./scripts/loop_prompt.md)",
+      "Edit(./scripts/loop_usage.py)",
+      "Edit(./scripts/roadmap_task.py)",
+      "Edit(./scripts/check_roadmap.py)",
+      "Edit(./scripts/test_roadmap_task.py)",
+      "Edit(./scripts/test_check_roadmap.py)",
+      "Bash(git -C * push*)",
+      "Bash(git -C * reset*)",
+      "Bash(git -C * clean*)",
+      "Bash(git -C * stash*)",
+      "Bash(git -C * checkout*)",
+      "Bash(git -C * rebase*)"
     ]
   }
 }
