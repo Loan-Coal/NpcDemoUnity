@@ -320,7 +320,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Deps: A6.4a, A6.2, A7.2, A7.3, G7.1, A8.5
   Spec: each drawing in `ArtSource/inbox/characters/` without a run gets `new` + `run` (body by the route ART-DEC-003 accepted; recipe presets if it was rejected; auto-gates) and is promoted under its npc_id.
   Done when: promoted and passing G7.1; renders in `planning/REVIEW.md`; hand-work minutes (0 unless you redo a step) in `docs/BAKEOFF.md`.
-- [ ] **A6.5** GPU step kind for the pipeline
+- [x] **A6.5** GPU step kind for the pipeline
   Files: `../AssetLab/pipeline/executors/gpu.py`, `../AssetLab/tests/test_gpu_executor.py`
   Deps: A7.5
   Spec: a `gpu` step runs a compose service (pinned image) on the attempt's inputs, holding the shared GPU lock (A7.5) and behind `gpu_preflight`; per-step timeout from the recipe.
