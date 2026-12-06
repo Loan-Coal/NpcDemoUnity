@@ -116,11 +116,13 @@ class UsageTests(unittest.TestCase):
             return json.dumps({"type": "assistant", "message": {"id": ident, "usage": {
                 "input_tokens": 1, "cache_creation_input_tokens": fresh, "cache_read_input_tokens": cached,
                 "output_tokens": 5}}})
+        # A streamed call reports only its first output tokens; the result line has the real total.
+        done = json.dumps({"type": "result", "usage": {"output_tokens": 900}})
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "t.jsonl"
-            path.write_text("\n".join([row("m1", 100, 0), row("m1", 100, 0), row("m2", 50, 100), "{torn"]))
+            path.write_text("\n".join([row("m1", 100, 0), row("m1", 100, 0), row("m2", 50, 100), done, "{torn"]))
             self.assertEqual(summarise(path), {"calls": 2, "start_context": 101, "peak_context": 151,
-                                               "fresh": 152, "cached": 100, "output": 10})
+                                               "fresh": 152, "cached": 100, "output": 900})
 
 
 if __name__ == "__main__":

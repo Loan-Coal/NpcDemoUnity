@@ -339,7 +339,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Files: `Assets/Art/Modular/`, `Assets/Game/Data/art_gallery.json`, `docs/ASSET_MANIFEST.md`, `planning/REVIEW.md`
   Deps: A6.6a, A7.3, G8.0
   Needs: `ArtSource/raw/quaternius/MedievalVillageMegaKit_Standard/FBX`
-  Spec: about 10 MegaKit pieces that make one house (walls, a door wall, window walls, corners, floor, roof), each through `realify_modular` with `run`, then `promote --kind modular`.
+  Spec: about 10 MegaKit pieces that make one house (walls, a door wall, window walls, corners, floor, roof), each through `realify_modular` with `run`, then `promote --kind modular`. First fix ISSUE-005 if it is still open: until then a promoted asset is not in the gallery.
   Done when: the pieces are promoted and pass G8.0's check in the gallery; renders in `docs/review/A6.6b/` and a line in `planning/REVIEW.md`.
 - [ ] **A6.7** Recipe C `prop_regen` (AI)
   Files: `../AssetLab/recipes/prop_regen.json`, `../AssetLab/blender/steps/turntable.py`, `../AssetLab/blender/steps/fit_to_source.py`
@@ -350,7 +350,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Files: `../AssetLab/recipes/ground_vegetation.json`, `Assets/Art/Ground/`, `Assets/Game/Data/art_gallery.json`, `docs/ASSET_MANIFEST.md`
   Deps: A6.2, G8.0
   Needs: `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_nor_gl_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_nor_gl_2k.jpg`
-  Spec: a cobble street, mud and dirt from the local CC0 tileables in `Needs:` (Terrain layers or a road mesh). Spares: `ArtSource/raw/cc0/polyhaven/mossy_cobblestone/`, `ArtSource/raw/cc0/ambientcg/Ground069/`, `ArtSource/raw/cc0/ambientcg/Ground081/`, `ArtSource/raw/cc0/ambientcg/Ground110/`, `ArtSource/raw/cc0/ambientcg/PavingStones046/`. No download. G8.0's check gets the `ground` budget.
+  Spec: a cobble street, mud and dirt from the local CC0 tileables in `Needs:` (Terrain layers or a road mesh). Spares: `ArtSource/raw/cc0/polyhaven/mossy_cobblestone/`, `ArtSource/raw/cc0/ambientcg/Ground069/`, `ArtSource/raw/cc0/ambientcg/Ground081/`, `ArtSource/raw/cc0/ambientcg/Ground110/`, `ArtSource/raw/cc0/ambientcg/PavingStones046/`. No download. G8.0's check gets the `ground` budget. First fix ISSUE-005 if it is still open: until then a promoted asset is not in the gallery.
   Done when: the three surfaces pass G8.0's check in the gallery; a render in `docs/review/A6.8a/`; manifest rows.
 - [ ] **A6.8b** Recipe D: grass, trees and bushes
   Files: `../AssetLab/recipes/ground_vegetation.json`, `Assets/Art/Vegetation/`, `Assets/Art/Ground/`, `Assets/Game/Data/art_gallery.json`, `docs/ASSET_MANIFEST.md`

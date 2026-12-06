@@ -14,21 +14,26 @@ from pathlib import Path
 def summarise(transcript: Path) -> dict[str, int]:
     """Totals over a `--output-format stream-json` transcript; a call streamed in pieces counts once."""
     calls: dict[str, dict[str, int]] = {}
+    total_output: int | None = None
     with transcript.open(encoding="utf-8", errors="replace") as handle:
         for line in handle:
             try:
                 row = json.loads(line)
             except json.JSONDecodeError:
                 continue  # a killed session leaves a torn last line
+            if row.get("type") == "result":
+                total_output = (row.get("usage") or {}).get("output_tokens")
             message = row.get("message") if row.get("type") == "assistant" else None
             if message and message.get("usage"):
                 calls[message["id"]] = message["usage"]
     fresh = [u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0) for u in calls.values()]
     cached = [u.get("cache_read_input_tokens", 0) for u in calls.values()]
     contexts = [a + b for a, b in zip(fresh, cached)]
+    if total_output is None:  # killed before the result line: a lower bound
+        total_output = sum(u.get("output_tokens", 0) for u in calls.values())
     return {"calls": len(calls), "start_context": contexts[0] if contexts else 0,
             "peak_context": max(contexts, default=0), "fresh": sum(fresh), "cached": sum(cached),
-            "output": sum(u.get("output_tokens", 0) for u in calls.values())}
+            "output": total_output}
 
 
 def main(argv: list[str]) -> int:

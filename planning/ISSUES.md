@@ -24,3 +24,14 @@ font is a one-asset swap: add the font under `Assets/Game/Presentation/UI/Resour
 **Why deferred:** A new binary font asset needs a source and licence the loop cannot obtain unattended; the
 Done-when (keyboard reach + render) does not require it.
 **To fix:** Owner drops a CC0 serif font (e.g. EB Garamond, Cardo) and the next session wires it in.
+
+## ISSUE-005: A promoted asset never appears in the gallery, and Blender backups are promoted with it
+**Found:** 2026-12-06, reviewing the A6.3 loop commit
+**Severity:** P2 (the gallery is where art is reviewed)
+**Where:** `../AssetLab/pipeline/promote.py` (gallery entry), `Assets/Game/Data/art_gallery.json`
+**Description:** `promote` appends to an `assets` list; `GallerySceneBuilder` reads only `entries`. `lira_fence` is in the
+file but not in the scene. Its `path` is also a folder, while `entries` name the FBX. `promote` also copied
+`body.blend1` and `clothed.blend1` (5 MB of Blender backups, not covered by Git LFS).
+**Why deferred:** found while piloting the loop runner (D-018), not part of it.
+**To fix:** make `promote` write `entries` with the FBX path, and skip `*.blend1`; move the `lira_fence` entry; `git rm`
+the two backups and their `.meta`; add a test that every promoted asset is placed by the builder.
