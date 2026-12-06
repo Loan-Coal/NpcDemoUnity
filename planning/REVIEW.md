@@ -7,6 +7,7 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
+- [ ] G8.0: gallery scene with WoodenChair_01 placeholder (actual FBX not yet imported) — check the grid layout, label format and camera framing → docs/review/G8.0/
 - [ ] G9.1a: the UI style kit (subtitle, body, panel frame, portrait card, two buttons, badge, focus outline) — check the look and colours; subtitle font is sans until a serif is added (ISSUE-004) → docs/review/G9.1a/
 - [ ] G10.1: the 9 authored notice-board texts (3 boards × 3 rumor tiers) — read them for voice, the Thornfield name, and that tier 2 reads as a recognisable distortion of the watch's (Sorn's) tier-1 truth → `Assets/Game/Data/notice_boards.json`
 

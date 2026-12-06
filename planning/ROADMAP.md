@@ -167,7 +167,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Done when: the emotion badge changes with the engine's emotion.
 
 ### Phase G8 — Environment (design phase 8)
-- [ ] **G8.0** Environment import check and the gallery scene
+- [x] **G8.0** Environment import check and the gallery scene
   Files: `Assets/Game/Editor/Import/EnvironmentImportCheck.cs`, `Assets/Game/Tests/EditMode/EnvironmentImportCheckTests.cs`, `Assets/Game/Data/art_gallery.json`, `Assets/Game/Editor/SceneBuild/GallerySceneBuilder.cs`
   Deps: A6.1
   Spec: a check for `Assets/Art/{Modular,Props,Ground,Vegetation}/`: metres, applied transforms, UV0, triangle budget per kind (ART_BIBLE), named material slots, a manifest row. `GallerySceneBuilder` builds `Assets/Scenes/Gallery.unity` from `art_gallery.json`: every imported asset on a grid under URP lighting, labelled with tris, route and source. The owner reviews art here (D-003: built, not edited).
@@ -439,3 +439,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-06 | G10.1 | `notice_boards.json`: 3 boards (tavern/market/barracks) × 3 rumor tiers of authored Thornfield text; `NoticeBoards` loader + `TextFor`; 3 EditMode tests read every board at every tier; 9 texts listed in REVIEW.md. |
 | 2026-12-06 | G7.1 | `CharacterImportCheck` (AssetPostprocessor + static Check): Humanoid avatar, mesh budget, URP Lit, UAL clip playback; UAL1/UAL2/Mannequin_F staged to `Assets/Art/Animation/`; `run_check.py` retargeted to NpcDemoUnity; 4 EditMode tests green; gate green. |
 | 2026-12-06 | G9.1a | UI Toolkit style kit (`UiKit.uss` + runtime theme, subtitle/body/panel/portrait card/buttons/badge/focus outline); `UiGallery` steps focus by Tab and renders the panel to a RenderTexture; PlayMode reaches every element, render in docs/review/G9.1a/; serif font deferred (ISSUE-004). |
+| 2026-12-06 | G8.0 | `EnvironmentImportCheck` (manifest row, UV0, applied transforms, triangle budgets, material slots) + `EnvironmentAssetPostprocessor`; `GallerySceneBuilder` builds Gallery.unity from art_gallery.json with WoodenChair_01 (CC0 Poly Haven, manifest row); content-equal rebuild; render in docs/review/G8.0/; 5 EditMode tests green; gate green. |

@@ -1,0 +1,12 @@
+{
+    "entries": [
+        {
+            "id": "WoodenChair_01",
+            "kind": "prop",
+            "path": "Assets/Art/Props/WoodenChair_01/WoodenChair_01.fbx",
+            "source": "Poly Haven",
+            "route": "cc0",
+            "licence": "CC0"
+        }
+    ]
+}
