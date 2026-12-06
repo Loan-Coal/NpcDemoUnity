@@ -88,5 +88,33 @@ namespace NpcDemo.Tests.EditMode
             Assert.That(result.Clips["Idle_Loop"].MinFootY, Is.GreaterThan(-0.05f),
                 "lowest foot position in Idle_Loop > -5 cm");
         }
+
+        // --- A6.3: lira_fence promoted asset ---
+
+        /// <summary>lira_fence.fbx must pass the full check with the MPFB game-rig numbers: 52 bones
+        /// mapped (22 standard humanoid + 30 finger bones), ≥ 60 blend shapes, ≤ 4 bones/vertex.</summary>
+        [Test]
+        public void LiraFence_Passes_Check_With_Rino_Numbers()
+        {
+            const string path = "Assets/Art/Characters/lira_fence/character.fbx";
+            var imp = (ModelImporter)AssetImporter.GetAtPath(path);
+            Assert.IsNotNull(imp, "lira_fence/character.fbx not found — promote the run first (A6.3)");
+            if (imp.animationType != ModelImporterAnimationType.Human
+                || !imp.importBlendShapes)
+            {
+                imp.animationType   = ModelImporterAnimationType.Human;
+                imp.avatarSetup     = ModelImporterAvatarSetup.CreateFromThisModel;
+                imp.importBlendShapes = true;
+                imp.SaveAndReimport();
+            }
+
+            var result = CharacterImportCheck.Check(path);
+
+            Assert.That(result.Ok, Is.True,
+                "lira_fence check must pass; errors: " + string.Join("; ", result.Errors));
+            Assert.That(result.MappedBones,      Is.EqualTo(52),                    "52 bones mapped (Rino MPFB game-rig)");
+            Assert.That(result.BlendShapes,       Is.GreaterThanOrEqualTo(60),       "≥ 60 blend shapes");
+            Assert.That(result.MaxBonesPerVertex, Is.EqualTo(4),                     "4 bones/vertex max");
+        }
     }
 }

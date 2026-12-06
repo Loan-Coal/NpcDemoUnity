@@ -1,12 +1,23 @@
 {
-    "entries": [
-        {
-            "id": "WoodenChair_01",
-            "kind": "prop",
-            "path": "Assets/Art/Props/WoodenChair_01/WoodenChair_01.fbx",
-            "source": "Poly Haven",
-            "route": "cc0",
-            "licence": "CC0"
-        }
-    ]
+  "entries": [
+    {
+      "id": "WoodenChair_01",
+      "kind": "prop",
+      "path": "Assets/Art/Props/WoodenChair_01/WoodenChair_01.fbx",
+      "source": "Poly Haven",
+      "route": "cc0",
+      "licence": "CC0"
+    }
+  ],
+  "assets": [
+    {
+      "id": "lira_fence",
+      "kind": "character",
+      "path": "Assets/Art/Characters/lira_fence/",
+      "route": "generated",
+      "source": "Rino_S_Swim.png",
+      "licence": "personal-use",
+      "redistributable": false
+    }
+  ]
 }

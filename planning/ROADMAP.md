@@ -308,7 +308,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Deps: A6.1
   Spec: `python -m pipeline promote <run> --id <asset_id> --kind character|modular|prop|ground|vegetation` copies the approved outputs to `Assets/Art/<Kind>/<id>/`, appends the manifest row (route, source, licence, `redistributable` from `run.json`) and a gallery entry (`Assets/Game/Data/art_gallery.json`). Reuse `run_queue.py --promote`.
   Done when: unit tests cover each kind, a refused unapproved run, and an existing id.
-- [ ] **A6.3** Rino as `lira_fence`
+- [x] **A6.3** Rino as `lira_fence`
   Files: `Assets/Art/Characters/lira_fence/`, `docs/ASSET_MANIFEST.md`
   Deps: A6.2, G7.1, A7.1, A7.3
   Needs: `../AssetLab/runs/rino-s-swim-20261204-110122`
@@ -461,3 +461,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-06 | A7.1 | AssetLab 06a8cbf: `al.py` runs the pipeline CLI from any cwd; recipe `auto` (`"pass"` / `approve_if` fail-closed) + `recipe.approve_if_result`; `run` loops advance+auto-decide, stops at a failed step or ungated review; ISSUE-A006 fixed (plain redo keeps the redone attempt's params); 12 new tests, 170/170 AssetLab green. |
 | 2026-12-06 | A7.2 | AssetLab 82d2376: 02_body is now a `blender` step (`make_body`, MPFB human from macros + library assets); recipe A auto-gates (01/02 approve_if, 03–05 auto-pass, 06 humanoid_ok/over_budget/skipped_count, 07 toe/idle-hand); rig_export+anim_preview emit the gate scalars; `RecipeAEndToEndTests` runs the recipe end to end with `run` (118 s), every step auto-approves; 171/171 AssetLab green. |
 | 2026-12-06 | A7.3 | AssetLab: `review_stills.py` (headless Workbench, no GPU lock) renders body/ROM-marker/clip/prop stills into `runs/<run>/review/`; `pipeline/review.py` builds `review.md` (per-step metrics + auto-vs-human decision + stills); `promote` copies stills + review.md into `docs/review/<id>/` and appends the `- [ ] <id>: … → docs/review/<id>/` line to `planning/REVIEW.md`; Blender smoke renders 2 marker stills + review.md (7.6 s); 177/177 AssetLab green. |
+| 2026-12-06 | A6.3 | promoted lira_fence from rino-s-swim-20261204-110122: hooded jacket + cargo trousers + leather boots + bob01 hair; 52 bones / 67 shapes / 4 bones-vert / 58090 tris; CharacterImportCheck now picks blend-shape-rich mesh; 68 stills in docs/review/lira_fence/ |

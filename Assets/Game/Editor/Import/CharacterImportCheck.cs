@@ -82,7 +82,11 @@ namespace NpcDemo.Editor
                 result.Errors.Add("no SkinnedMeshRenderer found");
                 return result;
             }
-            var body = renderers.OrderByDescending(r => r.sharedMesh.vertexCount).First();
+            // prefer the mesh with the most blend shapes (garments may have more vertices than the body)
+            var body = renderers
+                .OrderByDescending(r => r.sharedMesh.blendShapeCount)
+                .ThenByDescending(r => r.sharedMesh.vertexCount)
+                .First();
             result.BlendShapes       = body.sharedMesh.blendShapeCount;
             result.MaxBonesPerVertex = renderers.Max(r => GetMaxBonesPerVertex(r.sharedMesh));
             result.TotalTriangles    = renderers.Sum(r => r.sharedMesh.triangles.Length / 3);
