@@ -300,7 +300,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Deps: none
   Spec: LFS for `*.fbx *.blend *.png *.jpg *.tga *.exr *.psd *.wav *.ogg`; keep the managed Unity merge block.
   Done when: `git lfs track` lists the patterns; a test FBX commits as an LFS pointer.
-- [ ] **A6.2** `promote`: one command from an approved run into `Assets/Art/`
+- [x] **A6.2** `promote`: one command from an approved run into `Assets/Art/`
   Files: `../AssetLab/pipeline/promote.py`, `../AssetLab/tests/test_promote.py`, `docs/ASSET_MANIFEST.md`
   Deps: A6.1
   Spec: `python -m pipeline promote <run> --id <asset_id> --kind character|modular|prop|ground|vegetation` copies the approved outputs to `Assets/Art/<Kind>/<id>/`, appends the manifest row (route, source, licence, `redistributable` from `run.json`) and a gallery entry (`Assets/Game/Data/art_gallery.json`). Reuse `run_queue.py --promote`.
