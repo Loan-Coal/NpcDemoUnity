@@ -5,7 +5,9 @@ Rules (the subset of NPCSystem's DEC-372 DAG lint this repo needs, not a copy of
   R2  every dep names a known task id or phase id;
   R3  the dependency graph has no cycle;
   R4  no game task in phases G0..G6 depends (directly or transitively) on an art (A*) task:
-      the greybox must never wait for art.
+      the greybox must never wait for art;
+  R5  a task id cited in an open task's `Spec:` or `Done when:` is ticked or among its deps (direct or not):
+      A6.6 cited A7.1 without depending on it and cost a session to find out (D-018).
 
 Usage: python scripts/check_roadmap.py [path]   (exit 0 = clean, 1 = violations, 2 = no fence)
 """
@@ -22,6 +24,11 @@ PHASE_RE = re.compile(r"^### Phase (?P<id>[A-Z]\d+)\b")
 TASK_RE = re.compile(r"^- \[(?P<done>[ x])\] \*\*(?P<id>[A-Z]\d+(?:\.\d+[a-z]?)?)\*\*")
 DEPS_RE = re.compile(r"^\s+Deps:\s*(?P<deps>.+)$")
 FILES_RE = re.compile(r"^\s+Files:\s*(?P<files>.+)$")
+NEEDS_RE = re.compile(r"^\s+Needs:\s*(?P<needs>.+)$")
+OWNER_RE = re.compile(r"^\s+Owner-run:")
+CITES_RE = re.compile(r"^\s+(?:Spec|Done when):")
+TASK_ID_RE = re.compile(r"\b[AG]\d+\.\d+[a-z]?\b")
+BACKTICKED_RE = re.compile(r"`([^`]+)`")
 GREYBOX_PHASES = {f"G{n}" for n in range(7)}
 DEFAULT_PATH = Path(__file__).resolve().parent.parent / "planning" / "ROADMAP.md"
 
@@ -35,6 +42,10 @@ class Task:
     done: bool
     deps: tuple[str, ...] | None
     has_files: bool
+    needs: tuple[str, ...] = ()
+    owner_run: bool = False
+    cites: frozenset[str] = frozenset()
+    block: str = ""
 
 
 @dataclass
@@ -44,10 +55,14 @@ class _Builder:
     done: bool
     deps: tuple[str, ...] | None = None
     has_files: bool = False
-    extra: list[str] = field(default_factory=list)
+    needs: tuple[str, ...] = ()
+    lines: list[str] = field(default_factory=list)
 
     def freeze(self) -> Task:
-        return Task(self.id, self.phase, self.done, self.deps, self.has_files)
+        cites = {i for line in self.lines if CITES_RE.match(line) for i in TASK_ID_RE.findall(line)}
+        return Task(self.id, self.phase, self.done, self.deps, self.has_files, self.needs,
+                    any(OWNER_RE.match(line) for line in self.lines), frozenset(cites - {self.id}),
+                    "\n".join(self.lines).rstrip())
 
 
 def fenced_lines(text: str) -> list[str] | None:
@@ -58,24 +73,33 @@ def fenced_lines(text: str) -> list[str] | None:
 
 
 def parse_tasks(lines: list[str]) -> list[Task]:
-    """Parse phases and tasks (with their Deps/Files lines) from fenced lines."""
+    """Parse phases and tasks (with their fields and full text) from fenced lines."""
     tasks: list[_Builder] = []
     phase = ""
+    in_task = False
     for line in lines:
         if m := PHASE_RE.match(line):
-            phase = m["id"]
-        elif m := TASK_RE.match(line):
+            phase, in_task = m["id"], False
+            continue
+        if m := TASK_RE.match(line):
             tasks.append(_Builder(m["id"], phase, m["done"] == "x"))
-        elif tasks and (m := DEPS_RE.match(line)):
+            in_task = True
+        if not in_task:
+            continue
+        tasks[-1].lines.append(line)
+        if m := DEPS_RE.match(line):
             raw = m["deps"].strip().rstrip(".")
             deps = () if raw.lower() == "none" else tuple(d.strip(" `") for d in raw.split(",") if d.strip())
             tasks[-1].deps = deps
-        elif tasks and (m := FILES_RE.match(line)):
+        elif m := FILES_RE.match(line):
             tasks[-1].has_files = "`" in m["files"]
+        elif m := NEEDS_RE.match(line):
+            tasks[-1].needs = tuple(BACKTICKED_RE.findall(m["needs"]))
     return [t.freeze() for t in tasks]
 
 
-def _expand(dep: str, tasks: dict[str, Task]) -> list[str]:
+def expand(dep: str, tasks: dict[str, Task]) -> list[str]:
+    """The task ids a dep names: itself, or every task of that phase."""
     if dep in tasks:
         return [dep]
     return [t.id for t in tasks.values() if t.phase == dep]
@@ -96,13 +120,14 @@ def lint(tasks: list[Task]) -> list[str]:
         for d in t.deps or ():
             if d not in by_id and d not in phases:
                 errors.append(f"R2 {t.id}: unknown dep {d!r}")
-    errors.extend(_cycle_and_art_errors(by_id))
+    errors.extend(_graph_errors(by_id))
     return errors
 
 
-def _closure(start: str, by_id: dict[str, Task]) -> tuple[set[str], bool]:
+def closure(start: str, by_id: dict[str, Task]) -> tuple[set[str], bool]:
+    """Every task `start` depends on, directly or not, and whether it depends on itself."""
     seen: set[str] = set()
-    stack = [d for dep in (by_id[start].deps or ()) for d in _expand(dep, by_id)]
+    stack = [d for dep in (by_id[start].deps or ()) for d in expand(dep, by_id)]
     cyclic = False
     while stack:
         cur = stack.pop()
@@ -111,20 +136,23 @@ def _closure(start: str, by_id: dict[str, Task]) -> tuple[set[str], bool]:
         if cur in seen or cur not in by_id:
             continue
         seen.add(cur)
-        stack.extend(d for dep in (by_id[cur].deps or ()) for d in _expand(dep, by_id))
+        stack.extend(d for dep in (by_id[cur].deps or ()) for d in expand(dep, by_id))
     return seen, cyclic
 
 
-def _cycle_and_art_errors(by_id: dict[str, Task]) -> list[str]:
+def _graph_errors(by_id: dict[str, Task]) -> list[str]:
     errors: list[str] = []
     for t in by_id.values():
-        reach, cyclic = _closure(t.id, by_id)
+        reach, cyclic = closure(t.id, by_id)
         if cyclic:
             errors.append(f"R3 {t.id}: dependency cycle")
         if t.phase in GREYBOX_PHASES and not t.done:
             art = sorted(r for r in reach if r.startswith("A"))
             if art:
                 errors.append(f"R4 {t.id}: greybox task depends on art {art}")
+        if not t.done:
+            errors.extend(f"R5 {t.id}: cites {c}, which is open and not among its deps"
+                          for c in sorted(t.cites) if c in by_id and not by_id[c].done and c not in reach)
     return errors
 
 

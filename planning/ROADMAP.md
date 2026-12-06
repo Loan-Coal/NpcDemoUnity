@@ -8,13 +8,16 @@ ticked, by default from track G. Track A is mostly `Owner-run` (you judge the ar
 **Format** (linted by `scripts/check_roadmap.py`, part of the gate):
 - every open task has `Deps:` (`none` allowed; task or phase ids) and `Files:` (backticked paths);
 - no task in G0–G6 may depend on track A: the greybox never waits for art;
-- `Owner-run:` = a human step; `/demo-next` stops and prints the instructions instead of doing it.
+- `Owner-run:` = a human step; `/demo-next` stops and prints the instructions instead of doing it;
+- `Needs:` (optional) = backticked input files, relative to this repo; the loop starts no session while one is missing;
+- an open task cited in `Spec:` or `Done when:` must be among the task's deps.
 
 Two tracks run in parallel in *your* time: track G in sessions, track A overnight/weekends. They meet at G7/G8.
 **D-016:** every task that does not call the engine runs before the release; only engine-bound tasks wait for G0.1/G0.2.
 **D-017:** the loop runs unattended. A loop task's `Done when` is proven by tests; anything to look at is rendered by code into
 `docs/review/<id>/` and listed in `planning/REVIEW.md`. You review that list in the morning and ask for small redos.
 `Owner-run:` is kept for what only you can do; it never blocks unrelated tasks.
+**D-018:** the runner picks the task. One that halted is skipped until its text changes or you pass `-Retry <id>`.
 
 <!-- LOOP:QUEUE start -->
 
@@ -92,7 +95,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 - [ ] **G3.1** npc_id → body map and the startup check
   Files: `Assets/Game/Data/npc_bodies.json`, `Assets/Game/Core/SeedCheck.cs`, `Assets/Game/Tests/EditMode/SeedCheckTests.cs`
   Deps: G1.1
-  Spec: every seed npc_id maps to a body id or to `OffScreen`. At startup read the NPC list from the engine; missing or unmapped ids fail with one message listing both. v1 bodies: the design's 5 (`mira_innkeeper`, `lira_fence`, `aldric_merchant`, `captain_sorn`, `old_henryk`); the other 6 are `OffScreen` until G10.3.
+  Spec: every seed npc_id maps to a body id or to `OffScreen`. At startup read the NPC list from the engine; missing or unmapped ids fail with one message listing both. v1 bodies: the design's 5 (`mira_innkeeper`, `lira_fence`, `aldric_merchant`, `captain_sorn`, `old_henryk`); the other 6 are `OffScreen` (a later stretch task gives them bodies).
   RED anchor: `SeedCheckTests.Unmapped_Id_Fails_With_List`.
   Done when: a renamed NPC in the seed produces a readable startup error.
 
@@ -308,7 +311,8 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
 - [ ] **A6.3** Rino as `lira_fence`
   Files: `Assets/Art/Characters/lira_fence/`, `docs/ASSET_MANIFEST.md`
   Deps: A6.2, G7.1, A7.1, A7.3
-  Spec: on run `rino-s-swim-20261204-110122`: `fix` 04 and dress her for a hooded fence from the installed MPFB library (`blender/tools/add_assets.py`; a cloak/hood, shirt, trousers or dress, boots: record the picks), then `run` (A7.1) re-runs 05–07 with the approved settings and auto-gates. Promote as `lira_fence`.
+  Needs: `../AssetLab/runs/rino-s-swim-20261204-110122`
+  Spec: the run is `../AssetLab/runs/rino-s-swim-20261204-110122`; pass that full path, a bare run name is not found from here. Commands: `python ../AssetLab/al.py status|rewind|decide|run|promote <run path> …` (`--help` lists them). All 7 steps were approved on 2026-12-04, so `rewind` 04 first. Then `fix` 04 and dress her for a hooded fence from the installed MPFB library (`blender/tools/add_assets.py`; a cloak/hood, shirt, trousers or dress, boots: record the picks), then `run` (A7.1) re-runs 05–07 with the approved settings and auto-gates. Promote as `lira_fence`.
   Done when: promoted; passes G7.1's check with Rino's numbers (52 bones mapped, ≥ 60 blend shapes, 4 bones/vertex); manifest row `redistributable: no` (XR source, D-005); the outfit renders are in `planning/REVIEW.md`; a REVIEW.md line proposes deleting `../AssetLab/scratch/UnityHumanoidCheck`.
 - [ ] **A6.4a** NPC #2: the drawing
   Files: `ArtSource/inbox/characters/`
@@ -325,24 +329,37 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Deps: A7.5
   Spec: a `gpu` step runs a compose service (pinned image) on the attempt's inputs, holding the shared GPU lock (A7.5) and behind `gpu_preflight`; per-step timeout from the recipe.
   Done when: a recipe step runs the `noop` service end to end; preflight refusal tested.
-- [ ] **A6.6** Recipe B `realify_modular` (no GPU)
-  Files: `../AssetLab/recipes/realify_modular.json`, `../AssetLab/blender/steps/realify.py`
-  Deps: A6.2
-  Spec: import MegaKit pieces (metres, inventory) → material map (MegaKit slot → ambientCG/Poly Haven set, a reviewed table) → realify (bevel, weighted normals, world-space UVs at a fixed texel density, PBR, optional displacement) → export with the locked FBX settings. Pieces stay on the kit grid.
-  Done when: one house's pieces (~10), run with `run` (A7.1) and promoted, pass G8.0's check in the gallery; renders in `planning/REVIEW.md`.
+- [ ] **A6.6a** Recipe B `realify_modular` (no GPU): the recipe and one piece
+  Files: `../AssetLab/recipes/realify_modular.json`, `../AssetLab/blender/steps/realify.py`, `../AssetLab/tests/test_realify.py`
+  Deps: A6.2, A7.1
+  Needs: `ArtSource/raw/quaternius/MedievalVillageMegaKit_Standard/FBX/Wall_Plaster_Straight.fbx`
+  Spec: import a MegaKit piece (metres, inventory) → material map (MegaKit slot → a local ambientCG/Poly Haven set, a reviewed table; the sets are in `ArtSource/raw/cc0/ambientcg/` and `ArtSource/raw/cc0/polyhaven/`) → realify (bevel, weighted normals, world-space UVs at a fixed texel density, PBR, optional displacement) → export with the locked FBX settings. Pieces stay on the kit grid.
+  Done when: a headless Blender smoke test takes `Wall_Plaster_Straight.fbx` through the recipe with `run`: same bounding box (grid kept) apart from the bevel, UV0 present, every slot mapped, an FBX written. No promotion.
+- [ ] **A6.6b** Recipe B: one house's pieces in the gallery
+  Files: `Assets/Art/Modular/`, `Assets/Game/Data/art_gallery.json`, `docs/ASSET_MANIFEST.md`, `planning/REVIEW.md`
+  Deps: A6.6a, A7.3, G8.0
+  Needs: `ArtSource/raw/quaternius/MedievalVillageMegaKit_Standard/FBX`
+  Spec: about 10 MegaKit pieces that make one house (walls, a door wall, window walls, corners, floor, roof), each through `realify_modular` with `run`, then `promote --kind modular`.
+  Done when: the pieces are promoted and pass G8.0's check in the gallery; renders in `docs/review/A6.6b/` and a line in `planning/REVIEW.md`.
 - [ ] **A6.7** Recipe C `prop_regen` (AI)
   Files: `../AssetLab/recipes/prop_regen.json`, `../AssetLab/blender/steps/turntable.py`, `../AssetLab/blender/steps/fit_to_source.py`
   Deps: A6.5, A6.2, A0.2b, A7.4
   Spec: turntable render of the low-poly prop → ComfyUI img2img (realistic) → Hunyuan3D-2.1 shape + paint → decimate to budget, re-unwrap, bake → fit to the original's bbox and pivot → export.
   Done when: 5 MegaKit props, run with `night` (A7.4) and promoted, pass G8.0's check, each beside its Poly Haven CC0 equivalent in the gallery; renders in `planning/REVIEW.md`.
-- [ ] **A6.8** Recipe D `ground_vegetation`
-  Files: `../AssetLab/recipes/ground_vegetation.json`, `Assets/Art/Ground/`, `Assets/Art/Vegetation/`
+- [ ] **A6.8a** Recipe D `ground_vegetation`: cobble, mud and dirt
+  Files: `../AssetLab/recipes/ground_vegetation.json`, `Assets/Art/Ground/`, `Assets/Game/Data/art_gallery.json`, `docs/ASSET_MANIFEST.md`
   Deps: A6.2, G8.0
-  Spec: cobble street, mud and grass from ambientCG/Poly Haven tileables (Terrain layers or a road mesh); 1–2 Poly Haven trees and bushes with LODs and a wind-ready material; generation only for gaps. G8.0's check gets `ground`/`vegetation` budgets.
-  Done when: the assets pass G8.0's check in the gallery.
+  Needs: `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_nor_gl_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_nor_gl_2k.jpg`
+  Spec: a cobble street, mud and dirt from the local CC0 tileables in `Needs:` (Terrain layers or a road mesh). Spares: `ArtSource/raw/cc0/polyhaven/mossy_cobblestone/`, `ArtSource/raw/cc0/ambientcg/Ground069/`, `ArtSource/raw/cc0/ambientcg/Ground081/`, `ArtSource/raw/cc0/ambientcg/Ground110/`, `ArtSource/raw/cc0/ambientcg/PavingStones046/`. No download. G8.0's check gets the `ground` budget.
+  Done when: the three surfaces pass G8.0's check in the gallery; a render in `docs/review/A6.8a/`; manifest rows.
+- [ ] **A6.8b** Recipe D: grass, trees and bushes
+  Files: `../AssetLab/recipes/ground_vegetation.json`, `Assets/Art/Vegetation/`, `Assets/Art/Ground/`, `Assets/Game/Data/art_gallery.json`, `docs/ASSET_MANIFEST.md`
+  Deps: A6.8a
+  Spec: none of these are local. Download them from **polyhaven.com only** (its API and file hosts `api.polyhaven.com`, `dl.polyhaven.org`; CC0) into `ArtSource/raw/cc0/polyhaven/<asset>/`, 2k maps: one grass ground tile, 1–2 trees, 1–2 bushes. Trees and bushes get LODs and a wind-ready material. G8.0's check gets the `vegetation` budget. If the site has nothing that fits, halt; do not use another site.
+  Done when: the assets pass G8.0's check in the gallery; a render in `docs/review/A6.8b/`; each download has a manifest row with its page URL and licence.
 - [ ] **A6.9** The slice: one village street corner
   Files: `Assets/Game/Data/layout.json`, `docs/BAKEOFF.md`
-  Deps: A6.3, A6.4b, A6.6, A6.7, A6.8, G2.4, G7.2a, G8.0
+  Deps: A6.3, A6.4b, A6.6b, A6.7, A6.8a, A6.8b, G2.4, G7.2a, G8.0
   Spec: the house (B), the 5 props (C), the street, verge and trees (D) and both NPCs (A) placed by the builder at `village_slice`. `docs/BAKEOFF.md` gets a row per asset: wall time, peak VRAM, tris, **hand-work minutes**, an empty owner-score column.
   Done when: the builder places every slice asset (test); renders from 4 street-level views in `docs/review/A6.9/`; BAKEOFF rows filled; a REVIEW.md line asks for the scores.
 - [ ] **A6.10** Accept the slice

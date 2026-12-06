@@ -59,6 +59,13 @@ class CheckRoadmapTests(unittest.TestCase):
         errors = _lint(text)
         self.assertIn("R4 G4.1: greybox task depends on art ['A0.1']", errors)
 
+    def test_a_cited_open_task_must_be_a_dep(self) -> None:
+        spec = "  Files: `Assets/Game/Presentation/Camera.cs`\n"
+        cites_open = GOOD.replace("Deps: G0, A0.1", "Deps: G0").replace(spec, spec + "  Done when: run with A0.1\n")
+        self.assertIn("R5 G7.1: cites A0.1, which is open and not among its deps", _lint(cites_open))
+        self.assertEqual(_lint(cites_open.replace("- [ ] **A0.1**", "- [x] **A0.1**")), [])
+        self.assertEqual(_lint(GOOD.replace(spec, spec + "  Spec: after A0.1\n")), [])
+
     def test_done_tasks_are_not_linted(self) -> None:
         text = GOOD.replace("- [ ] **G0.1** engine up\n  Deps: none\n", "- [x] **G0.1** engine up\n")
         self.assertEqual(_lint(text), [])
