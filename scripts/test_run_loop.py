@@ -4,6 +4,7 @@ Run: py -3.12 -m unittest scripts/test_run_loop.py   (part of scripts/check.ps1)
 """
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import tempfile
@@ -91,6 +92,14 @@ class RunLoopTests(unittest.TestCase):
         self.assertNotIn("**G1.2**", prompt)
         self.assertIn("AUTO_STATUS", prompt)
         self.assertIn("G1.1", self._state("usage.csv").read_text())
+        self.assertEqual((self.tmp / "n.txt.memory").read_text().split(), ["1"], "auto-memory costs 3k tokens a call")
+
+    def test_loop_settings_drop_the_user_rules_and_still_deny_a_push(self) -> None:
+        loop = json.loads((HERE / "loop.settings.json").read_text(encoding="utf-8"))
+        project = json.loads((HERE.parent / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        self.assertIn("**/.claude/rules/**", loop.get("claudeMdExcludes", []))
+        self.assertIs(loop.get("includeGitInstructions"), False)
+        self.assertIn("Bash(git push*)", project["permissions"]["deny"], "the git instructions no longer warn about it")
 
     def test_a_failed_task_is_remembered_until_it_changes_or_is_retried(self) -> None:
         rc, out = self._run(["lie:G1.1", "complete:G1.2"], "-MaxTasks", "1")

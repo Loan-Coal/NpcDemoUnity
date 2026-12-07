@@ -50,6 +50,7 @@ $ProtectedRe = '^(\.claude/|ProjectSettings/|Packages/|Assets/Game/EngineApi/Gen
     'scripts/(run-loop\.ps1|check\.ps1|loop\.settings\.json|loop_prompt\.md|loop_usage\.py|fake_claude\.py|' +
     'roadmap_task\.py|check_roadmap\.py|test_run_loop\.py|test_roadmap_task\.py|test_check_roadmap\.py)$)'
 $LimitRe = 'hit your [a-z ]*limit|usage limit|resets (at )?\d'
+$env:CLAUDE_CODE_DISABLE_AUTO_MEMORY = '1'  # D-019: 3k tokens a call; loop.settings.json drops the user's rules
 $env:PATH = "$(Join-Path $env:LOCALAPPDATA 'Unity\bin');$env:PATH"
 New-Item -ItemType Directory -Force $Transcripts | Out-Null
 Set-Location $Root

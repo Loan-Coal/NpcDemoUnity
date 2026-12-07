@@ -196,3 +196,12 @@ Sessions started at 40–52k tokens, read the whole roadmap, and some went to ta
 - **Usage limit:** the tree stays, the runner waits and continues the same session; past `-StopAt` the next launch does.
   `-MaxUsageSleeps` is gone.
 - A6.6 and A6.8 are split. A6.8b may download from polyhaven.com only.
+
+## D-019: Loop sessions load only this repo's instructions
+**Date:** 2026-12-07 · **Status:** ✅ ACCEPTED (owner) · amends D-018
+Measured first call, before the task prompt: 18.3k tokens, now 9.4k. `--setting-sources project,local` does not stop
+`~/.claude/rules` from loading.
+- `loop.settings.json`: `claudeMdExcludes` drops the user's global rules; `includeGitInstructions: false` drops the CLI's
+  commit and PR guide (`loop_prompt.md` has its own git rules, and the deny rules still block push, reset and the rest).
+- The runner sets `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
+- `-StopAt` defaults to `none`: the night ends at `-MaxTasks`, an empty queue, a red HEAD or `-MaxFailures`.

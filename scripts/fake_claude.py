@@ -10,7 +10,8 @@ FAKE_SCRIPT holds one action per line; FAKE_COUNTER counts calls. Actions:
   partial:<id>    commit and tick, then report HALT
   lost            what `--resume` prints for a session that no longer exists (exit 1)
   apierror        an error result with no status line
-Each call appends its arguments to FAKE_COUNTER.args and its stdin to FAKE_COUNTER.stdin.
+Each call appends its arguments to FAKE_COUNTER.args, its stdin to FAKE_COUNTER.stdin and its auto-memory switch to
+FAKE_COUNTER.memory.
 """
 from __future__ import annotations
 
@@ -38,6 +39,8 @@ def main() -> int:
         log.write(" ".join(sys.argv[1:]) + "\n")
     with Path(os.environ["FAKE_COUNTER"] + ".stdin").open("ab") as log:
         log.write(sys.stdin.buffer.read() + b"\n=====\n")
+    with Path(os.environ["FAKE_COUNTER"] + ".memory").open("a") as log:
+        print(os.environ.get("CLAUDE_CODE_DISABLE_AUTO_MEMORY", "unset"), file=log)
     actions = Path(os.environ["FAKE_SCRIPT"]).read_text().split()
     action = actions[n] if n < len(actions) else "apierror"
     kind, _, task = action.partition(":")
