@@ -158,7 +158,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Deps: G7.2a, G3.1
   Spec: the 5 design NPCs (and later more) map to promoted bodies; the rest stay `OffScreen`.
   Done when: a test places every mapped body in its location; a render per NPC in `docs/review/G7.2b/`.
-- [ ] **G7.3a** Dialogue camera (engine-free)
+- [x] **G7.3a** Dialogue camera (engine-free)
   Files: `Assets/Game/Presentation/DialogueCamera.cs`
   Deps: G7.2a
   Spec: Cinemachine medium shot for every NPC; a close-up only when the body has usable blendshapes.
@@ -463,3 +463,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-06 | A7.3 | AssetLab: `review_stills.py` (headless Workbench, no GPU lock) renders body/ROM-marker/clip/prop stills into `runs/<run>/review/`; `pipeline/review.py` builds `review.md` (per-step metrics + auto-vs-human decision + stills); `promote` copies stills + review.md into `docs/review/<id>/` and appends the `- [ ] <id>: … → docs/review/<id>/` line to `planning/REVIEW.md`; Blender smoke renders 2 marker stills + review.md (7.6 s); 177/177 AssetLab green. |
 | 2026-12-06 | A6.3 | promoted lira_fence from rino-s-swim-20261204-110122: hooded jacket + cargo trousers + leather boots + bob01 hair; 52 bones / 67 shapes / 4 bones-vert / 58090 tris; CharacterImportCheck now picks blend-shape-rich mesh; 68 stills in docs/review/lira_fence/ |
 | 2026-12-07 | G7.2a | NpcAnimator and NpcBody drive idle/walk/talk/think via RuntimeAnimatorController; foot IK flag on Walk; head look-at ramps within 1 s; capsule renders in docs/review/G7.2a/ |
+| 2026-12-07 | G7.3a | DialogueCamera positions a CinemachineCamera for medium-shot or close-up framing; head verified in upper third via PlayMode test with renders in docs/review/G7.3a/ |
