@@ -38,6 +38,7 @@ Hand-editing scene YAML is forbidden; editor clicks are only for art inspection.
 ## The gate
 `scripts/check.ps1` = compile + EditMode tests + PlayMode tests + `scripts/check_roadmap.py`. It must be green
 before every commit. `-Live` adds the live smoke test against the running release stack.
+The loop runner's tests (minutes) run only when a loop script has uncommitted changes; `-LoopTests` forces them (D-020).
 
 ## Rules
 - TDD: failing test first, confirmed failing for the right reason. Bug fix = regression test first.

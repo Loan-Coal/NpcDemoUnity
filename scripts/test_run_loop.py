@@ -1,6 +1,6 @@
 """Tests for run-loop.ps1 with a fake `claude` (fake_claude.py) and a fake gate, in a throwaway git repo.
 
-Run: py -3.12 -m unittest scripts/test_run_loop.py   (part of scripts/check.ps1)
+Run: py -3.12 -m unittest scripts/test_run_loop.py   (scripts/check.ps1 runs it when a loop script changed, D-020)
 """
 from __future__ import annotations
 
