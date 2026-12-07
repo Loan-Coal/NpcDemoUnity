@@ -200,6 +200,81 @@ namespace NpcDemo.Tests.EditMode
                 "render PNG must contain real pixels");
         }
 
+        // ── 6. A6.8a: ground surfaces (cobblestone, mud, dirt) ───────────────────
+
+        /// <summary>
+        /// A6.8a anchor: cobblestone, brown_mud_dry and dirt_floor entries in the gallery pass G8.0's import check.
+        /// </summary>
+        [Test]
+        public void Ground_Gallery_Entries_Pass_Import_Check()
+        {
+            var data = GalleryData.Load(GalleryData.GalleryDataPath);
+            var ground = data.entries.Where(e =>
+                string.Equals(e.kind, "ground", System.StringComparison.OrdinalIgnoreCase)).ToList();
+
+            Assert.That(ground.Count, Is.GreaterThanOrEqualTo(3),
+                "gallery must contain at least 3 ground entries (cobblestone, mud, dirt from A6.8a)");
+
+            foreach (var entry in ground)
+            {
+                var result = EnvironmentImportCheck.Check(entry.path, AssetKind.Ground);
+                Assert.That(result.Ok, Is.True,
+                    $"ground entry '{entry.id}' failed import check: {string.Join("; ", result.Errors)}");
+            }
+        }
+
+        [Test]
+        public void A68a_Renders_Ground_Gallery_To_Review_Png()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                Assert.Ignore("No graphics device in this run; render skipped.");
+                return;
+            }
+
+            var data = GalleryData.Load(GalleryData.GalleryDataPath);
+            var groundData = new GalleryData();
+            groundData.entries.AddRange(data.entries.Where(e =>
+                string.Equals(e.kind, "ground", System.StringComparison.OrdinalIgnoreCase)));
+            Assert.That(groundData.entries.Count, Is.GreaterThanOrEqualTo(3));
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            GallerySceneBuilder.Populate(scene, groundData);
+
+            Camera cam = null;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                cam = root.GetComponentInChildren<Camera>();
+                if (cam != null) break;
+            }
+            Assert.That(cam, Is.Not.Null, "gallery scene must contain a camera");
+
+            const int W = 1280, H = 480;
+            var rt = new RenderTexture(W, H, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+
+            var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            cam.targetTexture    = null;
+
+            var repoRoot = Path.GetDirectoryName(Application.dataPath);
+            var dir  = Path.Combine(repoRoot, "docs", "review", "A6.8a");
+            Directory.CreateDirectory(dir);
+            var path = Path.Combine(dir, "ground_gallery.png");
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+
+            Object.DestroyImmediate(tex);
+            Object.DestroyImmediate(rt);
+
+            FileAssert.Exists(path);
+            Assert.That(new FileInfo(path).Length, Is.GreaterThan(1000),
+                "render PNG must contain real pixels");
+        }
+
         // ── Helpers ───────────────────────────────────────────────────────────
 
         static string BuildSignature(GalleryData data)

@@ -346,7 +346,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Deps: A6.5, A6.2, A0.2b, A7.4
   Spec: turntable render of the low-poly prop → ComfyUI img2img (realistic) → Hunyuan3D-2.1 shape + paint → decimate to budget, re-unwrap, bake → fit to the original's bbox and pivot → export.
   Done when: 5 MegaKit props, run with `night` (A7.4) and promoted, pass G8.0's check, each beside its Poly Haven CC0 equivalent in the gallery; renders in `planning/REVIEW.md`.
-- [ ] **A6.8a** Recipe D `ground_vegetation`: cobble, mud and dirt
+- [x] **A6.8a** Recipe D `ground_vegetation`: cobble, mud and dirt
   Files: `../AssetLab/recipes/ground_vegetation.json`, `Assets/Art/Ground/`, `Assets/Game/Data/art_gallery.json`, `docs/ASSET_MANIFEST.md`
   Deps: A6.2, G8.0
   Needs: `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_nor_gl_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_nor_gl_2k.jpg`
@@ -466,3 +466,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-07 | G7.3a | DialogueCamera positions a CinemachineCamera for medium-shot or close-up framing; head verified in upper third via PlayMode test with renders in docs/review/G7.3a/ |
 | 2026-12-07 | A6.6a | Recipe B realify_modular: step, recipe and smoke test; Wall_Plaster_Straight.fbx passes bbox/UV0/slots/FBX checks headlessly via engine.run() |
 | 2026-12-07 | A6.6b | 10 MegaKit house pieces (walls, door, windows, corners, floor, roof) realified and promoted; ISSUE-005 fixed (promote now writes entries with FBX path, skips blend1) |
+| 2026-12-07 | A6.8a | Ground surfaces cobblestone, mud and dirt promoted via Recipe D ground_vegetation; three gallery prefabs pass G8.0 import check; render in docs/review/A6.8a/ |

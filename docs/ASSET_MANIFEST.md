@@ -21,3 +21,6 @@ Every asset in `Assets/Art/` has exactly one row. `demo-asset-checks` fails an a
 | mkv_roof_2x4_roundtile | Assets/Art/Modular/mkv_roof_2x4_roundtile/realified.fbx | generated | Roof_2x4_RoundTile.fbx | personal-use | no | — |
 | mkv_roof_front_brick4 | Assets/Art/Modular/mkv_roof_front_brick4/realified.fbx | generated | Roof_Front_Brick4.fbx | personal-use | no | — |
 | mkv_corner_exterior_wood | Assets/Art/Modular/mkv_corner_exterior_wood/realified.fbx | generated | Corner_Exterior_Wood.fbx | personal-use | no | — |
+| cobblestone_floor_05 | Assets/Art/Ground/cobblestone_floor_05/cobblestone_floor_05.prefab | cc0 | Poly Haven — cobblestone_floor_05 | CC0 | yes | A6.8a ground surface; diff+arm+nor 2k |
+| brown_mud_dry | Assets/Art/Ground/brown_mud_dry/brown_mud_dry.prefab | cc0 | Poly Haven — brown_mud_dry | CC0 | yes | A6.8a ground surface; diff+arm+nor 2k |
+| dirt_floor | Assets/Art/Ground/dirt_floor/dirt_floor.prefab | cc0 | Poly Haven — dirt_floor | CC0 | yes | A6.8a ground surface; diff+arm+nor 2k |

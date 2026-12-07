@@ -106,6 +106,33 @@
       "source": "Roof_Front_Brick4.fbx",
       "licence": "personal-use",
       "redistributable": false
+    },
+    {
+      "id": "cobblestone_floor_05",
+      "kind": "ground",
+      "path": "Assets/Art/Ground/cobblestone_floor_05/cobblestone_floor_05.prefab",
+      "source": "Poly Haven — cobblestone_floor_05",
+      "route": "cc0",
+      "licence": "CC0",
+      "redistributable": true
+    },
+    {
+      "id": "brown_mud_dry",
+      "kind": "ground",
+      "path": "Assets/Art/Ground/brown_mud_dry/brown_mud_dry.prefab",
+      "source": "Poly Haven — brown_mud_dry",
+      "route": "cc0",
+      "licence": "CC0",
+      "redistributable": true
+    },
+    {
+      "id": "dirt_floor",
+      "kind": "ground",
+      "path": "Assets/Art/Ground/dirt_floor/dirt_floor.prefab",
+      "source": "Poly Haven — dirt_floor",
+      "route": "cc0",
+      "licence": "CC0",
+      "redistributable": true
     }
   ]
 }

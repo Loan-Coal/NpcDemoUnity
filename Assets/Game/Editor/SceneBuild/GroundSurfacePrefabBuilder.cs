@@ -1,0 +1,102 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace NpcDemo.Editor.SceneBuild
+{
+    /// <summary>
+    /// Creates a Plane prefab (with URP Lit material using the albedo texture) for every ground entry in
+    /// <see cref="GalleryData.GalleryDataPath"/> that does not already have a prefab on disk.
+    /// Run once after adding ground entries; the prefab is then tracked by git.
+    /// </summary>
+    public static class GroundSurfacePrefabBuilder
+    {
+        /// <summary>Creates a Plane prefab for each ground gallery entry that lacks one on disk.</summary>
+        [MenuItem("NpcDemo/Build/Ground Surface Prefabs")]
+        public static void Build()
+        {
+            var data = GalleryData.Load(GalleryData.GalleryDataPath);
+            int built = 0;
+            foreach (var entry in data.entries)
+            {
+                if (!string.Equals(entry.kind, "ground", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (!entry.path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (File.Exists(entry.path))
+                    continue;
+
+                BuildOne(entry);
+                built++;
+            }
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+            Debug.Log($"[GroundSurfacePrefabBuilder] built {built} ground prefab(s).");
+        }
+
+        /// <summary>Called by the Unity CLI: <c>-executeMethod NpcDemo.Editor.SceneBuild.GroundSurfacePrefabBuilder.BuildCli</c>.</summary>
+        public static void BuildCli()
+        {
+            Build();
+        }
+
+        // --- private ---
+
+        static void BuildOne(GalleryEntry entry)
+        {
+            var prefabPath = entry.path;
+            var dir = Path.GetDirectoryName(prefabPath);
+            if (!Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
+
+            var mat = CreateMaterial(entry);
+            var matPath = Path.Combine(dir, $"{entry.id}_mat.asset");
+            AssetDatabase.CreateAsset(mat, matPath.Replace('\\', '/'));
+
+            var plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            plane.name = entry.id;
+            plane.GetComponent<MeshRenderer>().sharedMaterial =
+                AssetDatabase.LoadAssetAtPath<Material>(matPath.Replace('\\', '/'));
+
+            PrefabUtility.SaveAsPrefabAsset(plane, prefabPath);
+            UnityEngine.Object.DestroyImmediate(plane);
+        }
+
+        static Material CreateMaterial(GalleryEntry entry)
+        {
+            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            if (shader == null)
+                shader = Shader.Find("Standard");
+            var mat = new Material(shader) { name = entry.id };
+
+            var dir = Path.GetDirectoryName(entry.path).Replace('\\', '/');
+            var albedo = FindTexture(dir, entry.id, "_diff_2k");
+            if (albedo != null)
+                mat.SetTexture("_BaseMap", albedo);
+
+            var normal = FindTexture(dir, entry.id, "_nor_gl_2k");
+            if (normal != null)
+            {
+                mat.SetTexture("_BumpMap", normal);
+                mat.EnableKeyword("_NORMALMAP");
+            }
+
+            return mat;
+        }
+
+        static Texture2D FindTexture(string dir, string id, string suffix)
+        {
+            var path = $"{dir}/{id}{suffix}.jpg";
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (tex == null)
+            {
+                var candidates = Directory.GetFiles(dir, $"*{suffix}.jpg");
+                if (candidates.Length > 0)
+                    tex = AssetDatabase.LoadAssetAtPath<Texture2D>(
+                        candidates[0].Replace('\\', '/'));
+            }
+            return tex;
+        }
+    }
+}
