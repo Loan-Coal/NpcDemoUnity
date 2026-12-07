@@ -7,6 +7,18 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
+- [ ] mkv_corner_exterior_wood: modular review stills (0 images) → docs/review/mkv_corner_exterior_wood/
+- [ ] A6.6b: 10 modular MegaKit house pieces (walls, door, windows, corners, floor, roof) → docs/review/A6.6b/
+- [ ] mkv_roof_front_brick4: modular review stills (0 images) → docs/review/mkv_roof_front_brick4/
+- [ ] mkv_roof_2x4_roundtile: modular review stills (0 images) → docs/review/mkv_roof_2x4_roundtile/
+- [ ] mkv_floor_brick: modular review stills (0 images) → docs/review/mkv_floor_brick/
+- [ ] mkv_corner_interior_small: modular review stills (0 images) → docs/review/mkv_corner_interior_small/
+- [ ] mkv_corner_exterior_brick: modular review stills (0 images) → docs/review/mkv_corner_exterior_brick/
+- [ ] mkv_wall_plaster_window_thin_round: modular review stills (0 images) → docs/review/mkv_wall_plaster_window_thin_round/
+- [ ] mkv_wall_plaster_window_wide_flat: modular review stills (0 images) → docs/review/mkv_wall_plaster_window_wide_flat/
+- [ ] mkv_wall_plaster_door_flat: modular review stills (0 images) → docs/review/mkv_wall_plaster_door_flat/
+- [ ] mkv_wall_plaster_straight_base: modular review stills (0 images) → docs/review/mkv_wall_plaster_straight_base/
+- [ ] mkv_wall_plaster_straight: modular review stills (0 images) → docs/review/mkv_wall_plaster_straight/
 - [ ] G7.3a: dialogue camera framing — medium shot (no blendshapes) and close-up (with blendshapes); head in upper third for both → docs/review/G7.3a/
 - [ ] lira_fence: character review stills (68 images) → docs/review/lira_fence/
 - [ ] A6.3: lira_fence outfit renders — hooded jacket, cargo trousers, leather boots; check silhouette fits a street fence; idle and walk pose → docs/review/A6.3/

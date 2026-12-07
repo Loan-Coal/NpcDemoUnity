@@ -335,7 +335,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Needs: `ArtSource/raw/quaternius/MedievalVillageMegaKit_Standard/FBX/Wall_Plaster_Straight.fbx`
   Spec: import a MegaKit piece (metres, inventory) → material map (MegaKit slot → a local ambientCG/Poly Haven set, a reviewed table; the sets are in `ArtSource/raw/cc0/ambientcg/` and `ArtSource/raw/cc0/polyhaven/`) → realify (bevel, weighted normals, world-space UVs at a fixed texel density, PBR, optional displacement) → export with the locked FBX settings. Pieces stay on the kit grid.
   Done when: a headless Blender smoke test takes `Wall_Plaster_Straight.fbx` through the recipe with `run`: same bounding box (grid kept) apart from the bevel, UV0 present, every slot mapped, an FBX written. No promotion.
-- [ ] **A6.6b** Recipe B: one house's pieces in the gallery
+- [x] **A6.6b** Recipe B: one house's pieces in the gallery
   Files: `Assets/Art/Modular/`, `Assets/Game/Data/art_gallery.json`, `docs/ASSET_MANIFEST.md`, `planning/REVIEW.md`
   Deps: A6.6a, A7.3, G8.0
   Needs: `ArtSource/raw/quaternius/MedievalVillageMegaKit_Standard/FBX`
@@ -465,3 +465,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-07 | G7.2a | NpcAnimator and NpcBody drive idle/walk/talk/think via RuntimeAnimatorController; foot IK flag on Walk; head look-at ramps within 1 s; capsule renders in docs/review/G7.2a/ |
 | 2026-12-07 | G7.3a | DialogueCamera positions a CinemachineCamera for medium-shot or close-up framing; head verified in upper third via PlayMode test with renders in docs/review/G7.3a/ |
 | 2026-12-07 | A6.6a | Recipe B realify_modular: step, recipe and smoke test; Wall_Plaster_Straight.fbx passes bbox/UV0/slots/FBX checks headlessly via engine.run() |
+| 2026-12-07 | A6.6b | 10 MegaKit house pieces (walls, door, windows, corners, floor, roof) realified and promoted; ISSUE-005 fixed (promote now writes entries with FBX path, skips blend1) |

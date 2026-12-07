@@ -7,15 +7,103 @@
       "source": "Poly Haven",
       "route": "cc0",
       "licence": "CC0"
-    }
-  ],
-  "assets": [
+    },
     {
       "id": "lira_fence",
       "kind": "character",
-      "path": "Assets/Art/Characters/lira_fence/",
+      "path": "Assets/Art/Characters/lira_fence/character.fbx",
       "route": "generated",
       "source": "Rino_S_Swim.png",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "mkv_wall_plaster_straight",
+      "kind": "modular",
+      "path": "Assets/Art/Modular/mkv_wall_plaster_straight/realified.fbx",
+      "route": "generated",
+      "source": "Wall_Plaster_Straight.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "mkv_wall_plaster_straight_base",
+      "kind": "modular",
+      "path": "Assets/Art/Modular/mkv_wall_plaster_straight_base/realified.fbx",
+      "route": "generated",
+      "source": "Wall_Plaster_Straight_Base.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "mkv_wall_plaster_door_flat",
+      "kind": "modular",
+      "path": "Assets/Art/Modular/mkv_wall_plaster_door_flat/realified.fbx",
+      "route": "generated",
+      "source": "Wall_Plaster_Door_Flat.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "mkv_wall_plaster_window_wide_flat",
+      "kind": "modular",
+      "path": "Assets/Art/Modular/mkv_wall_plaster_window_wide_flat/realified.fbx",
+      "route": "generated",
+      "source": "Wall_Plaster_Window_Wide_Flat.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "mkv_wall_plaster_window_thin_round",
+      "kind": "modular",
+      "path": "Assets/Art/Modular/mkv_wall_plaster_window_thin_round/realified.fbx",
+      "route": "generated",
+      "source": "Wall_Plaster_Window_Thin_Round.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "mkv_corner_exterior_wood",
+      "kind": "modular",
+      "path": "Assets/Art/Modular/mkv_corner_exterior_wood/realified.fbx",
+      "route": "generated",
+      "source": "Corner_Exterior_Wood.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "mkv_corner_interior_small",
+      "kind": "modular",
+      "path": "Assets/Art/Modular/mkv_corner_interior_small/realified.fbx",
+      "route": "generated",
+      "source": "Corner_Interior_Small.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "mkv_floor_brick",
+      "kind": "modular",
+      "path": "Assets/Art/Modular/mkv_floor_brick/realified.fbx",
+      "route": "generated",
+      "source": "Floor_Brick.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "mkv_roof_2x4_roundtile",
+      "kind": "modular",
+      "path": "Assets/Art/Modular/mkv_roof_2x4_roundtile/realified.fbx",
+      "route": "generated",
+      "source": "Roof_2x4_RoundTile.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "mkv_roof_front_brick4",
+      "kind": "modular",
+      "path": "Assets/Art/Modular/mkv_roof_front_brick4/realified.fbx",
+      "route": "generated",
+      "source": "Roof_Front_Brick4.fbx",
       "licence": "personal-use",
       "redistributable": false
     }

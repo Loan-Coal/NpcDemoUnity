@@ -9,4 +9,15 @@ Every asset in `Assets/Art/` has exactly one row. `demo-asset-checks` fails an a
 | UAL2_Standard.fbx | Assets/Art/Animation/UAL2_Standard.fbx | cc0 | Quaternius UAL Standard Pack v2 | CC0 | yes | 70+ Humanoid animation clips; UAL2 bones |
 | Mannequin_F.fbx | Assets/Art/Animation/Mannequin_F.fbx | cc0 | Quaternius UAL2 Standard — Female Mannequin | CC0 | yes | Reference rig for CharacterImportCheck tests; not in-game |
 | WoodenChair_01.fbx | Assets/Art/Props/WoodenChair_01/WoodenChair_01.fbx | cc0 | Poly Haven — WoodenChair_01 | CC0 | yes | G8.0 gallery sample asset; not yet imported |
-| lira_fence | Assets/Art/Characters/lira_fence/ | generated | Rino_S_Swim.png | personal-use | no | — |
+| lira_fence | Assets/Art/Characters/lira_fence/character.fbx | generated | Rino_S_Swim.png | personal-use | no | — |
+| mkv_wall_plaster_straight | Assets/Art/Modular/mkv_wall_plaster_straight/realified.fbx | generated | Wall_Plaster_Straight.fbx | personal-use | no | — |
+| mkv_wall_plaster_straight_base | Assets/Art/Modular/mkv_wall_plaster_straight_base/realified.fbx | generated | Wall_Plaster_Straight_Base.fbx | personal-use | no | — |
+| mkv_wall_plaster_door_flat | Assets/Art/Modular/mkv_wall_plaster_door_flat/realified.fbx | generated | Wall_Plaster_Door_Flat.fbx | personal-use | no | — |
+| mkv_wall_plaster_window_wide_flat | Assets/Art/Modular/mkv_wall_plaster_window_wide_flat/realified.fbx | generated | Wall_Plaster_Window_Wide_Flat.fbx | personal-use | no | — |
+| mkv_wall_plaster_window_thin_round | Assets/Art/Modular/mkv_wall_plaster_window_thin_round/realified.fbx | generated | Wall_Plaster_Window_Thin_Round.fbx | personal-use | no | — |
+| mkv_corner_exterior_brick | Assets/Art/Modular/mkv_corner_exterior_brick/realified.fbx | generated | Corner_Exterior_Brick.fbx | personal-use | no | — |
+| mkv_corner_interior_small | Assets/Art/Modular/mkv_corner_interior_small/realified.fbx | generated | Corner_Interior_Small.fbx | personal-use | no | — |
+| mkv_floor_brick | Assets/Art/Modular/mkv_floor_brick/realified.fbx | generated | Floor_Brick.fbx | personal-use | no | — |
+| mkv_roof_2x4_roundtile | Assets/Art/Modular/mkv_roof_2x4_roundtile/realified.fbx | generated | Roof_2x4_RoundTile.fbx | personal-use | no | — |
+| mkv_roof_front_brick4 | Assets/Art/Modular/mkv_roof_front_brick4/realified.fbx | generated | Roof_Front_Brick4.fbx | personal-use | no | — |
+| mkv_corner_exterior_wood | Assets/Art/Modular/mkv_corner_exterior_wood/realified.fbx | generated | Corner_Exterior_Wood.fbx | personal-use | no | — |

@@ -124,6 +124,82 @@ namespace NpcDemo.Tests.EditMode
                 "render PNG must contain real pixels");
         }
 
+        // ── 5. A6.6b: modular MegaKit house pieces ────────────────────────────
+
+        /// <summary>
+        /// A6.6b anchor: every modular entry in the gallery passes G8.0's import check.
+        /// At least 10 entries covering walls, door wall, window walls, corners, floor, roof.
+        /// </summary>
+        [Test]
+        public void Modular_Gallery_Entries_Pass_Import_Check()
+        {
+            var data = GalleryData.Load(GalleryData.GalleryDataPath);
+            var modular = data.entries.Where(e =>
+                string.Equals(e.kind, "modular", System.StringComparison.OrdinalIgnoreCase)).ToList();
+
+            Assert.That(modular.Count, Is.GreaterThanOrEqualTo(10),
+                "gallery must contain at least 10 modular entries (the house pieces from A6.6b)");
+
+            foreach (var entry in modular)
+            {
+                var result = EnvironmentImportCheck.Check(entry.path, AssetKind.Modular);
+                Assert.That(result.Ok, Is.True,
+                    $"modular entry '{entry.id}' failed import check: {string.Join("; ", result.Errors)}");
+            }
+        }
+
+        [Test]
+        public void A66b_Renders_Modular_Gallery_To_Review_Png()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                Assert.Ignore("No graphics device in this run; render skipped.");
+                return;
+            }
+
+            var data = GalleryData.Load(GalleryData.GalleryDataPath);
+            var modularData = new GalleryData();
+            modularData.entries.AddRange(data.entries.Where(e =>
+                string.Equals(e.kind, "modular", System.StringComparison.OrdinalIgnoreCase)));
+            Assert.That(modularData.entries.Count, Is.GreaterThanOrEqualTo(10));
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            GallerySceneBuilder.Populate(scene, modularData);
+
+            Camera cam = null;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                cam = root.GetComponentInChildren<Camera>();
+                if (cam != null) break;
+            }
+            Assert.That(cam, Is.Not.Null, "gallery scene must contain a camera");
+
+            const int W = 1920, H = 480;
+            var rt = new RenderTexture(W, H, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+
+            var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            cam.targetTexture    = null;
+
+            var repoRoot = Path.GetDirectoryName(Application.dataPath);
+            var dir  = Path.Combine(repoRoot, "docs", "review", "A6.6b");
+            Directory.CreateDirectory(dir);
+            var path = Path.Combine(dir, "modular_gallery.png");
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+
+            Object.DestroyImmediate(tex);
+            Object.DestroyImmediate(rt);
+
+            FileAssert.Exists(path);
+            Assert.That(new FileInfo(path).Length, Is.GreaterThan(1000),
+                "render PNG must contain real pixels");
+        }
+
         // ── Helpers ───────────────────────────────────────────────────────────
 
         static string BuildSignature(GalleryData data)
