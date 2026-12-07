@@ -386,7 +386,7 @@ Goal: AssetLab runs a whole recipe with no one at the keyboard; you review one p
   Deps: A7.1, A6.2
   Spec: Workbench stills (no GPU lock needed): body beside the drawing, one still per ROM marker, 3 frames per clip, front/side/top for props and pieces. `runs/<run>/review.md` holds the stills, the metrics and which decisions were auto. `promote` copies the stills to `docs/review/<id>/` and appends `- [ ] <id>: … → docs/review/<id>/` to `planning/REVIEW.md`.
   Done when: tests: a smoke run produces the stills and review.md; promote writes the REVIEW.md line.
-- [ ] **A7.4** `night`: many runs, nothing stops the night
+- [x] **A7.4** `night`: many runs, nothing stops the night
   Files: `../AssetLab/pipeline/night.py`, `../AssetLab/pipeline/runfolder.py`, `../AssetLab/pipeline/executors/blender.py`, `../AssetLab/tests/test_night.py`
   Deps: A7.1
   Spec: `night <queue-dir> [--max-minutes N]`: one `new` + `run` per input not yet run; a failed run is logged and skipped; one heavy step at a time (a global lock beside the run locks); resumable. Fix ISSUE-A005 (record the Blender PID in the attempt, kill it on recovery), the run-lock race (pid written atomically) and ISSUE-A003; per-step `timeout_s` in the recipe.
@@ -468,3 +468,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-07 | A6.6b | 10 MegaKit house pieces (walls, door, windows, corners, floor, roof) realified and promoted; ISSUE-005 fixed (promote now writes entries with FBX path, skips blend1) |
 | 2026-12-07 | A6.8a | Ground surfaces cobblestone, mud and dirt promoted via Recipe D ground_vegetation; three gallery prefabs pass G8.0 import check; render in docs/review/A6.8a/ |
 | 2026-12-07 | A6.8b | Downloaded CC0 vegetation from polyhaven.com (grass_ground, 2 quiver trees, 2 shrubs); built billboard prefabs with LODGroup+wind material; added 5 gallery/manifest entries; pass G8.0 check |
+| 2026-12-07 | A7.4 | night pipeline: skip-on-failure, resume, run-lock PID race fix, Blender orphan kill (ISSUE-A005), superseded manual attempt seal (ISSUE-A003), per-step timeout_s |
