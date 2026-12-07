@@ -28,6 +28,7 @@ task at the end of this message; its deps are done. Do that task only. `CLAUDE.m
 5. **Done-when is literal:** name the test that does exactly what `Done when` says. An approximation is not done.
 6. **Visual results are rendered by code** to PNG in `docs/review/<id>/`, with a line
    `- [ ] <id>: <what to look at> → docs/review/<id>/` in `planning/REVIEW.md`.
+   The gate puts back committed PNGs that its tests rewrite; to change one on purpose, run only its test after the gate.
 
 **AssetLab** (`../AssetLab`, its own repo): run it with `python ../AssetLab/al.py …`; its gate is
 `python -m unittest discover -s ../AssetLab -t ../AssetLab` (timeout 600000 ms). Commit there first

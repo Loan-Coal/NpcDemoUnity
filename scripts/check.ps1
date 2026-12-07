@@ -11,6 +11,8 @@
   -Fast runs EditMode only (inner loop); a commit needs the full gate.
   The loop runner's own tests take minutes, so they run only when a loop script has uncommitted changes (D-020);
   -LoopTests forces them.
+  Render tests rewrite their PNGs in docs/review on every run. A committed one that was unchanged before the gate is put
+  back afterwards (D-021).
 #>
 param([switch]$Live, [switch]$Fast, [switch]$LoopTests)
 $ErrorActionPreference = 'Stop'
@@ -33,6 +35,9 @@ function Test-LoopScriptsChanged {
     $changed = @(git -C $Root status --porcelain -- $LoopScripts)
     return ($LASTEXITCODE -ne 0) -or ($changed.Count -gt 0)
 }
+
+function Get-ChangedRenders { @(git -C $Root -c core.quotepath=off diff --name-only -- docs/review) }
+$rendersBefore = Get-ChangedRenders
 
 Invoke-Step 'roadmap lint' { py -3.12 (Join-Path $PSScriptRoot 'check_roadmap.py') }
 Invoke-Step 'roadmap lint tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_*roadmap*.py' }
@@ -87,6 +92,13 @@ if ($editorOpen) {
             unity test $Root --mode EditMode --timeout $TestTimeoutSec --output (Join-Path $Reports 'live.xml') -- -testCategory Live
         }
     }
+}
+
+$rewritten = @(Get-ChangedRenders | Where-Object { $rendersBefore -notcontains $_ })
+if ($rewritten.Count) {
+    git -C $Root checkout -q -- $rewritten
+    if ($LASTEXITCODE -ne 0) { $failures += "restore rewritten renders (exit $LASTEXITCODE)" }
+    else { Write-Host "put back $($rewritten.Count) committed render(s) the tests rewrote" }
 }
 
 if ($failures.Count -gt 0) {

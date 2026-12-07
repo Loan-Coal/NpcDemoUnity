@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -229,6 +230,38 @@ class RunLoopTests(unittest.TestCase):
         self.assertIn("cannot launch claude", out)
         self.assertNotIn("| FAIL |", out)
         self.assertFalse((self.tmp / "n.txt").exists(), "no task session may start")
+
+
+class GateRenderTests(unittest.TestCase):
+    """check.ps1 with fake `py` and `unity` commands: the fake `unity` re-renders every review image."""
+
+    def test_the_gate_puts_back_only_the_committed_renders_it_rewrote(self) -> None:
+        # Regression, 2026-12-07: G7.2a's render test rewrote its committed PNGs in G7.3a's gate, and the dirty tree
+        # stopped the loop.
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, bin_dir = Path(tmp) / "repo", Path(tmp) / "bin"
+            review = repo / "docs" / "review"
+            for folder in (review, repo / "scripts", bin_dir):
+                folder.mkdir(parents=True)
+            shutil.copy(HERE / "check.ps1", repo / "scripts")
+            (repo / ".gitignore").write_text("Logs/\n")
+            for name in ("committed.png", "edited.png"):
+                (review / name).write_bytes(b"old")
+            _git(repo, "init", "-q")
+            _git(repo, "add", "-A")
+            _git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init")
+            (review / "edited.png").write_bytes(b"changed before the gate")
+            (bin_dir / "py.cmd").write_text("@exit /b 0\n")
+            renders = "".join(f'@echo rendered> "{review / n}"\n' for n in ("committed.png", "edited.png", "new.png"))
+            (bin_dir / "unity.cmd").write_text(renders + "@exit /b 0\n")
+            done = subprocess.run(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(repo / "scripts" / "check.ps1")],
+                env={**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"},
+                capture_output=True, text=True, timeout=120)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            self.assertEqual((review / "committed.png").read_bytes(), b"old")
+            self.assertIn(b"rendered", (review / "edited.png").read_bytes())
+            self.assertTrue((review / "new.png").exists())
 
 
 if __name__ == "__main__":

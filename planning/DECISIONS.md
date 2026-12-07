@@ -213,3 +213,10 @@ NPCSystem loop. The other 18 script tests take 0.05 s. Each task runs the gate a
 change the runner at all.
 - `check.ps1` runs them only when a loop script has uncommitted changes, or when git cannot say. `-LoopTests` forces them.
 - A hand edit to the runner still triggers them, because the gate runs before the commit.
+
+## D-021: The gate puts back committed review renders that its tests rewrote
+**Date:** 2026-12-07 · **Status:** ✅ ACCEPTED
+Render tests write to `docs/review/<id>/` in every gate, and the bytes differ from run to run. G7.2a's test left the tree
+dirty after G7.3a's green gate, which stopped the loop; every later task would have stopped it too.
+- `check.ps1` restores a committed render that was unchanged before the gate. New renders and ones already edited stay.
+- To change a committed render on purpose, run only its test after the gate, then commit the PNG.
