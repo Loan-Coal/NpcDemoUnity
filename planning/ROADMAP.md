@@ -329,7 +329,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Deps: A7.5
   Spec: a `gpu` step runs a compose service (pinned image) on the attempt's inputs, holding the shared GPU lock (A7.5) and behind `gpu_preflight`; per-step timeout from the recipe.
   Done when: a recipe step runs the `noop` service end to end; preflight refusal tested.
-- [ ] **A6.6a** Recipe B `realify_modular` (no GPU): the recipe and one piece
+- [x] **A6.6a** Recipe B `realify_modular` (no GPU): the recipe and one piece
   Files: `../AssetLab/recipes/realify_modular.json`, `../AssetLab/blender/steps/realify.py`, `../AssetLab/tests/test_realify.py`
   Deps: A6.2, A7.1
   Needs: `ArtSource/raw/quaternius/MedievalVillageMegaKit_Standard/FBX/Wall_Plaster_Straight.fbx`
@@ -464,3 +464,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-06 | A6.3 | promoted lira_fence from rino-s-swim-20261204-110122: hooded jacket + cargo trousers + leather boots + bob01 hair; 52 bones / 67 shapes / 4 bones-vert / 58090 tris; CharacterImportCheck now picks blend-shape-rich mesh; 68 stills in docs/review/lira_fence/ |
 | 2026-12-07 | G7.2a | NpcAnimator and NpcBody drive idle/walk/talk/think via RuntimeAnimatorController; foot IK flag on Walk; head look-at ramps within 1 s; capsule renders in docs/review/G7.2a/ |
 | 2026-12-07 | G7.3a | DialogueCamera positions a CinemachineCamera for medium-shot or close-up framing; head verified in upper third via PlayMode test with renders in docs/review/G7.3a/ |
+| 2026-12-07 | A6.6a | Recipe B realify_modular: step, recipe and smoke test; Wall_Plaster_Straight.fbx passes bbox/UV0/slots/FBX checks headlessly via engine.run() |
