@@ -205,3 +205,11 @@ Measured first call, before the task prompt: 18.3k tokens, now 9.4k. `--setting-
   commit and PR guide (`loop_prompt.md` has its own git rules, and the deny rules still block push, reset and the rest).
 - The runner sets `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
 - `-StopAt` defaults to `none`: the night ends at `-MaxTasks`, an empty queue, a red HEAD or `-MaxFailures`.
+
+## D-020: The gate runs the loop runner's tests only when a loop script changed
+**Date:** 2026-12-07 · **Status:** ✅ ACCEPTED (owner) · amends D-017
+The 19 tests in `test_run_loop.py` launch the real runner, and every gate paid for them: 250 to 530 s on 2026-12-07, beside the
+NPCSystem loop. The other 18 script tests take 0.05 s. Each task runs the gate at least twice, and a loop session may not
+change the runner at all.
+- `check.ps1` runs them only when a loop script has uncommitted changes, or when git cannot say. `-LoopTests` forces them.
+- A hand edit to the runner still triggers them, because the gate runs before the commit.

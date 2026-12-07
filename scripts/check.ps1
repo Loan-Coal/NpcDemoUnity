@@ -9,12 +9,16 @@
   a batch failure also prints the failing tests.
   -Live adds the live smoke tests (category "Live") against the running release stack.
   -Fast runs EditMode only (inner loop); a commit needs the full gate.
+  The loop runner's own tests take minutes, so they run only when a loop script has uncommitted changes (D-020);
+  -LoopTests forces them.
 #>
-param([switch]$Live, [switch]$Fast)
+param([switch]$Live, [switch]$Fast, [switch]$LoopTests)
 $ErrorActionPreference = 'Stop'
 $Root    = Split-Path $PSScriptRoot -Parent
 $Reports = Join-Path $Root 'Logs/gate'
 $TestTimeoutSec = 900
+$LoopScripts = @('run-loop.ps1', 'check.ps1', 'loop.settings.json', 'loop_prompt.md', 'loop_usage.py', 'fake_claude.py',
+                 'roadmap_task.py', 'check_roadmap.py', 'test_run_loop.py') | ForEach-Object { "scripts/$_" }
 New-Item -ItemType Directory -Force $Reports | Out-Null
 $failures = @()
 
@@ -24,8 +28,17 @@ function Invoke-Step([string]$name, [scriptblock]$body) {
     if ($LASTEXITCODE -ne 0) { $script:failures += "$name (exit $LASTEXITCODE)" }
 }
 
+function Test-LoopScriptsChanged {
+    # $true when a loop script differs from HEAD, or when git cannot say.
+    $changed = @(git -C $Root status --porcelain -- $LoopScripts)
+    return ($LASTEXITCODE -ne 0) -or ($changed.Count -gt 0)
+}
+
 Invoke-Step 'roadmap lint' { py -3.12 (Join-Path $PSScriptRoot 'check_roadmap.py') }
-Invoke-Step 'roadmap lint tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_*.py' }
+Invoke-Step 'roadmap lint tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_*roadmap*.py' }
+if ($LoopTests -or (Test-LoopScriptsChanged)) {
+    Invoke-Step 'loop runner tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_run_loop.py' }
+}
 
 $editorOpen = Test-Path (Join-Path $Root 'Temp\UnityLockfile')
 $modes = if ($Fast) { @('EditMode') } else { @('EditMode', 'PlayMode') }
