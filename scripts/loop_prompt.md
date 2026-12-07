@@ -50,6 +50,7 @@ task at the end of this message; its deps are done. Do that task only. `CLAUDE.m
 ## Finish
 1. `py -3.12 scripts/roadmap_task.py --tick <id> --summary "<one sentence>"` ticks the box and adds the log row.
 2. Commit with a green gate: `<type>(<id>): <description>`. Stage the task's files by name. Both trees must be clean.
+   `planning/LOOP_LOG.md` is the runner's and stays untracked: never stage it.
 3. Final message: what changed and the gate result, in a few lines. Its **last line** is exactly one of these, plain
    text, with nothing after it:
    - `AUTO_STATUS: TASK_COMPLETE`
