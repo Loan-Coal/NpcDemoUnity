@@ -7,6 +7,7 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
+- [ ] G7.2a: NPC animation states (idle, walk, talk, think) and look-at — check state labels and capsule stand-in; replace with lira_fence mesh in G7.2b → docs/review/G7.2a/
 - [ ] lira_fence: character review stills (68 images) → docs/review/lira_fence/
 - [ ] A6.3: lira_fence outfit renders — hooded jacket, cargo trousers, leather boots; check silhouette fits a street fence; idle and walk pose → docs/review/A6.3/
 - [ ] A6.3: propose deleting `../AssetLab/scratch/UnityHumanoidCheck` — superseded by G7.1's CharacterImportCheck in this repo; run_check.py now targets NpcDemoUnity
