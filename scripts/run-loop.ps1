@@ -18,13 +18,13 @@
 #>
 param(
     [int]$MaxTasks = 20,
-    [string]$StopAt = '07:30',
+    [string]$StopAt = 'none',
     [double]$SessionMinutes = 90,
     [int]$MaxFailures = 3,
     [int]$MaxUsageSleepSec = 21600,
     [int]$ResetMarginSec = 300,
     [string]$Model = 'sonnet',
-    [string]$Effort = 'high',
+    [string]$Effort = 'medium',
     [string]$Retry = '',
     [string]$Claude = 'claude',
     [string]$Root = (Split-Path $PSScriptRoot -Parent),
@@ -56,6 +56,7 @@ Set-Location $Root
 try { (Get-Process -Id $PID).PriorityClass = 'BelowNormal' } catch { Write-Host "priority unchanged: $_" }
 
 function Get-Deadline([string]$at) {
+    if ($at -eq 'none') { return [datetime]::MaxValue }
     $t = [datetime]::Today.Add([timespan]::Parse($at))
     if ($t -lt (Get-Date)) { $t = $t.AddDays(1) }
     return $t

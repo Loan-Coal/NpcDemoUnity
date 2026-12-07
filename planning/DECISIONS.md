@@ -185,7 +185,7 @@ The owner reviews once in the morning and asks for small redos, rather than bein
 Sessions started at 40–52k tokens, read the whole roadmap, and some went to tasks that could not finish (A6.3, A6.6, A6.8).
 - **The runner picks** (`scripts/roadmap_task.py --next`) and sends `scripts/loop_prompt.md` plus the phase intro and that
   one task on stdin. `/demo-next` is interactive only; `--auto`, `--skip` and `OWNER_RUN` are gone.
-- **Lean flags:** sonnet, effort high, project and local settings only, no MCP servers, six tools. `usage.csv` gets a row
+- **Lean flags:** sonnet, effort medium (was high; no high fallback, a failed task is not retried and is handled by hand in the morning), project and local settings only, no MCP servers, six tools. `usage.csv` gets a row
   per session.
 - **Remembered halts:** `halted.json` maps a failed task to a hash of its text. It is skipped until the text changes or
   `-Retry <id>`. An API error is not held against the task.

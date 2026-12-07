@@ -84,7 +84,7 @@ class RunLoopTests(unittest.TestCase):
     def test_a_session_is_lean_and_gets_only_its_own_task(self) -> None:
         self._run(["complete:G1.1"], "-MaxTasks", "1")
         call, prompt = self._calls()[0], self._prompts()[0]
-        for flag in ("--model sonnet", "--effort high", "--setting-sources project,local", "--strict-mcp-config",
+        for flag in ("--model sonnet", "--effort medium", "--setting-sources project,local", "--strict-mcp-config",
                      "--tools Bash,Read,Edit,Write,Glob,Grep", "--settings", "--session-id"):
             self.assertIn(flag, call)
         self.assertIn("**G1.1** one \u2014 first", prompt)
