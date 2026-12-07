@@ -7,6 +7,7 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
+- [ ] A6.8b: grass tile + 2 quiver trees + 2 shrubs — check billboard silhouettes, wind material alpha-clip, and that the gallery labels are correct → docs/review/A6.8b/
 - [ ] A6.8a: three ground surfaces (cobblestone, mud, dirt) — check tiling, colour and that the gallery labels are correct → docs/review/A6.8a/
 - [ ] mkv_corner_exterior_wood: modular review stills (0 images) → docs/review/mkv_corner_exterior_wood/
 - [ ] A6.6b: 10 modular MegaKit house pieces (walls, door, windows, corners, floor, roof) → docs/review/A6.6b/

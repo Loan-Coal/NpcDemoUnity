@@ -275,6 +275,91 @@ namespace NpcDemo.Tests.EditMode
                 "render PNG must contain real pixels");
         }
 
+        // ── 7. A6.8b: grass ground tile, trees and bushes ────────────────────────
+
+        /// <summary>
+        /// A6.8b anchor: grass_ground, quiver trees and shrubs in the gallery pass G8.0's vegetation check.
+        /// At least 4 entries covering 1 grass tile (ground kind), 2 trees and 2 bushes (vegetation kind).
+        /// </summary>
+        [Test]
+        public void A68b_Vegetation_Gallery_Entries_Pass_Import_Check()
+        {
+            var data = GalleryData.Load(GalleryData.GalleryDataPath);
+            var veg = data.entries.Where(e =>
+                string.Equals(e.kind, "vegetation", System.StringComparison.OrdinalIgnoreCase)).ToList();
+            var ground = data.entries.Where(e =>
+                string.Equals(e.kind, "ground", System.StringComparison.OrdinalIgnoreCase)).ToList();
+
+            Assert.That(veg.Count, Is.GreaterThanOrEqualTo(4),
+                "gallery must contain at least 4 vegetation entries (2 trees + 2 bushes from A6.8b)");
+            Assert.That(ground.Any(e => e.id == "grass_ground"), Is.True,
+                "gallery must contain a grass_ground ground entry (A6.8b grass tile)");
+
+            foreach (var entry in veg)
+            {
+                var result = EnvironmentImportCheck.Check(entry.path, AssetKind.Vegetation);
+                Assert.That(result.Ok, Is.True,
+                    $"vegetation entry '{entry.id}' failed import check: {string.Join("; ", result.Errors)}");
+            }
+
+            var grassEntry = ground.First(e => e.id == "grass_ground");
+            var grassResult = EnvironmentImportCheck.Check(grassEntry.path, AssetKind.Ground);
+            Assert.That(grassResult.Ok, Is.True,
+                $"grass_ground failed import check: {string.Join("; ", grassResult.Errors)}");
+        }
+
+        [Test]
+        public void A68b_Renders_Vegetation_Gallery_To_Review_Png()
+        {
+            if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                Assert.Ignore("No graphics device in this run; render skipped.");
+                return;
+            }
+
+            var data = GalleryData.Load(GalleryData.GalleryDataPath);
+            var vegData = new GalleryData();
+            vegData.entries.AddRange(data.entries.Where(e =>
+                string.Equals(e.kind, "vegetation", System.StringComparison.OrdinalIgnoreCase)));
+            Assert.That(vegData.entries.Count, Is.GreaterThanOrEqualTo(4));
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            GallerySceneBuilder.Populate(scene, vegData);
+
+            Camera cam = null;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                cam = root.GetComponentInChildren<Camera>();
+                if (cam != null) break;
+            }
+            Assert.That(cam, Is.Not.Null, "gallery scene must contain a camera");
+
+            const int W = 1280, H = 480;
+            var rt = new RenderTexture(W, H, 24);
+            cam.targetTexture = rt;
+            cam.Render();
+
+            var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            cam.targetTexture    = null;
+
+            var repoRoot = Path.GetDirectoryName(Application.dataPath);
+            var dir  = Path.Combine(repoRoot, "docs", "review", "A6.8b");
+            Directory.CreateDirectory(dir);
+            var path = Path.Combine(dir, "vegetation_gallery.png");
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+
+            Object.DestroyImmediate(tex);
+            Object.DestroyImmediate(rt);
+
+            FileAssert.Exists(path);
+            Assert.That(new FileInfo(path).Length, Is.GreaterThan(1000),
+                "render PNG must contain real pixels");
+        }
+
         // ── Helpers ───────────────────────────────────────────────────────────
 
         static string BuildSignature(GalleryData data)

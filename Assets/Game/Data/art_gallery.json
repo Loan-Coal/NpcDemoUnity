@@ -133,6 +133,51 @@
       "route": "cc0",
       "licence": "CC0",
       "redistributable": true
+    },
+    {
+      "id": "grass_ground",
+      "kind": "ground",
+      "path": "Assets/Art/Ground/grass_ground/grass_ground.prefab",
+      "source": "Poly Haven — grass_ground",
+      "route": "cc0",
+      "licence": "CC0",
+      "redistributable": true
+    },
+    {
+      "id": "quiver_tree_01",
+      "kind": "vegetation",
+      "path": "Assets/Art/Vegetation/quiver_tree_01/quiver_tree_01.prefab",
+      "source": "Poly Haven — quiver_tree_01",
+      "route": "cc0",
+      "licence": "CC0",
+      "redistributable": true
+    },
+    {
+      "id": "quiver_tree_02",
+      "kind": "vegetation",
+      "path": "Assets/Art/Vegetation/quiver_tree_02/quiver_tree_02.prefab",
+      "source": "Poly Haven — quiver_tree_02",
+      "route": "cc0",
+      "licence": "CC0",
+      "redistributable": true
+    },
+    {
+      "id": "shrub_01",
+      "kind": "vegetation",
+      "path": "Assets/Art/Vegetation/shrub_01/shrub_01.prefab",
+      "source": "Poly Haven — shrub_01",
+      "route": "cc0",
+      "licence": "CC0",
+      "redistributable": true
+    },
+    {
+      "id": "shrub_02",
+      "kind": "vegetation",
+      "path": "Assets/Art/Vegetation/shrub_02/shrub_02.prefab",
+      "source": "Poly Haven — shrub_02",
+      "route": "cc0",
+      "licence": "CC0",
+      "redistributable": true
     }
   ]
 }
