@@ -1,0 +1,15 @@
+{
+  "expressions": [
+    {
+      "name": "smile",
+      "shapes": [
+        { "shape": "mouthSmileLeft",   "weight": 0.7 },
+        { "shape": "mouthSmileRight",  "weight": 0.7 },
+        { "shape": "cheekSquintLeft",  "weight": 0.55 },
+        { "shape": "cheekSquintRight", "weight": 0.55 },
+        { "shape": "eyeSquintLeft",    "weight": 0.5 },
+        { "shape": "eyeSquintRight",   "weight": 0.5 }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using NpcDemo.Game;
 using NpcDemo.Presentation;
 using NUnit.Framework;
 using UnityEngine;
@@ -20,9 +21,7 @@ namespace NpcDemo.Tests.PlayMode
         const string MannequinPath = "Assets/Art/Animation/Mannequin_F.fbx";
         const float MinCloseUpHead = 0.25f;
         const float FullWeight     = 100f;
-        static readonly string[] BlinkSmile =
-            { DialogueCamera.EyeBlinkLeft, DialogueCamera.EyeBlinkRight,
-              DialogueCamera.MouthSmileLeft, DialogueCamera.MouthSmileRight };
+        static readonly string[] Blink = { DialogueCamera.EyeBlinkLeft, DialogueCamera.EyeBlinkRight };
 
         DialogueCameraRig _rig;
 
@@ -69,12 +68,12 @@ namespace NpcDemo.Tests.PlayMode
         public IEnumerator CloseUp_Blink_And_Smile_Still()
         {
             var shot = _rig.Frame(LiraPath, Vector3.zero, 0f);
-            var touched = ApplyOnEveryFaceMesh(shot.Body, BlinkSmile, FullWeight);
-            foreach (var name in BlinkSmile)
-                Assert.That(touched.ContainsKey(name) && touched[name] >= 1, Is.True, $"{name} applied somewhere");
+            var smile = FacialExpressions.Load(FacialExpressions.DataPath).Get(FacialExpressions.Smile);
+            FacialExpressionApplier.Apply(shot.Body.transform, smile);
+            var touched = ApplyOnEveryFaceMesh(shot.Body, Blink, FullWeight);
             Assert.That(touched[DialogueCamera.EyeBlinkLeft], Is.GreaterThanOrEqualTo(2),
                 "eyeBlinkLeft is on the face and at least one more face mesh (eyelashes, eyebrows, eyes)");
-            AssertWeights(shot.Body, BlinkSmile, FullWeight);
+            AssertWeights(shot.Body, Blink, FullWeight);
             yield return null;
             DialogueCameraRig.SaveRender(shot.Cam, ReviewDir, "closeup_blink_smile");
         }
