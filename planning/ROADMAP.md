@@ -356,7 +356,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Needs: `ArtSource/raw/quaternius/MedievalVillageMegaKit_Standard/FBX/Wall_Plaster_Straight.fbx`
   Spec: import a MegaKit piece (metres, inventory) → material map (MegaKit slot → a local ambientCG/Poly Haven set, a reviewed table; the sets are in `ArtSource/raw/cc0/ambientcg/` and `ArtSource/raw/cc0/polyhaven/`) → realify (bevel, weighted normals, world-space UVs at a fixed texel density, PBR, optional displacement) → export with the locked FBX settings. Pieces stay on the kit grid.
   Done when: a headless Blender smoke test takes `Wall_Plaster_Straight.fbx` through the recipe with `run`: same bounding box (grid kept) apart from the bevel, UV0 present, every slot mapped, an FBX written. No promotion.
-- [ ] **A6.6b** Recipe B: one house's pieces in the gallery
+- [x] **A6.6b** Recipe B: one house's pieces in the gallery
   Files: `Assets/Art/Modular/`, `Assets/Game/Data/art_gallery.json`, `docs/ASSET_MANIFEST.md`, `planning/REVIEW.md`
   Deps: A6.6a, A7.3, G8.0
   Needs: `ArtSource/raw/quaternius/MedievalVillageMegaKit_Standard/FBX`
@@ -373,7 +373,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Needs: `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_nor_gl_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_nor_gl_2k.jpg`
   Spec: a cobble street, mud and dirt from the local CC0 tileables in `Needs:` (Terrain layers or a road mesh). Spares: `ArtSource/raw/cc0/polyhaven/mossy_cobblestone/`, `ArtSource/raw/cc0/ambientcg/Ground069/`, `ArtSource/raw/cc0/ambientcg/Ground081/`, `ArtSource/raw/cc0/ambientcg/Ground110/`, `ArtSource/raw/cc0/ambientcg/PavingStones046/`. No download. G8.0's check gets the `ground` budget. First fix ISSUE-005 if it is still open: until then a promoted asset is not in the gallery.
   Done when: the three surfaces pass G8.0's check in the gallery; a render in `docs/review/A6.8a/`; manifest rows.
-- [ ] **A6.8b** Recipe D: grass, trees and bushes
+- [x] **A6.8b** Recipe D: grass, trees and bushes
   Files: `../AssetLab/recipes/ground_vegetation.json`, `Assets/Art/Vegetation/`, `Assets/Art/Ground/`, `Assets/Game/Data/art_gallery.json`, `docs/ASSET_MANIFEST.md`
   Deps: A6.8a
   Spec: none of these are local. Download them from **polyhaven.com only** (its API and file hosts `api.polyhaven.com`, `dl.polyhaven.org`; CC0) into `ArtSource/raw/cc0/polyhaven/<asset>/`, 2k maps: one grass ground tile, 1–2 trees, 1–2 bushes. Trees and bushes get LODs and a wind-ready material. G8.0's check gets the `vegetation` budget. If the site has nothing that fits, halt; do not use another site.
