@@ -54,11 +54,13 @@ namespace NpcDemo.Editor.SceneBuild
         public const string CameraName = "GalleryCamera";
         public const string LightName  = "GalleryLight";
 
-        // Grid constants
-        private const float CellSpacing = 3.5f;
+        // Camera constants
         private const float CameraHeight = 3.5f;
         private const float CameraDepth = -6f;
         private const float CameraFov = 50f;
+        private const float CameraPitchDegrees = 20f;
+        private const float ReferenceAspect = 16f / 9f;
+        private const float FramingPadding = 1.1f;
 
         /// <summary>Regenerates Gallery.unity from <see cref="GalleryData.GalleryDataPath"/>.</summary>
         [MenuItem("NpcDemo/Build/Gallery Scene")]
@@ -82,28 +84,44 @@ namespace NpcDemo.Editor.SceneBuild
         }
 
         /// <summary>Populates <paramref name="scene"/> with gallery entries from <paramref name="data"/>.</summary>
-        public static void Populate(Scene scene, GalleryData data)
+        public static void Populate(Scene scene, GalleryData data) =>
+            Populate(scene, data, LoadAsset);
+
+        /// <summary>
+        /// As <see cref="Populate(Scene, GalleryData)"/>, with <paramref name="loadAsset"/> supplying each
+        /// entry's asset (null gives the placeholder cube).
+        /// </summary>
+        public static void Populate(Scene scene, GalleryData data, Func<GalleryEntry, GameObject> loadAsset)
         {
             if (data == null) throw new ArgumentNullException(nameof(data));
+            if (loadAsset == null) throw new ArgumentNullException(nameof(loadAsset));
 
-            AddCamera(scene, data.entries.Count);
+            var row = new GalleryRowLayout();
+            foreach (var entry in data.entries)
+                PlaceEntry(scene, entry, loadAsset(entry), row);
+            AddCamera(scene, row.Extent);
             AddLight(scene);
-
-            for (var i = 0; i < data.entries.Count; i++)
-                PlaceEntry(scene, data.entries[i], i);
         }
 
         // --- private helpers ---
 
-        static void AddCamera(Scene scene, int entryCount)
+        static GameObject LoadAsset(GalleryEntry entry) =>
+            AssetDatabase.LoadAssetAtPath<GameObject>(entry.path);
+
+        static void AddCamera(Scene scene, float rowExtent)
         {
             var go = Root(scene, CameraName);
             var cam = go.AddComponent<Camera>();
             cam.fieldOfView = CameraFov;
-            var midX = (entryCount - 1) * CellSpacing * 0.5f;
+
+            // Back off until the whole row fits the horizontal field of view at the reference aspect.
+            var halfHorizontal = Mathf.Atan(Mathf.Tan(CameraFov * 0.5f * Mathf.Deg2Rad) * ReferenceAspect);
+            var fitDepth = rowExtent * 0.5f * FramingPadding / Mathf.Tan(halfHorizontal);
+            var depth = Mathf.Max(-CameraDepth, fitDepth);
+            var height = CameraHeight * depth / -CameraDepth;
             go.transform.SetPositionAndRotation(
-                new Vector3(midX, CameraHeight, CameraDepth),
-                Quaternion.Euler(20f, 0f, 0f));
+                new Vector3(rowExtent * 0.5f, height, -depth),
+                Quaternion.Euler(CameraPitchDegrees, 0f, 0f));
         }
 
         static void AddLight(Scene scene)
@@ -113,27 +131,26 @@ namespace NpcDemo.Editor.SceneBuild
             go.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
         }
 
-        static void PlaceEntry(Scene scene, GalleryEntry entry, int index)
+        static void PlaceEntry(Scene scene, GalleryEntry entry, GameObject asset, GalleryRowLayout row)
         {
             // Label encodes key facts so the reviewer sees them in the Hierarchy
             var label = $"{entry.id} | {entry.kind} | {entry.route} | {entry.source}";
             var root  = Root(scene, label);
-            root.transform.position = new Vector3(index * CellSpacing, 0f, 0f);
 
             // Child objects inherit the scene from their parent — no MoveGameObjectToScene.
-            var assetGo = AssetDatabase.LoadAssetAtPath<GameObject>(entry.path);
-            if (assetGo != null)
+            GameObject content;
+            if (asset != null)
             {
-                var mesh = (GameObject)UnityEngine.Object.Instantiate(assetGo);
-                mesh.name = "Mesh";
-                mesh.transform.SetParent(root.transform, false);
+                content = (GameObject)UnityEngine.Object.Instantiate(asset);
+                content.name = "Mesh";
             }
             else
             {
-                var ph = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                ph.name = "Placeholder";
-                ph.transform.SetParent(root.transform, false);
+                content = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                content.name = "Placeholder";
             }
+            content.transform.SetParent(root.transform, false);
+            root.transform.position = new Vector3(row.Reserve(content), 0f, 0f);
         }
 
         static GameObject Root(Scene scene, string name)
