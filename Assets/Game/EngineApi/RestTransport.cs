@@ -43,6 +43,15 @@ namespace NpcDemo.EngineApi
         public Task<string> SendHealthAsync(CancellationToken ct = default)
             => SendAsync("GET", "/health", null, _config.HealthTimeoutSeconds, ct);
 
+        /// <summary>POST /v1/clock/advance with delta_ticks=1; returns the tick_id from the response.</summary>
+        public async Task<int> SendClockAdvanceAsync(CancellationToken ct = default)
+        {
+            const string body = "{\"delta_ticks\":1}";
+            var json = await SendAsync("POST", "/v1/clock/advance", body, _config.ClockTimeoutSeconds, ct);
+            var root = JObject.Parse(json);
+            return (int)root["clock"]!["tick_id"]!;
+        }
+
         IReadOnlyDictionary<string, string> BuildHeaders() =>
             new Dictionary<string, string>
             {

@@ -84,7 +84,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Spec: every location gets a `village` id; add the outdoor village hub (streets, house plots, a `village_slice` street corner for A6.9) with doors into the 4 sets. More villages = more JSON, no code.
   RED anchor: `LayoutTests.Every_Location_Belongs_To_A_Village`.
   Done when: the builder regenerates Thornfield with the exterior; the existing layout tests still pass; content-equal rebuild (D-013).
-- [ ] **G2.3** Tick on arrival with an arrival subtitle
+- [x] **G2.3** Tick on arrival with an arrival subtitle
   Files: `Assets/Game/Core/WorldClock.cs`, `Assets/Game/Presentation/ArrivalSubtitle.cs`, `Assets/Game/Tests/EditMode/WorldClockTests.cs`, `Assets/Game/Tests/PlayMode/ArrivalLiveTests.cs`
   Deps: G2.1, G1.1
   Spec: entering a location posts `{"delta_ticks":1}` to `/v1/clock/advance` once (never in the back room, never on re-entering the current location); the subtitle shows the location's arrival line (`docs/GAME_DESIGN.md` §2). The tick comes from the response: never assume the clock starts at 0 or that it moved by exactly 1 since the last read (fixtures `clock_state.json`, `clock_advance.json`; ISSUE-008).
@@ -498,3 +498,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-08 | A6.8a | Grass tile replaced by a soft green-tinted leafy_grass after the render review; the owner accepted the ground surfaces |
 | 2026-12-08 | G1.1 | EngineConfig, IHttpSender, RestTransport, EngineError and SystemHttpSender created; envelope unwrapping, auth header, timeouts, and error parsing all tested and green. |
 | 2026-12-08 | G1.2b | FallbackLines class + JSON data: returns per-NPC canned line on timeout, engine-down, or any 503 llm_* code after exactly one request |
+| 2026-12-08 | G2.3 | WorldClock posts one clock/advance per new location, skips back room and re-entry; ArrivalSubtitle shows the arrival line for 3s; tested with fake transport and in PlayMode. |

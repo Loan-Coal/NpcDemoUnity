@@ -21,6 +21,9 @@ namespace NpcDemo.EngineApi
         [JsonProperty("healthTimeoutSeconds")]
         public int HealthTimeoutSeconds { get; set; } = 3;
 
+        [JsonProperty("clockTimeoutSeconds")]
+        public int ClockTimeoutSeconds { get; set; } = 10;
+
         /// <summary>Loads engine.local.json from projectRoot/Config/. Throws if the file is absent.</summary>
         public static EngineConfig Load(string projectRoot)
         {

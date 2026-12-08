@@ -37,6 +37,10 @@ namespace NpcDemo.Editor.SceneBuild
             /// <summary>True for the tavern back room, which never advances the clock (G2.3).</summary>
             public bool backRoom;
 
+            /// <summary>Subtitle shown to the player on arrival (G2.3); empty for the back room and
+            /// locations without an authored line.</summary>
+            public string arrivalLine;
+
             /// <summary>World-space centre of the room footprint.</summary>
             public Vector3 position;
 
