@@ -46,7 +46,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Done when: `GENERATED_FROM.txt` and the Fixtures README name engine-v0.2.0; the gate is green.
 
 ### Phase G1 — Engine client
-- [ ] **G1.1** Config and REST transport
+- [x] **G1.1** Config and REST transport
   Files: `Assets/Game/EngineApi/EngineConfig.cs`, `Assets/Game/EngineApi/IHttpSender.cs`, `Assets/Game/EngineApi/RestTransport.cs`, `Assets/Game/EngineApi/EngineError.cs`, `Assets/Game/Tests/EditMode/RestTransportTests.cs`
   Deps: G0.2
   Spec: load `Config/engine.local.json` (template `Config/engine.example.json`); Bearer header. Every successful `/v1` response, dialogue included, is `{"success":true,"data":...}`: return `data`. An error is `{"error":{"code","message","details"}}`, with no `success` field: return a typed `EngineError(status, code, message)`. An LLM failure is HTTP 503 with code `llm_unavailable`, `llm_timeout`, `llm_invalid_output` or `llm_output_blocked`; that turn is not saved, so sending it again is safe. Contract: `contracts/openapi_v1.json` and `CHANGELOG.md` at the tag. Transport behind `IHttpSender` so tests use a fake (2 implementors: real + fake).
@@ -496,3 +496,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-08 | G0.2 | DTOs generated from engine-v0.1.0 with their two support classes; the recorded dialogue payload deserializes in GeneratedDtoTests |
 | 2026-12-08 | plan | Plan fitted to engine-v0.1.0: engine tasks run on fakes and fixtures (D-025), no WebSocket (D-026), the engine decides the reveal (D-027), G5 waits for 0.2.0 (D-028), design facts in `docs/GAME_DESIGN.md` (D-029); new G0.4, G4.3, G4.4; G1.3 dropped. |
 | 2026-12-08 | A6.8a | Grass tile replaced by a soft green-tinted leafy_grass after the render review; the owner accepted the ground surfaces |
+| 2026-12-08 | G1.1 | EngineConfig, IHttpSender, RestTransport, EngineError and SystemHttpSender created; envelope unwrapping, auth header, timeouts, and error parsing all tested and green. |
