@@ -404,7 +404,7 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
   Deps: A7.5
   Spec: pinned Dockerfiles (sm_120 wheels, low-VRAM/offload on, 12 GB) for StdGEN (prefer StdGEN++ if its code is public by then; record which) and AniGen (VAST-AI). One smoke job each on Rino's prepped drawing (`runs/rino-s-swim-20261204-110122/01_prep`), taking the GPU lock. `VERSIONS.md` records each repo's commit and licence (AniGen: MIT core, `extensions/CUBVH` non-commercial; StdGEN: as found). A licence that forbids personal use → `HALT A8.1 licence: <model>`.
   Done when: unit tests parse both smoke jobs and the services they name; `VERSIONS.md` has both rows.
-- [ ] **A8.2** Route B: fit the MPFB body to a reference mesh
+- [x] **A8.2** Route B: fit the MPFB body to a reference mesh
   Files: `../AssetLab/blender/steps/fit_body.py`, `../AssetLab/tests/test_fit_body.py`
   Deps: A7.2
   Spec: a headless Blender step taking a body-only mesh in A-pose (StdGEN's body layer) and solving MPFB's macros and height so the MPFB body matches it: scale by height, then least-squares on measurements (shoulder, chest, waist, hip widths and depths, arm and leg lengths, head size) at fixed height ratios. Writes the solved params for 02_body and a residual per measurement. Then **surface conform** (owner, 2026-12-05): the macro-fitted body is projected onto the reference surface (nearest-surface along normals, Laplacian-smoothed, face/hands/feet masked out) and stored as a shape key `AL_conform` with a `conform_strength` param (0 = pure MPFB, 1 = the reference); the armature is re-fitted to the conformed rest shape so bones follow the new silhouette. Metrics: mean and max surface distance after conform.
@@ -470,3 +470,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-07 | A6.8b | Downloaded CC0 vegetation from polyhaven.com (grass_ground, 2 quiver trees, 2 shrubs); built billboard prefabs with LODGroup+wind material; added 5 gallery/manifest entries; pass G8.0 check |
 | 2026-12-07 | A7.4 | night pipeline: skip-on-failure, resume, run-lock PID race fix, Blender orphan kill (ISSUE-A005), superseded manual attempt seal (ISSUE-A003), per-step timeout_s |
 | 2026-12-07 | A8.2b | Add 00_cutout step (SAM ViT-H box/point prompts, local passthrough when no params) before 01_prep in char_from_2d; run_cutout.py handles skip and SAM apply; GPU test on poledance0.png. |
+| 2026-12-07 | A8.2 | fit_body step: MPFB macro fitting (least-squares, arm-free measurements with x_half_frac filter) + BVHTree world-space conform (FromPolygons to avoid OBJ importer rotation); all 4 tests green |
