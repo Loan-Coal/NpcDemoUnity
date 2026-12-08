@@ -22,6 +22,7 @@ Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 - [ ] mkv_wall_plaster_door_flat: modular review stills (0 images) → docs/review/mkv_wall_plaster_door_flat/
 - [ ] mkv_wall_plaster_straight_base: modular review stills (0 images) → docs/review/mkv_wall_plaster_straight_base/
 - [ ] mkv_wall_plaster_straight: modular review stills (0 images) → docs/review/mkv_wall_plaster_straight/
+- [ ] G7.3a: hoodie neckline only (the smile is approved). The jagged black pieces were holes in the skin, cut for a shirt she no longer wears; the skin is whole there now. Look at `closeup_neckline` and `closeup_with_blendshapes`. Questionable: the edge of the hoodie's own collar is slightly ragged up close → docs/review/G7.3a/
 - [x] G7.3a: redone after the owner's note that the eye corners did not move. The smile now lifts the cheeks and narrows the eyes as well as the mouth (weights in `Assets/Game/Data/facial_expressions.json`). Compare `closeup_smile_face` with `closeup_neutral_face` (tight, from her visible side), then the dialogue framing: `closeup_smile` and `closeup_blink_smile`. Questionable: in the dialogue framing the face is small and the fringe hides one eye, so the change is subtle; jagged black hoodie pieces still show at the neckline → docs/review/G7.3a/ → owner 2026-12-08: smiles are much better
 - [ ] lira_fence: character review stills (68 images) → docs/review/lira_fence/
 - [ ] A6.3: lira_fence outfit renders — hooded jacket, cargo trousers, leather boots; check silhouette fits a street fence; idle and walk pose → docs/review/A6.3/
