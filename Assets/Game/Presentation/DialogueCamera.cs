@@ -3,54 +3,64 @@ using UnityEngine;
 
 namespace NpcDemo.Presentation
 {
-    /// <summary>Drives a CinemachineCamera for NPC dialogue framing: medium shot for all bodies,
-    /// close-up only for bodies with usable blendshapes.</summary>
+    /// <summary>Drives a CinemachineCamera for NPC dialogue framing, filming the face from the front: a close-up for bodies
+    /// that carry the dialogue blendshapes, a medium shot for all others. Framing is computed from the lens set here.</summary>
     [RequireComponent(typeof(CinemachineCamera))]
     public sealed class DialogueCamera : MonoBehaviour
     {
-        const float HeadHeight       = 1.6f;
-        const float MediumDist       = 2.5f;
-        const float MediumLookDown   = 0.6f;
-        const float MediumElevDrop   = 0.1f;
-        const float CloseUpDist      = 1.2f;
-        const float CloseUpLookDown  = 0.3f;
-        const float CloseUpElevRise  = 0.2f;
+        public const string JawOpen         = "jawOpen";
+        public const string EyeBlinkLeft    = "eyeBlinkLeft";
+        public const string EyeBlinkRight   = "eyeBlinkRight";
+        public const string MouthSmileLeft  = "mouthSmileLeft";
+        public const string MouthSmileRight = "mouthSmileRight";
 
-        /// <summary>True when the current body has usable blendshapes → close-up framing is active.</summary>
+        /// <summary>Shapes a dialogue close-up drives: speech, blinking and smiling. One renderer must carry all of them.</summary>
+        public static readonly string[] RequiredBlendshapes =
+            { JawOpen, EyeBlinkLeft, EyeBlinkRight, MouthSmileLeft, MouthSmileRight };
+
+        const float CloseUpFov          = 30f;
+        const float CloseUpHeadFraction = 0.30f;
+        const float MediumFov           = 35f;
+        const float MediumHeadFraction  = 0.16f;
+        /// <summary>Viewport height of the head centre: upper third is above 0.667; chin and crown stay inside the frame.</summary>
+        const float HeadViewportY       = 0.80f;
+
+        /// <summary>True when the current body has usable blendshapes, so close-up framing is active.</summary>
         public bool IsCloseUp { get; private set; }
 
-        /// <summary>Positions this camera to frame bodyRoot's head in the upper third of the view.</summary>
+        /// <summary>Sets the lens and positions this camera in front of bodyRoot's face, its head in the upper third.</summary>
         public void ActivateFor(Transform bodyRoot)
         {
             IsCloseUp = HasUsableBlendshapes(bodyRoot);
+            float fov      = IsCloseUp ? CloseUpFov : MediumFov;
+            float fraction = IsCloseUp ? CloseUpHeadFraction : MediumHeadFraction;
 
-            var headPos = bodyRoot.position + Vector3.up * HeadHeight;
-            var back    = -bodyRoot.forward;
+            var cinemachine = GetComponent<CinemachineCamera>();
+            var lens = cinemachine.Lens;
+            lens.FieldOfView = fov;
+            cinemachine.Lens = lens;
 
-            Vector3 camPos, lookAt;
-            if (IsCloseUp)
-            {
-                lookAt = headPos - Vector3.up * CloseUpLookDown;
-                camPos = headPos + Vector3.up * CloseUpElevRise + back * CloseUpDist;
-            }
-            else
-            {
-                lookAt = headPos - Vector3.up * MediumLookDown;
-                camPos = headPos - Vector3.up * MediumElevDrop + back * MediumDist;
-            }
-
-            transform.SetPositionAndRotation(camPos, Quaternion.LookRotation(lookAt - camPos));
+            var head = HeadLocator.Locate(bodyRoot);
+            float frameHeight = head.Height / fraction;
+            float distance    = frameHeight * 0.5f / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
+            var camPos = head.Centre + head.Forward * distance;
+            var aim    = head.Centre - Vector3.up * ((HeadViewportY - 0.5f) * frameHeight);
+            transform.SetPositionAndRotation(camPos, Quaternion.LookRotation(aim - camPos));
         }
 
-        /// <summary>Returns true when any SkinnedMeshRenderer on the body has at least one blendshape.</summary>
+        /// <summary>True when one SkinnedMeshRenderer on the body carries every shape in <see cref="RequiredBlendshapes"/>.</summary>
         public static bool HasUsableBlendshapes(Transform root)
         {
-            foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>())
-            {
-                if (smr.sharedMesh != null && smr.sharedMesh.blendShapeCount > 0)
-                    return true;
-            }
+            foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (smr.sharedMesh != null && HasAllRequired(smr.sharedMesh)) return true;
             return false;
+        }
+
+        static bool HasAllRequired(Mesh mesh)
+        {
+            foreach (var shape in RequiredBlendshapes)
+                if (mesh.GetBlendShapeIndex(shape) < 0) return false;
+            return true;
         }
     }
 }
