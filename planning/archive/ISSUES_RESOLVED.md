@@ -39,3 +39,25 @@ past 0.02 m.
 **To fix:** Isolate test using `[UnitySetUp]` domain reload, or add `yield return new WaitForFixedUpdate()` after
 each `yield return null` in the walk loop to guarantee physics has run before position is checked.
 **Fixed:** 2026-12-08: the walk loop waits for a fixed update after each step, with a step cap that fails in seconds instead of spinning.
+
+## ISSUE-007: NpcAnimatorController has no clips, so every NPC body is in the Humanoid default pose [FIXED]
+**Found:** 2026-12-08, rendering the G7.2a review stills
+**Severity:** P1 (no NPC animates; the G7.2a done-when is met only by state names)
+**Where:** `Assets/Game/Editor/SceneBuild/NpcAnimatorControllerBuilder.cs`, `Assets/Game/Presentation/NpcAnimator.cs`
+**Description:** The builder adds the Idle/Walk/Talk/Think states but assigns no `Motion` to any of them. On `lira_fence`
+every state therefore shows the same static Humanoid default pose with the hips at the floor (ankles 0.65 m below it);
+Idle, Talk and Think are identical. Walk adds foot IK, which pins the ankle bone itself to the hit point, so the ankle
+sits at floor height with no foot offset. The look-at works (the face turns 81 to 8 degrees toward a player at the side).
+`NpcBodyRenderTests` renders what really happens and logs `KNOWN GAP`; its strict assertions (a clip plays, ankles on
+the floor, the pose leaves the bind pose and the states differ) switch on by themselves once the controller has clips.
+**Why deferred:** choosing and wiring the clips (D-009: UAL1/UAL2) and fixing the foot offset is more than a one-line fix
+in a task that only renders.
+**To fix:** give each state a UAL clip in the builder (Idle_Loop, Walk_Loop, a talking and a thinking loop), regenerate the
+controller, offset the foot IK goal by the ankle height, then re-run `NpcBodyRenderTests` and review `docs/review/G7.2a/`.
+**Fixed:** 2026-12-08: each state now plays a looping UAL Humanoid clip chosen in `NpcStateClips` (Idle_Loop, Walk_Loop,
+Idle_Talking_Loop; Think is UAL2's Idle_FoldArms_Loop, the closest the libraries have to thinking). The builder sets the
+import (loop, baked root) from code, throws on a missing clip, keeps the controller's GUID and blends states for 0.2 s.
+`NpcAnimator` plants the soles with `Animator.leftFeetBottomHeight`/`rightFeetBottomHeight` plus a toe check, lifts only,
+and lets a swinging foot go. `NpcBodyRenderTests` lost its KNOWN GAP path and now fails on no clip, no motion, the bind
+pose, a sole more than 3 cm off the floor, drift, or two states looking alike, on lira_fence and the mannequin; an EditMode
+test checks every state has a looping Humanoid clip.

@@ -43,7 +43,7 @@ namespace NpcDemo.Tests.PlayMode
             var na = MakeNpcAnimator();
             yield return null;
             na.State = NpcBodyState.Walk;
-            yield return new WaitForSeconds(0.2f);
+            yield return WaitUntilSettledIn(na, "Walk");
             var info = na.GetComponent<Animator>().GetCurrentAnimatorStateInfo(0);
             Assert.That(info.IsName("Walk"), Is.True, "Animator must reach Walk state");
         }
@@ -56,7 +56,7 @@ namespace NpcDemo.Tests.PlayMode
             var na = MakeNpcAnimator();
             yield return null;
             na.State = NpcBodyState.Talk;
-            yield return new WaitForSeconds(0.2f);
+            yield return WaitUntilSettledIn(na, "Talk");
             var info = na.GetComponent<Animator>().GetCurrentAnimatorStateInfo(0);
             Assert.That(info.IsName("Talk"), Is.True, "Animator must reach Talk state");
         }
@@ -70,7 +70,7 @@ namespace NpcDemo.Tests.PlayMode
             yield return null;
             na.State = NpcBodyState.Walk;
             yield return new WaitForSeconds(0.2f);
-            Assert.That(na.IsFootIkActive, Is.True, "Foot IK must be active in Walk state");
+            Assert.That(na.IsFootIkActive, Is.True, "Foot IK must be active in Walk state (and in the others)");
         }
 
         // ── 5. Head look-at within 1 s ───────────────────────────────────────
@@ -92,6 +92,18 @@ namespace NpcDemo.Tests.PlayMode
         }
 
         // ── helpers ──────────────────────────────────────────────────────────
+
+        const float EnterTimeout = 2f;
+
+        /// <summary>Transitions blend, so the state counts as reached once the blend into it is over.</summary>
+        static IEnumerator WaitUntilSettledIn(NpcAnimator na, string stateName)
+        {
+            var anim = na.GetComponent<Animator>();
+            float until = Time.realtimeSinceStartup + EnterTimeout;
+            while (Time.realtimeSinceStartup < until
+                   && !(anim.GetCurrentAnimatorStateInfo(0).IsName(stateName) && !anim.IsInTransition(0)))
+                yield return null;
+        }
 
         NpcAnimator MakeNpcAnimator()
         {

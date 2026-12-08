@@ -1,6 +1,8 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using NpcDemo.Presentation;
+using NUnit.Framework;
 using UnityEngine;
 
 namespace NpcDemo.Tests.PlayMode
@@ -15,11 +17,12 @@ namespace NpcDemo.Tests.PlayMode
         public const string LiraPath = "Assets/Art/Characters/lira_fence/character.fbx";
         public const int PanelWidth = 480, PanelHeight = 720;
         const string ControllerName = "NpcAnimatorController";
-        const float Fov = 30f, FrameMargin = 0.58f, CameraYaw = 35f, CameraPitch = 8f;
+        const float Fov = 30f, FrameMargin = 0.53f, CameraYaw = 215f, CameraPitch = 8f;
         const float FloorSize = 8f, CheckerCells = 16f, CheckerLight = 0.52f, CheckerDark = 0.36f;
         const int CheckerPixels = 64;
         const float KeyIntensity = 1.3f, KeyPitch = 35f, KeyYaw = -30f;
         const int DividerWidth = 4;
+        const float EnterTimeout = 2f, SettleAfterEnter = 0.15f;
         static readonly Color Backdrop = new Color(0.30f, 0.32f, 0.35f);
 
         readonly DialogueCameraRig _ambient = new DialogueCameraRig();
@@ -35,10 +38,12 @@ namespace NpcDemo.Tests.PlayMode
         public static RuntimeAnimatorController LoadController() =>
             Resources.Load<RuntimeAnimatorController>(ControllerName);
 
-        public void Spawn()
+        public void Spawn() => Spawn(LiraPath);
+
+        public void Spawn(string bodyPath)
         {
             _ambient.Begin();
-            Body = Object.Instantiate(DialogueCameraRig.LoadPrefab(LiraPath), Vector3.zero, Quaternion.identity);
+            Body = Object.Instantiate(DialogueCameraRig.LoadPrefab(bodyPath), Vector3.zero, Quaternion.identity);
             _spawned.Add(Body);
             Animator = Body.GetComponentInChildren<Animator>();
             Bind = PoseSnapshot.Take(Animator);
@@ -55,6 +60,21 @@ namespace NpcDemo.Tests.PlayMode
             foreach (var o in _spawned) if (o != null) Object.DestroyImmediate(o);
             _spawned.Clear();
             _ambient.End();
+        }
+
+        /// <summary>Waits until the Animator has fully entered the state (its blend is over), failing after a timeout.</summary>
+        public IEnumerator EnterState(NpcBodyState state, float timeout = EnterTimeout)
+        {
+            Npc.State = state;
+            float until = Time.realtimeSinceStartup + timeout;
+            while (Time.realtimeSinceStartup < until)
+            {
+                if (Animator.GetCurrentAnimatorStateInfo(0).IsName(state.ToString()) && !Animator.IsInTransition(0)) break;
+                yield return null;
+            }
+            Assert.That(Animator.GetCurrentAnimatorStateInfo(0).IsName(state.ToString()) && !Animator.IsInTransition(0),
+                Is.True, $"Animator entered {state} within {timeout} s");
+            yield return new WaitForSeconds(SettleAfterEnter);
         }
 
         public void Track(Object o) => _spawned.Add(o);
