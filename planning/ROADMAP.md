@@ -106,7 +106,8 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Deps: G1.1, G1.2b, G2.2
   Spec: E on an NPC opens the panel; a message goes to `POST /v1/dialogue` with `player_id` from the config (`player_demo`). The whole reply arrives at once; the 20 ms/word reveal is cosmetic. 30 s client timeout → fallback line; `memories_recalled` badge, hidden when the list is empty. Input rules: `docs/GAME_DESIGN.md` §4.
   RED anchor: `DialogueSessionTests.Timeout_Yields_Fallback_Line`.
-  Done when: tested with the fake transport and `dialogue_ok.json`: the reply is revealed word by word, the badge follows `memories_recalled`, a timeout shows the fallback line; a render in `docs/review/G4.1/`.
+  Done when: tested with the fake transport and `dialogue_ok.json`: the reply is revealed word by word, the badge follows `memories_recalled`, a timeout shows the fallback line.
+  Review: also render the panel into `docs/review/G4.1/` and add its unticked line to `planning/REVIEW.md`. This review is optional: it is not in `Done when`, so G4.2 and G4.4 build on the placeholder panel without waiting for it.
   Live: checked in G4.3.
 - [ ] **G4.2** Relationship meter
   Files: `Assets/Game/Presentation/RelationshipMeter.cs`, `Assets/Game/Tests/PlayMode/RelationshipMeterTests.cs`
