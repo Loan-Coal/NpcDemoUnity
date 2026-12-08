@@ -232,6 +232,23 @@ for nothing.
 - Every asset is self-contained: 79 texture files hold only 28 distinct images, copied per asset rather than shared.
 - U3 turns `materials.json` into URP Lit materials and remaps the FBX's slots to them.
 
+## D-023: Loop runner hardening: required AssetLab hardware, status line, review hold
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner brief U6) · amends D-017, D-018
+- **AssetLab suite fails instead of skipping:** `Invoke-Gates` sets `AL_REQUIRE_BLENDER=1` and `AL_REQUIRE_GPU=1` for that suite only
+  and restores the old values after it, failure included. It still runs only before the night and after a task that moved
+  AssetLab's HEAD.
+- **Stop hook:** `scripts/loop_stop_hook.py`, registered in `loop.settings.json` only, blocks the end of a session whose last message has
+  no `AUTO_STATUS:` line (the runner's rule). It blocks once: `stop_hook_active` lets the next stop through, and unreadable input lets
+  the session stop with the reason on stderr.
+- **Missing status line:** with no API error and proof (new commit naming the id, box ticked), the task counts as complete on the
+  same terms as before (protected files, gate, clean tree), and the log row says the line was missing. Unproven stays FAIL, an API
+  error stays ERROR.
+- **Review hold:** a task whose Done-when names `docs/review/` is logged `REVIEW` (a success). `scripts/review_hold.py` holds, for the
+  runner, (1) such a task whose own `- [ ] <id>:` line in `planning/REVIEW.md` is still open and (2) every task that depends on one
+  unless all its REVIEW.md lines are ticked (a missing line is not approved; the id matches exactly). Held tasks reach
+  `roadmap_task.py --next` through a temporary copy of halted.json, never the real file. Only the owner ticks: the runner sets aside a
+  session whose commits add or change a REVIEW.md line to ticked.
+
 ## D-025: Engine tasks run overnight on fakes and recorded fixtures; live checks are one owner step
 **Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner) · amends D-011, D-016, D-018
 engine-v0.1.0 is out and G0.2 is done, so the runner no longer holds back tasks behind G0.1/G0.2; `Deps:` is enough.
@@ -261,3 +278,12 @@ In 0.1.0 every `POST /v1/action` type returns an error, and the `/v1/quest/*` ro
 **Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner)
 The earlier Unreal project is dropped as a source. `docs/GAME_DESIGN.md` holds what the open tasks need; the engine seed at the tag wins
 where they differ.
+
+## D-030: The GPU is reserved, used, then freed
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner)
+Every GPU user in this repo, interactive ones included, starts through `scripts\gpu-run.ps1 <program> [arguments]`.
+- It takes the lock shared with NPCSystem and AssetLab (NPCSystem DEC-376), runs the program, unloads every Ollama model and releases the
+  lock, also when the program fails. Exit code: the program's own, or 75 when the GPU stayed busy for the whole wait (1 h).
+- It never unloads a model or removes a lock while another live process holds the GPU.
+- The release stack's `.env` sets `OLLAMA_KEEP_ALIVE=2m` (the 0.1.0 default is 30m), so a model loaded outside gpu-run also goes away soon.
+- The gate without `-Live` uses no model and needs no lock.
