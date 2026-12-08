@@ -21,7 +21,7 @@ jump, inventory screen, crafting or fast travel. At least one step of every ques
 | `loc_guard_barracks` | Courtyard outside the barracks | yes | "A cold wind crosses the barracks yard." |
 
 Travel is what makes time pass: one tick per arrival at a new location, none on re-entering the current one. The line
-fades after 3 s. Standing still should freeze the world (today it does not: ISSUE-007).
+fades after 3 s. Standing still should freeze the world (today it does not: ISSUE-008).
 
 ## 3. The five NPCs with a body
 | npc_id | Role | Character |

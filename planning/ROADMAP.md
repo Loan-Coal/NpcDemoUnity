@@ -87,7 +87,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 - [ ] **G2.3** Tick on arrival with an arrival subtitle
   Files: `Assets/Game/Core/WorldClock.cs`, `Assets/Game/Presentation/ArrivalSubtitle.cs`, `Assets/Game/Tests/EditMode/WorldClockTests.cs`
   Deps: G2.1, G1.1
-  Spec: entering a location posts `{"delta_ticks":1}` to `/v1/clock/advance` once (never in the back room, never on re-entering the current location); the subtitle shows the location's arrival line (`docs/GAME_DESIGN.md` §2). The tick comes from the response: never assume the clock starts at 0 or that it moved by exactly 1 since the last read (fixtures `clock_state.json`, `clock_advance.json`; ISSUE-007).
+  Spec: entering a location posts `{"delta_ticks":1}` to `/v1/clock/advance` once (never in the back room, never on re-entering the current location); the subtitle shows the location's arrival line (`docs/GAME_DESIGN.md` §2). The tick comes from the response: never assume the clock starts at 0 or that it moved by exactly 1 since the last read (fixtures `clock_state.json`, `clock_advance.json`; ISSUE-008).
   RED anchor: `WorldClockTests.Arrival_Advances_Once_Per_Location_Entry`.
   Done when: tested with the fake transport, starting from the tick in `clock_state.json`; a PlayMode test shows the subtitle on arrival.
   Live: checked in G4.3.
@@ -125,7 +125,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 - [ ] **G4.3** Live pass
   Files: `docs/LIVE_PASS.md`
   Deps: G2.3, G4.1, G4.2, G4.4
-  Owner-run: not on an NPCSystem night. Add `TICK_AUTOPILOT_ENABLED=false` to `..\npc-engine-release\.env` (ISSUE-007), run `scripts\engine-up.ps1`, then `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Live` (it reserves the GPU and frees it afterwards, D-030).
+  Owner-run: not on an NPCSystem night. Add `TICK_AUTOPILOT_ENABLED=false` to `..\npc-engine-release\.env` (ISSUE-008), run `scripts\engine-up.ps1`, then `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Live` (it reserves the GPU and frees it afterwards, D-030).
   Spec: the live side of G2.3 (the subtitle on arrival), G4.1 (Mira replies), G4.2 (the meter after a friendly exchange) and G4.4 (a pending line). Also read `GET /v1/graph/edges/HEARD_ACCOUNT?src_id=player_demo` after an NPC tells the player a rumor.
   Done when: the live tests pass; `docs/LIVE_PASS.md` records the tag, the date, the results and whether the player holds a `HEARD_ACCOUNT` edge.
 

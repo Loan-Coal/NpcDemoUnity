@@ -37,7 +37,7 @@ file but not in the scene. Its `path` is also a folder, while `entries` name the
 **To fix:** make `promote` write `entries` with the FBX path, and skip `*.blend1`; move the `lira_fence` entry; `git rm`
 the two backups and their `.meta`; add a test that every promoted asset is placed by the builder.
 
-## ISSUE-007: The demo engine's clock runs by itself
+## ISSUE-008: The demo engine's clock runs by itself
 **Found:** 2026-12-08, recording the G0.2 fixtures
 **Severity:** P2 (time must pass only when the player travels)
 **Where:** `scripts/engine-up.ps1` (the release stack's `.env`)
