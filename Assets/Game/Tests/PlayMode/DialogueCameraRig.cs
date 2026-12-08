@@ -23,7 +23,7 @@ namespace NpcDemo.Tests.PlayMode
         const float UpperThird = 2f / 3f, MaxCentreDrift = 0.15f;
         public const float MinCloseUpHead = 0.25f;
         const float KeyIntensity = 1.3f, AmbientGrey = 0.45f, KeyPitch = 20f, KeyYaw = -25f;
-        static readonly Color Backdrop = new Color(0.08f, 0.08f, 0.1f);
+        static readonly Color Backdrop = new Color(0.30f, 0.32f, 0.35f);
 
         readonly List<Object> _spawned = new List<Object>();
         Color _ambientBefore;

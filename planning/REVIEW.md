@@ -7,10 +7,11 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
-- [ ] A6.8b: grass tile + 2 quiver trees + 2 shrubs — check billboard silhouettes, wind material alpha-clip, and that the gallery labels are correct → docs/review/A6.8b/
-- [ ] A6.8a: three ground surfaces (cobblestone, mud, dirt) — check tiling, colour and that the gallery labels are correct → docs/review/A6.8a/
+- [ ] G7.2a: lira_fence through the production NpcBody/NpcAnimator, idle/walk/talk/think strips plus look_at — QUESTIONABLE: the controller has no clips (ISSUE-007), so every state is the same static default pose with the body sunk to the waist in the floor, idle = talk = think, walk shows no stride and the foot IK pins the ankle to the floor; only the head look-at really works → docs/review/G7.2a/
+- [ ] A6.8b: reopened for review, the owner has not approved the art yet. Look at the new stills: the row (`vegetation_gallery`), trees and shrubs apart (`vegetation_group_1/2`) and one close view per plant (`vegetation_close_*`). The meshes now come from the FBX files with LODs, not billboards. Questionable: quiver trees are a southern African desert species and may not suit a medieval village; the shrubs are thin (0.37 m and 1.22 m) → docs/review/A6.8b/
+- [ ] A6.8a: reopened for review, the owner has not approved the art yet. Look at the new stills: the row of 4 surfaces (`ground_gallery`) and one close view each (`ground_close_*`) for tiling, colour and detail; the grass tile reads flat and dull → docs/review/A6.8a/
 - [ ] mkv_corner_exterior_wood: modular review stills (0 images) → docs/review/mkv_corner_exterior_wood/
-- [ ] A6.6b: 10 modular MegaKit house pieces (walls, door, windows, corners, floor, roof) → docs/review/A6.6b/
+- [ ] A6.6b: reopened for review, the owner has not approved the art yet. Look at the textured pieces from the exterior front: the whole row (`modular_gallery`), three close groups (`modular_group_1..3`: walls, windows with corners and roof, gable), the floor on its own (`modular_close_mkv_floor_brick`) and the back of the walls (`modular_interior`) → docs/review/A6.6b/
 - [ ] mkv_roof_front_brick4: modular review stills (0 images) → docs/review/mkv_roof_front_brick4/
 - [ ] mkv_roof_2x4_roundtile: modular review stills (0 images) → docs/review/mkv_roof_2x4_roundtile/
 - [ ] mkv_floor_brick: modular review stills (0 images) → docs/review/mkv_floor_brick/
@@ -21,7 +22,7 @@ Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 - [ ] mkv_wall_plaster_door_flat: modular review stills (0 images) → docs/review/mkv_wall_plaster_door_flat/
 - [ ] mkv_wall_plaster_straight_base: modular review stills (0 images) → docs/review/mkv_wall_plaster_straight_base/
 - [ ] mkv_wall_plaster_straight: modular review stills (0 images) → docs/review/mkv_wall_plaster_straight/
-- [ ] G7.3a: dialogue camera framing — medium shot (no blendshapes) and close-up (with blendshapes); head in upper third for both → docs/review/G7.3a/
+- [ ] G7.3a: reopened for review, the owner has not approved the art yet. Look at the re-rendered medium shot and Lira's close-up (neutral and blink+smile) with the new textured materials. Questionable: hair sheen, and any jagged hoodie pieces at Lira's neck if still visible → docs/review/G7.3a/
 - [ ] lira_fence: character review stills (68 images) → docs/review/lira_fence/
 - [ ] A6.3: lira_fence outfit renders — hooded jacket, cargo trousers, leather boots; check silhouette fits a street fence; idle and walk pose → docs/review/A6.3/
 - [ ] A6.3: propose deleting `../AssetLab/scratch/UnityHumanoidCheck` — superseded by G7.1's CharacterImportCheck in this repo; run_check.py now targets NpcDemoUnity

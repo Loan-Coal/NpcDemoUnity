@@ -249,6 +249,16 @@ for nothing.
   `roadmap_task.py --next` through a temporary copy of halted.json, never the real file. Only the owner ticks: the runner sets aside a
   session whose commits add or change a REVIEW.md line to ticked.
 
+## D-024: AssetLab GPU steps reserve the card and free it
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner) · extends NPCSystem DEC-376; the AssetLab side of D-030
+- `pipeline/gpu_reservation.py` is used by every `gpu` step and by `run_queue.py` GPU batches. It waits only on the shared lock; the
+  timeout names the holder's pid and owner, and unloads nothing.
+- After acquiring, one VRAM check, because Ollama may have been used without the lock. Over the bar, idle models are unloaded and
+  get up to 30 s to free their memory. Still over it, the step fails and names what holds the VRAM.
+- On release, on success, failure and interrupt, idle models are unloaded before the lock is given up.
+- Idle means: not past its expiry, no request completed for 2 minutes, GPU load low. A busy model, or one that cannot be judged, is
+  left alone and logged. Nothing is killed.
+
 ## D-025: Engine tasks run overnight on fakes and recorded fixtures; live checks are one owner step
 **Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner) · amends D-011, D-016, D-018
 engine-v0.1.0 is out and G0.2 is done, so the runner no longer holds back tasks behind G0.1/G0.2; `Deps:` is enough.

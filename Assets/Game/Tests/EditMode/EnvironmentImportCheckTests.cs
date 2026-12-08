@@ -166,38 +166,16 @@ namespace NpcDemo.Tests.EditMode
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             GallerySceneBuilder.Populate(scene, modularData);
 
-            Camera cam = null;
-            foreach (var root in scene.GetRootGameObjects())
+            var stills = GalleryStillPlanner.Modular(scene, modularData);
+            var dir    = Path.Combine(Path.GetDirectoryName(Application.dataPath), "docs", "review", "A6.6b");
+            var paths  = GalleryStillRenderer.Render(scene, stills, dir);
+
+            Assert.That(paths.Length, Is.EqualTo(stills.Count));
+            foreach (var path in paths)
             {
-                cam = root.GetComponentInChildren<Camera>();
-                if (cam != null) break;
+                FileAssert.Exists(path);
+                Assert.That(new FileInfo(path).Length, Is.GreaterThan(1000), "render PNG must contain real pixels");
             }
-            Assert.That(cam, Is.Not.Null, "gallery scene must contain a camera");
-
-            const int W = 1920, H = 480;
-            var rt = new RenderTexture(W, H, 24);
-            cam.targetTexture = rt;
-            cam.Render();
-
-            var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
-            RenderTexture.active = rt;
-            tex.ReadPixels(new Rect(0, 0, W, H), 0, 0);
-            tex.Apply();
-            RenderTexture.active = null;
-            cam.targetTexture    = null;
-
-            var repoRoot = Path.GetDirectoryName(Application.dataPath);
-            var dir  = Path.Combine(repoRoot, "docs", "review", "A6.6b");
-            Directory.CreateDirectory(dir);
-            var path = Path.Combine(dir, "modular_gallery.png");
-            File.WriteAllBytes(path, tex.EncodeToPNG());
-
-            Object.DestroyImmediate(tex);
-            Object.DestroyImmediate(rt);
-
-            FileAssert.Exists(path);
-            Assert.That(new FileInfo(path).Length, Is.GreaterThan(1000),
-                "render PNG must contain real pixels");
         }
 
         // ── 6. A6.8a: ground surfaces (cobblestone, mud, dirt) ───────────────────
@@ -241,38 +219,16 @@ namespace NpcDemo.Tests.EditMode
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             GallerySceneBuilder.Populate(scene, groundData);
 
-            Camera cam = null;
-            foreach (var root in scene.GetRootGameObjects())
+            var stills = GalleryStillPlanner.Ground(scene, groundData);
+            var dir    = Path.Combine(Path.GetDirectoryName(Application.dataPath), "docs", "review", "A6.8a");
+            var paths  = GalleryStillRenderer.Render(scene, stills, dir);
+
+            Assert.That(paths.Length, Is.EqualTo(stills.Count));
+            foreach (var path in paths)
             {
-                cam = root.GetComponentInChildren<Camera>();
-                if (cam != null) break;
+                FileAssert.Exists(path);
+                Assert.That(new FileInfo(path).Length, Is.GreaterThan(1000), "render PNG must contain real pixels");
             }
-            Assert.That(cam, Is.Not.Null, "gallery scene must contain a camera");
-
-            const int W = 1280, H = 480;
-            var rt = new RenderTexture(W, H, 24);
-            cam.targetTexture = rt;
-            cam.Render();
-
-            var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
-            RenderTexture.active = rt;
-            tex.ReadPixels(new Rect(0, 0, W, H), 0, 0);
-            tex.Apply();
-            RenderTexture.active = null;
-            cam.targetTexture    = null;
-
-            var repoRoot = Path.GetDirectoryName(Application.dataPath);
-            var dir  = Path.Combine(repoRoot, "docs", "review", "A6.8a");
-            Directory.CreateDirectory(dir);
-            var path = Path.Combine(dir, "ground_gallery.png");
-            File.WriteAllBytes(path, tex.EncodeToPNG());
-
-            Object.DestroyImmediate(tex);
-            Object.DestroyImmediate(rt);
-
-            FileAssert.Exists(path);
-            Assert.That(new FileInfo(path).Length, Is.GreaterThan(1000),
-                "render PNG must contain real pixels");
         }
 
         // ── 7. A6.8b: grass ground tile, trees and bushes ────────────────────────
@@ -326,38 +282,16 @@ namespace NpcDemo.Tests.EditMode
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             GallerySceneBuilder.Populate(scene, vegData);
 
-            Camera cam = null;
-            foreach (var root in scene.GetRootGameObjects())
+            var stills = GalleryStillPlanner.Vegetation(scene, vegData);
+            var dir    = Path.Combine(Path.GetDirectoryName(Application.dataPath), "docs", "review", "A6.8b");
+            var paths  = GalleryStillRenderer.Render(scene, stills, dir);
+
+            Assert.That(paths.Length, Is.EqualTo(stills.Count));
+            foreach (var path in paths)
             {
-                cam = root.GetComponentInChildren<Camera>();
-                if (cam != null) break;
+                FileAssert.Exists(path);
+                Assert.That(new FileInfo(path).Length, Is.GreaterThan(1000), "render PNG must contain real pixels");
             }
-            Assert.That(cam, Is.Not.Null, "gallery scene must contain a camera");
-
-            const int W = 1280, H = 480;
-            var rt = new RenderTexture(W, H, 24);
-            cam.targetTexture = rt;
-            cam.Render();
-
-            var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
-            RenderTexture.active = rt;
-            tex.ReadPixels(new Rect(0, 0, W, H), 0, 0);
-            tex.Apply();
-            RenderTexture.active = null;
-            cam.targetTexture    = null;
-
-            var repoRoot = Path.GetDirectoryName(Application.dataPath);
-            var dir  = Path.Combine(repoRoot, "docs", "review", "A6.8b");
-            Directory.CreateDirectory(dir);
-            var path = Path.Combine(dir, "vegetation_gallery.png");
-            File.WriteAllBytes(path, tex.EncodeToPNG());
-
-            Object.DestroyImmediate(tex);
-            Object.DestroyImmediate(rt);
-
-            FileAssert.Exists(path);
-            Assert.That(new FileInfo(path).Length, Is.GreaterThan(1000),
-                "render PNG must contain real pixels");
         }
 
         // ── Helpers ───────────────────────────────────────────────────────────

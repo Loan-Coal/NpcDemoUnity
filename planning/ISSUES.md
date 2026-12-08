@@ -37,6 +37,21 @@ file but not in the scene. Its `path` is also a folder, while `entries` name the
 **To fix:** make `promote` write `entries` with the FBX path, and skip `*.blend1`; move the `lira_fence` entry; `git rm`
 the two backups and their `.meta`; add a test that every promoted asset is placed by the builder.
 
+## ISSUE-007: NpcAnimatorController has no clips, so every NPC body is in the Humanoid default pose
+**Found:** 2026-12-08, rendering the G7.2a review stills
+**Severity:** P1 (no NPC animates; the G7.2a done-when is met only by state names)
+**Where:** `Assets/Game/Editor/SceneBuild/NpcAnimatorControllerBuilder.cs`, `Assets/Game/Presentation/NpcAnimator.cs`
+**Description:** The builder adds the Idle/Walk/Talk/Think states but assigns no `Motion` to any of them. On `lira_fence`
+every state therefore shows the same static Humanoid default pose with the hips at the floor (ankles 0.65 m below it);
+Idle, Talk and Think are identical. Walk adds foot IK, which pins the ankle bone itself to the hit point, so the ankle
+sits at floor height with no foot offset. The look-at works (the face turns 81 to 8 degrees toward a player at the side).
+`NpcBodyRenderTests` renders what really happens and logs `KNOWN GAP`; its strict assertions (a clip plays, ankles on
+the floor, the pose leaves the bind pose and the states differ) switch on by themselves once the controller has clips.
+**Why deferred:** choosing and wiring the clips (D-009: UAL1/UAL2) and fixing the foot offset is more than a one-line fix
+in a task that only renders.
+**To fix:** give each state a UAL clip in the builder (Idle_Loop, Walk_Loop, a talking and a thinking loop), regenerate the
+controller, offset the foot IK goal by the ankle height, then re-run `NpcBodyRenderTests` and review `docs/review/G7.2a/`.
+
 ## ISSUE-008: The demo engine's clock runs by itself
 **Found:** 2026-12-08, recording the G0.2 fixtures
 **Severity:** P2 (time must pass only when the player travels)
