@@ -93,7 +93,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Live: checked in G4.3.
 
 ### Phase G3 — Seed check (`docs/GAME_DESIGN.md` §3)
-- [ ] **G3.1** npc_id → body map and the startup check
+- [x] **G3.1** npc_id → body map and the startup check
   Files: `Assets/Game/Data/npc_bodies.json`, `Assets/Game/Core/SeedCheck.cs`, `Assets/Game/Tests/EditMode/SeedCheckTests.cs`
   Deps: G1.1
   Spec: every seed npc_id maps to a body id or to `OffScreen`. At startup list the NPCs with `GET /v1/graph/nodes/character?limit=&offset=`, paged until a page is shorter than the limit. `player_demo` (`is_player: true`) is not an NPC. Missing or unmapped ids fail with one message listing both. The seed at engine-v0.1.0 has 14 NPCs: 5 bodies (`mira_innkeeper`, `lira_fence`, `aldric_merchant`, `captain_sorn`, `old_henryk`) and 9 `OffScreen` (`bren_smith`, `dorn_dockmaster`, `garrick_deserter`, `harwick_guard`, `nel_pickpocket`, `nessa_priestess`, `sera_barmaid`, `tilda_herbalist`, `vex_spymaster`). Use the character list only: `GET /v1/npc/{id}/emotion` answers 200 with a neutral emotion for an unknown id.
@@ -499,3 +499,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-08 | G1.1 | EngineConfig, IHttpSender, RestTransport, EngineError and SystemHttpSender created; envelope unwrapping, auth header, timeouts, and error parsing all tested and green. |
 | 2026-12-08 | G1.2b | FallbackLines class + JSON data: returns per-NPC canned line on timeout, engine-down, or any 503 llm_* code after exactly one request |
 | 2026-12-08 | G2.3 | WorldClock posts one clock/advance per new location, skips back room and re-entry; ArrivalSubtitle shows the arrival line for 3s; tested with fake transport and in PlayMode. |
+| 2026-12-08 | G3.1 | npc_id body map and startup check: SeedCheck pages GET /v1/graph/nodes/character, validates all 14 seed NPCs against npc_bodies.json, fails with a readable list when ids are missing or unmapped |

@@ -1,0 +1,16 @@
+{
+    "mira_innkeeper":   "body_mira_innkeeper",
+    "lira_fence":       "body_lira_fence",
+    "aldric_merchant":  "body_aldric_merchant",
+    "captain_sorn":     "body_captain_sorn",
+    "old_henryk":       "body_old_henryk",
+    "bren_smith":       "OffScreen",
+    "dorn_dockmaster":  "OffScreen",
+    "garrick_deserter": "OffScreen",
+    "harwick_guard":    "OffScreen",
+    "nel_pickpocket":   "OffScreen",
+    "nessa_priestess":  "OffScreen",
+    "sera_barmaid":     "OffScreen",
+    "tilda_herbalist":  "OffScreen",
+    "vex_spymaster":    "OffScreen"
+}
