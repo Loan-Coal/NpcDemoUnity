@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "slots": {
+    "Human.body": {
+      "maps": {
+        "base": "Textures/young_lightskinned_female_diffuse.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.nipple": {
+      "maps": {
+        "base": "Textures/young_lightskinned_female_diffuse.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.lips": {
+      "maps": {
+        "base": "Textures/young_lightskinned_female_diffuse.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.fingernails": {
+      "maps": {
+        "base": "Textures/young_lightskinned_female_diffuse.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.toenails": {
+      "maps": {
+        "base": "Textures/young_lightskinned_female_diffuse.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.ears": {
+      "maps": {
+        "base": "Textures/young_lightskinned_female_diffuse.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.genitals": {
+      "maps": {
+        "base": "Textures/young_lightskinned_female_diffuse.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.bob01": {
+      "maps": {
+        "base": "Textures/bob01_diffuse.png",
+        "alpha": "Textures/bob01_diffuse.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.cortu_cargo_pants": {
+      "maps": {
+        "base": "Textures/cargo_pants_diff.png",
+        "normal": "Textures/cargo_pants_norm.png",
+        "alpha": "Textures/cargo_pants_diff.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.elvs_hooded_sweat_jacket1": {
+      "maps": {
+        "base": "Textures/hoodietex1.png",
+        "normal": "Textures/normalshoodie.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.40230000019073486,
+          0.08955000340938568,
+          0.3928000032901764,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.eyebrow001": {
+      "maps": {
+        "base": "Textures/eyebrow001.png",
+        "alpha": "Textures/eyebrow001.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.eyelashes01": {
+      "maps": {
+        "base": "Textures/eyelashes01.png",
+        "alpha": "Textures/eyelashes01.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.high-poly": {
+      "maps": {
+        "base": "Textures/brown_eye.png",
+        "alpha": "Textures/brown_eye.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.maciekg_leather_boots": {
+      "maps": {
+        "base": "Textures/boots_diffuse.png",
+        "normal": "Textures/boots_normal.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.5903333425521851,
+          0.4399999976158142,
+          0.33799999952316284,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.teeth_base": {
+      "maps": {
+        "base": "Textures/teeth.png",
+        "alpha": "Textures/teeth.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.6399999856948853,
+          0.6399999856948853,
+          0.6399999856948853,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.tongue01": {
+      "maps": {
+        "base": "Textures/tongue01_diffuse.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

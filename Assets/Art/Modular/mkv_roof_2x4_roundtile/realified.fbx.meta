@@ -3,7 +3,17 @@ guid: 7f9b5f076a572d34d9ecf4d39b329d9d
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_MI_RoundTiles
+    second: {fileID: 2100000, guid: f6b055ea939c2174f9072d5575259126, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_MI_WoodTrim
+    second: {fileID: 2100000, guid: 5efe82af645994e44b4f3f1308242450, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -3,7 +3,17 @@ guid: 532210d0374162146b7bb2f25160c8d3
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_MI_Plaster
+    second: {fileID: 2100000, guid: 38d1bb4e984e8a546acae9ef577e8ebe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_MI_WoodTrim
+    second: {fileID: 2100000, guid: 3e3cf410a8bfd5d45ac8e7fbb87d2155, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
