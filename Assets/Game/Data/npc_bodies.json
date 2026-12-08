@@ -1,16 +1,88 @@
 {
-    "mira_innkeeper":   "body_mira_innkeeper",
-    "lira_fence":       "body_lira_fence",
-    "aldric_merchant":  "body_aldric_merchant",
-    "captain_sorn":     "body_captain_sorn",
-    "old_henryk":       "body_old_henryk",
-    "bren_smith":       "OffScreen",
-    "dorn_dockmaster":  "OffScreen",
-    "garrick_deserter": "OffScreen",
-    "harwick_guard":    "OffScreen",
-    "nel_pickpocket":   "OffScreen",
-    "nessa_priestess":  "OffScreen",
-    "sera_barmaid":     "OffScreen",
-    "tilda_herbalist":  "OffScreen",
-    "vex_spymaster":    "OffScreen"
+    "entries": [
+        {
+            "npcId": "mira_innkeeper",
+            "bodyId": "body_mira_innkeeper",
+            "locationId": "loc_tavern",
+            "position": {"x": 0.0, "y": 0.0, "z": 2.5}
+        },
+        {
+            "npcId": "lira_fence",
+            "bodyId": "body_lira_fence",
+            "locationId": "loc_tavern_backroom",
+            "position": {"x": 1.0, "y": 0.0, "z": 12.0}
+        },
+        {
+            "npcId": "aldric_merchant",
+            "bodyId": "body_aldric_merchant",
+            "locationId": "loc_market_square",
+            "position": {"x": 14.0, "y": 0.0, "z": 2.0}
+        },
+        {
+            "npcId": "captain_sorn",
+            "bodyId": "body_captain_sorn",
+            "locationId": "loc_guard_barracks",
+            "position": {"x": 33.0, "y": 0.0, "z": 0.0}
+        },
+        {
+            "npcId": "old_henryk",
+            "bodyId": "body_old_henryk",
+            "locationId": "loc_market_square",
+            "position": {"x": 21.0, "y": 0.0, "z": -1.0}
+        },
+        {
+            "npcId": "bren_smith",
+            "bodyId": "OffScreen",
+            "locationId": "",
+            "position": {"x": 0.0, "y": 0.0, "z": 0.0}
+        },
+        {
+            "npcId": "dorn_dockmaster",
+            "bodyId": "OffScreen",
+            "locationId": "",
+            "position": {"x": 0.0, "y": 0.0, "z": 0.0}
+        },
+        {
+            "npcId": "garrick_deserter",
+            "bodyId": "OffScreen",
+            "locationId": "",
+            "position": {"x": 0.0, "y": 0.0, "z": 0.0}
+        },
+        {
+            "npcId": "harwick_guard",
+            "bodyId": "OffScreen",
+            "locationId": "",
+            "position": {"x": 0.0, "y": 0.0, "z": 0.0}
+        },
+        {
+            "npcId": "nel_pickpocket",
+            "bodyId": "OffScreen",
+            "locationId": "",
+            "position": {"x": 0.0, "y": 0.0, "z": 0.0}
+        },
+        {
+            "npcId": "nessa_priestess",
+            "bodyId": "OffScreen",
+            "locationId": "",
+            "position": {"x": 0.0, "y": 0.0, "z": 0.0}
+        },
+        {
+            "npcId": "sera_barmaid",
+            "bodyId": "OffScreen",
+            "locationId": "",
+            "position": {"x": 0.0, "y": 0.0, "z": 0.0}
+        },
+        {
+            "npcId": "tilda_herbalist",
+            "bodyId": "OffScreen",
+            "locationId": "",
+            "position": {"x": 0.0, "y": 0.0, "z": 0.0}
+        },
+        {
+            "npcId": "vex_spymaster",
+            "bodyId": "OffScreen",
+            "locationId": "",
+            "position": {"x": 0.0, "y": 0.0, "z": 0.0}
+        }
+    ]
 }

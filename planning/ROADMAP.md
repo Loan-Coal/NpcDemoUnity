@@ -171,7 +171,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Deps: G7.1, A6.3
   Spec: a body from `Assets/Art/Characters/` replaces a capsule; idle, walk, talk and think from the D-009 sources (Quaternius UAL 1+2 first) through Unity Humanoid; Foot IK on locomotion states (Rino's walk dips 3 cm without it); look-at toward the player.
   Done when: PlayMode tests: the body's Animator reaches idle, talk and walk; Foot IK is on for walk; the head turns toward the player within 1 s. Renders of each state in `docs/review/G7.2a/`.
-- [ ] **G7.2b** Seed npc_id → body mapping for the bodies
+- [x] **G7.2b** Seed npc_id → body mapping for the bodies
   Files: `Assets/Game/Data/npc_bodies.json`
   Deps: G7.2a, G3.1
   Spec: of the 14 seed NPCs, the 5 of `docs/GAME_DESIGN.md` §3 (and later more) map to promoted bodies; the other 9 stay `OffScreen`.
@@ -503,3 +503,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-08 | G4.1 | DialogueSession (Core) and DialoguePanel (Presentation) added: word reveal, memories badge, 30 s timeout fallback; EditMode tests green including anchor test |
 | 2026-12-09 | G4.2 | RelationshipMeter MonoBehaviour reads GET /v1/npc/{npc_id}/relationship/{player_id} and exposes trust/fear/affection/standing; tested with both relationship_ok.json (NEUTRAL, all zeros) and relationship_nonzero.json (FRIENDLY, non-zero), including the meter-moves test |
 | 2026-12-09 | G4.4 | ProactiveLines fetches pending NPC intents after each clock tick, fires OnPanelOpen for NPCs in the current location, and buffers others with 20-tick expiry |
+| 2026-12-09 | G7.2b | NpcBodyMap loads npc_bodies.json with location and world position for the 5 body NPCs; test verifies each is inside its layout room; renders written to docs/review/G7.2b/ |
