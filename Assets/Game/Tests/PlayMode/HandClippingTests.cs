@@ -16,6 +16,7 @@ namespace NpcDemo.Tests.PlayMode
     {
         const string ReviewDir = "docs/review/G7.2a";
         const int LoopSamples = 24;
+        const float TransitionSeconds = 0.6f;   // the controller's blend is 0.2 s; this covers it and the settling after
         /// <summary>Cloth has a little give and a hand pressed on it dents it: up to this much is "resting on". The measure
         /// itself resolves about a centimetre (nearest-vertex normals); the clip it guards sinks 6 cm.</summary>
         const float MaxSinkMetres = 0.015f;
@@ -43,18 +44,12 @@ namespace NpcDemo.Tests.PlayMode
                 float t = i / (float)LoopSamples;
                 _rig.PoseAt(state, t);
                 var r = HandMeasure.Measure(_rig.Body);
-                Debug.Log($"[G7.2a hands] {state} t={t:F2} {r} lift to clear (outward,up,forward): L{Frame(r.Left.Lift, -1f)} R{Frame(r.Right.Lift, 1f)}");
+                Debug.Log($"[G7.2a hands] {state} t={t:F2} {r}");
                 if (r.Worst > worst) { worst = r.Worst; where = $"t={t:F2} {r}"; }
             }
             Debug.Log($"[G7.2a hands] {state} deepest over the loop {worst * 100f:F1} cm ({where})");
             Assert.That(worst, Is.LessThanOrEqualTo(MaxSinkMetres),
                 $"{state}: a hand sinks {worst * 100f:F1} cm into the hoodie at {where}");
-        }
-
-        Vector3 Frame(Vector3 world, float side)
-        {
-            var f = NpcArmIk.FrameOf(_rig.Animator);
-            return new Vector3(Vector3.Dot(world, f.Right) * side, Vector3.Dot(world, f.Up), Vector3.Dot(world, f.Forward));
         }
 
         [Test]
@@ -76,6 +71,27 @@ namespace NpcDemo.Tests.PlayMode
             var r = HandMeasure.Measure(_rig.Body);
             Debug.Log($"[G7.2a hands] control hand in chest {r}");
             Assert.That(r.Left.Torso, Is.GreaterThan(ControlSinkMetres), "a hand put in the chest reads as deep inside the torso");
+        }
+
+        [UnityTest] public IEnumerator Idle_To_Think_Hands_Stay_Out_Of_The_Hoodie() => Transition(NpcBodyState.Idle, NpcBodyState.Think);
+        [UnityTest] public IEnumerator Talk_To_Think_Hands_Stay_Out_Of_The_Hoodie() => Transition(NpcBodyState.Talk, NpcBodyState.Think);
+        [UnityTest] public IEnumerator Think_To_Idle_Hands_Stay_Out_Of_The_Hoodie() => Transition(NpcBodyState.Think, NpcBodyState.Idle);
+        [UnityTest] public IEnumerator Think_To_Talk_Hands_Stay_Out_Of_The_Hoodie() => Transition(NpcBodyState.Think, NpcBodyState.Talk);
+
+        /// <summary>Plays the blend from one state into another in real time and measures the hands every frame.</summary>
+        IEnumerator Transition(NpcBodyState from, NpcBodyState to)
+        {
+            yield return _rig.EnterState(from);
+            _rig.Npc.State = to;
+            float worst = 0f;
+            float until = Time.realtimeSinceStartup + TransitionSeconds;
+            while (Time.realtimeSinceStartup < until)
+            {
+                yield return null;
+                worst = Mathf.Max(worst, HandMeasure.Measure(_rig.Body).Worst);
+            }
+            Debug.Log($"[G7.2a hands] {from} -> {to}: deepest {worst * 100f:F1} cm");
+            Assert.That(worst, Is.LessThanOrEqualTo(MaxSinkMetres), $"{from} -> {to}: a hand sinks {worst * 100f:F1} cm into the hoodie");
         }
 
         [UnityTest] public IEnumerator Talk_Hands_Close_Up() => CloseUps(NpcBodyState.Talk, "talk_hands");

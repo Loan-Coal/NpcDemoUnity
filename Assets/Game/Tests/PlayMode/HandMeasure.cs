@@ -15,9 +15,7 @@ namespace NpcDemo.Tests.PlayMode
         public readonly struct Depths
         {
             public readonly float Torso, OppositeArm;
-            /// <summary>World-space vector that would lift the deepest hand point out of the cloth (zero when clear).</summary>
-            public readonly Vector3 Lift;
-            public Depths(float torso, float oppositeArm, Vector3 lift) { Torso = torso; OppositeArm = oppositeArm; Lift = lift; }
+            public Depths(float torso, float oppositeArm) { Torso = torso; OppositeArm = oppositeArm; }
             public float Worst => Mathf.Max(Torso, OppositeArm);
             public override string ToString() => $"torso={Torso * 100f:F1}cm opposite-arm={OppositeArm * 100f:F1}cm";
         }
@@ -56,23 +54,14 @@ namespace NpcDemo.Tests.PlayMode
         static Depths Side(Animator a, BakedSurface cloth, BakedSurface skin, HumanBodyBones hand, HashSet<Transform> own, HashSet<Transform> other)
         {
             float torso = 0f, arm = 0f;
-            var lift = Vector3.zero;
             foreach (var p in HandPoints(a.GetBoneTransform(hand), skin))
             {
                 var t = cloth.DepthBehind(p, SearchRadius, i => !own.Contains(cloth.Dominant[i]) && !other.Contains(cloth.Dominant[i]));
                 var o = cloth.DepthBehind(p, SearchRadius, i => other.Contains(cloth.Dominant[i]));
                 if (t.HasValue) torso = Mathf.Max(torso, t.Value);
                 if (o.HasValue) arm = Mathf.Max(arm, o.Value);
-                var worst = t.GetValueOrDefault() >= o.GetValueOrDefault() ? t : o;
-                if (worst.HasValue && worst.Value > lift.magnitude)
-                {
-                    int i = cloth.Nearest(p, SearchRadius, t.GetValueOrDefault() >= o.GetValueOrDefault()
-                        ? (System.Func<int, bool>)(j => !own.Contains(cloth.Dominant[j]) && !other.Contains(cloth.Dominant[j]))
-                        : j => other.Contains(cloth.Dominant[j]));
-                    lift = cloth.Normals[i] * worst.Value;
-                }
             }
-            return new Depths(torso, arm, lift);
+            return new Depths(torso, arm);
         }
 
         /// <summary>The hand bone, each finger bone, an extension past every fingertip and every skin vertex of the hand.</summary>

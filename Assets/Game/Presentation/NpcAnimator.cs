@@ -9,16 +9,19 @@ namespace NpcDemo.Presentation
     {
         static readonly int StateHash = Animator.StringToHash("State");
         const float LookAtRampSpeed = 2f;
+        /// <summary>While thinking the gaze is lowered by this angle below the player (or below straight ahead when no
+        /// one is near), which bows the head. An angle, not a height, so the distance does not change the bow.</summary>
+        const float ThinkGazeLowerDegrees = 30f;
+        const float AheadMetres = 1.5f, EyeHeight = 1.6f;   // where the gaze rests with no player; eye height of a standing body
+        const float ClampWeight = 0.5f;
         const float PlantedHeight = 0.03f, LiftedHeight = 0.08f;   // sole height above ground: fully planted / fully free
         const float GroundProbeUp = 0.5f, GroundProbeDown = 1f;
-        const float ClearanceSpeed = 0.5f;   // metres per second the hand clearance eases toward a state's value
 
         float _leftToeAboveSole, _rightToeAboveSole;
         readonly RaycastHit[] _hits = new RaycastHit[8];
 
         Animator _animator;
-        float _lookWeight;
-        NpcArmClearance.Hands _clearance;   // how far each hand is held off the clip right now
+        float _lookWeight, _thinking;
 
         /// <summary>Current body state; set by game logic each frame.</summary>
         public NpcBodyState State { get; set; } = NpcBodyState.Idle;
@@ -31,6 +34,10 @@ namespace NpcDemo.Presentation
 
         /// <summary>Smoothed look-at weight [0..1] ramped each Update toward the target presence.</summary>
         public float LookAtWeight { get; private set; }
+
+        /// <summary>Smoothed [0..1] "thinking" value: lowers the gaze and keeps the head under look-at control in Think,
+        /// with or without a player.</summary>
+        public float Thinking => _thinking;
 
         void Awake()
         {
@@ -56,7 +63,8 @@ namespace NpcDemo.Presentation
             _lookWeight  = Mathf.MoveTowards(_lookWeight, target, Time.deltaTime * LookAtRampSpeed);
             LookAtWeight = _lookWeight;
 
-            _clearance = NpcArmClearance.Hands.MoveTowards(_clearance, NpcArmClearance.For(State), ClearanceSpeed * Time.deltaTime);
+            float thinking = State == NpcBodyState.Think ? 1f : 0f;
+            _thinking = Mathf.MoveTowards(_thinking, thinking, Time.deltaTime * LookAtRampSpeed);
         }
 
         void OnAnimatorIK(int layerIndex)
@@ -65,8 +73,6 @@ namespace NpcDemo.Presentation
 
             if (IsFootIkActive && _animator.isHuman)
                 ApplyFootIk();
-
-            if (_animator.isHuman) NpcArmIk.Apply(_animator, _clearance);
 
             ApplyLookAt();
         }
@@ -138,15 +144,45 @@ namespace NpcDemo.Presentation
 
         void ApplyLookAt()
         {
-            if (_lookWeight > 0.001f && LookAtTarget != null)
+            float weight = Mathf.Max(_lookWeight, _thinking);
+            if (weight > 0.001f)
             {
-                _animator.SetLookAtPosition(LookAtTarget.position + Vector3.up * 1.6f);
-                _animator.SetLookAtWeight(_lookWeight, 0f, _lookWeight, _lookWeight * 0.5f, 0.5f);
+                _animator.SetLookAtPosition(GazePoint());
+                _animator.SetLookAtWeight(weight, 0f, weight, weight * 0.5f, ClampWeight);
             }
             else
             {
                 _animator.SetLookAtWeight(0f);
             }
+        }
+
+        /// <summary>Where the head looks: at the player, or straight ahead with no one near, in both cases swung down by
+        /// <see cref="ThinkGazeLowerDegrees"/> times the thinking value.</summary>
+        Vector3 GazePoint()
+        {
+            var eye = transform.position + Vector3.up * EyeHeight;
+            var aim = LookAtTarget != null
+                ? LookAtTarget.position + Vector3.up * EyeHeight
+                : eye + BodyForward() * AheadMetres;
+            var toAim = aim - eye;
+            var lowered = Quaternion.AngleAxis(ThinkGazeLowerDegrees * _thinking, Vector3.Cross(Vector3.up, toAim)) * toAim;
+            return eye + lowered;
+        }
+
+        /// <summary>The way the body faces, flat: the hips axis crossed with up, which holds
+        /// whatever way the model's root axes point. Falls back to the root.</summary>
+        Vector3 BodyForward()
+        {
+            var left = _animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+            var right = _animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
+            if (left != null && right != null)
+            {
+                var across = right.position - left.position;
+                across.y = 0f;
+                var forward = Vector3.Cross(across, Vector3.up);
+                if (forward.sqrMagnitude > 1e-6f) return forward.normalized;
+            }
+            return Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
         }
     }
 }

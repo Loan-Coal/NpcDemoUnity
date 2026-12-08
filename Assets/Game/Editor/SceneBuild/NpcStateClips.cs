@@ -22,8 +22,9 @@ namespace NpcDemo.Editor.SceneBuild
 
     /// <summary>
     /// Which Quaternius Universal Animation Library clip (CC0, D-009) plays in each NPC state.
-    /// Idle, Walk and Talk have an exact clip. The libraries have no thinking loop, so Think is the closest:
-    /// UAL2's folded-arms idle (a waiting, pondering stance), which differs from Idle and Talk.
+    /// Idle, Walk and Talk have an exact clip. The libraries have no thinking loop, so Think is the calmest standing
+    /// one: UAL2's Idle_No_Loop, arms down with the head bowed and turning slowly, which differs from Idle and Talk.
+    /// (The folded-arms idle was tried first and pressed both hands into the hoodie on this body.)
     /// </summary>
     public static class NpcStateClips
     {
@@ -33,7 +34,7 @@ namespace NpcDemo.Editor.SceneBuild
         public const string IdleClip = "Idle_Loop";
         public const string WalkClip = "Walk_Loop";
         public const string TalkClip = "Idle_Talking_Loop";
-        public const string ThinkClip = "Idle_FoldArms_Loop";
+        public const string ThinkClip = "Idle_No_Loop";
 
         public static readonly NpcStateClip[] All =
         {

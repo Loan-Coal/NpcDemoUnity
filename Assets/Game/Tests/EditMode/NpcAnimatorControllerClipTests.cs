@@ -63,6 +63,14 @@ namespace NpcDemo.Tests.EditMode
                 "root rotation, height and XZ are baked into the pose");
         }
 
+        /// <summary>G7.2a: Think is a calm standing clip, not the folded-arms one, which pressed the hands into the
+        /// hoodie; the clip table and the built controller agree.</summary>
+        [Test]
+        public void Think_Plays_The_Calm_Standing_Clip()
+        {
+            Assert.That(ClipOf(NpcBodyState.Think).name, Is.EqualTo("Armature|Idle_No_Loop"));
+        }
+
         [Test]
         public void States_Use_Different_Clips()
         {

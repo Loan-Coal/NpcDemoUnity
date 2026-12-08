@@ -58,3 +58,12 @@ the normal-mapped lighting is wrong. The builder now routes maps through `Materi
 **Why deferred:** the owner reviewed those tiles as they look today and did not object; changing them changes the look.
 **To fix:** run `MaterialTextureImport.Configure(path, MapKind.Normal)` on each of the three normal maps (the .meta change),
 re-render `docs/review/A6.8a/`, and let the owner re-judge the three tiles.
+
+## ISSUE-010: Skin shows at Lira's armpit in the walk
+**Found:** 2026-12-08, the G7.2a render review
+**Severity:** P3 (nice-to-fix)
+**Where:** `Assets/Art/Characters/lira_fence/character.fbx`, right armpit; the first frames of `docs/review/G7.2a/walk.png`
+**Description:** a small ragged patch of skin shows between the sleeve and the body of the hoodie while the arm swings. It was
+there before the neckline fix of the same day.
+**Why deferred:** small, and outside the redos the owner asked for.
+**To fix:** find the cause first (not investigated). It may lie in the hoodie's weights or in the skin cut under it.
