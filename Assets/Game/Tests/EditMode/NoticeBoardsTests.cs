@@ -5,7 +5,7 @@ using NUnit.Framework;
 namespace NpcDemo.Tests.EditMode
 {
     /// <summary>The authored notice-board text is complete: every board reads back at every rumor tier and
-    /// carries the town name (design §10, Thornfield in all authored text).</summary>
+    /// carries the town name (docs/GAME_DESIGN.md §10, Thornfield in all authored text).</summary>
     public class NoticeBoardsTests
     {
         [Test]

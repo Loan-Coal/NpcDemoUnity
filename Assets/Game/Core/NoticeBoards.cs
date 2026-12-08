@@ -7,7 +7,7 @@ namespace NpcDemo.Game
 {
     /// <summary>
     /// How widely the northern-skirmish rumor has spread, in authoring order. A notice board shows the text of
-    /// its current tier; the world clock advances the tier as ticks pass (design §phase 6/10, wired in a later
+    /// its current tier; the world clock advances the tier as ticks pass (docs/GAME_DESIGN.md §10, wired in a later
     /// task). The values are ordinal so the tier doubles as an index into <see cref="NoticeBoards.Board.tiers"/>.
     /// </summary>
     public enum RumorTier
@@ -24,7 +24,7 @@ namespace NpcDemo.Game
 
     /// <summary>
     /// The authored notice-board text read from <c>Assets/Game/Data/notice_boards.json</c>: one board per public
-    /// location, each with <see cref="TierCount"/> rumor tiers. Static authored content (design §10), never from
+    /// location, each with <see cref="TierCount"/> rumor tiers. Static authored content (docs/GAME_DESIGN.md §10), never from
     /// the engine. A plain serializable DTO for <see cref="JsonUtility"/>, so the public fields are the
     /// intentional boundary shape.
     /// </summary>

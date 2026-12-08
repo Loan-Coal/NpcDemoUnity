@@ -4,7 +4,7 @@
 ticked, by default from track G. Track A is mostly `Owner-run` (you judge the art) or overnight generation in
 `..\AssetLab`. The detail lives here so a session loads one task, not the whole design.
 
-**Source of the mechanics:** `..\DemoGame\docs\game_design_roadmap.md` (phase N here ≈ design phase N).
+**Source of the mechanics:** `docs/GAME_DESIGN.md`. **Engine facts:** `contracts/openapi_v1.json` and `CHANGELOG.md` at the pinned tag, in `..\npc-engine-release`.
 **Format** (linted by `scripts/check_roadmap.py`, part of the gate):
 - every open task has `Deps:` (`none` allowed; task or phase ids) and `Files:` (backticked paths);
 - no task in G0–G6 may depend on track A: the greybox never waits for art;
@@ -13,7 +13,8 @@ ticked, by default from track G. Track A is mostly `Owner-run` (you judge the ar
 - an open task cited in `Spec:` or `Done when:` must be among the task's deps.
 
 Two tracks run in parallel in *your* time: track G in sessions, track A overnight/weekends. They meet at G7/G8.
-**D-016:** every task that does not call the engine runs before the release; only engine-bound tasks wait for G0.1/G0.2.
+**D-024:** engine tasks run in the loop on a fake transport and recorded fixtures (`Assets/Game/Tests/EditMode/Fixtures/`). Whatever needs the live
+engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 **D-017:** the loop runs unattended. A loop task's `Done when` is proven by tests; anything to look at is rendered by code into
 `docs/review/<id>/` and listed in `planning/REVIEW.md`. You review that list in the morning and ask for small redos.
 `Owner-run:` is kept for what only you can do; it never blocks unrelated tasks.
@@ -21,7 +22,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 
 <!-- LOOP:QUEUE start -->
 
-### Phase G0 — Engine link (design phase 0)
+### Phase G0 — Engine link
 - [x] **G0.1** Cut the first engine release and bring the demo stack up
   Files: `ENGINE_VERSION`, `scripts/engine-up.ps1`
   Deps: none
@@ -38,34 +39,33 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Deps: none
   Spec: an Editor builder creates `Assets/Scenes/Smoke.unity` (camera, light, one capsule, a UI text). Drive it with no human: build scene → Play → `script eval` reads state → screenshot → console check (skill `unity-pipeline`). Write the exact command sequence into `docs/AGENT_PLAYBOOK.md`. If any step cannot be done by CLI, log it in ISSUES and switch to the CoplayDev "MCP for Unity" fallback.
   Done when: the playbook's sequence runs clean twice in a row; the screenshot is attached to the session summary.
-
-### Phase G1 — Engine client (design phase 1)
-- [ ] **G1.1** Config and REST transport
-  Files: `Assets/Game/EngineApi/EngineConfig.cs`, `Assets/Game/EngineApi/RestTransport.cs`, `Assets/Game/Tests/EditMode/RestTransportTests.cs`
+- [ ] **G0.4** Move to engine-v0.2.0 (actions and quests)
+  Files: `ENGINE_VERSION`, `Assets/Game/EngineApi/Generated/`, `Assets/Game/Tests/EditMode/Fixtures/`
   Deps: G0.2
-  Spec: load `Config/engine.local.json` (template `Config/engine.example.json`); Bearer header; the dual envelope (`/v1/dialogue` and `/v1/action` return the raw model, everything else `OkEnvelope`) per `..\DemoGame\docs\ENGINE_CONTRACT.md` §2. Transport behind `IHttpSender` so tests use a fake (2 implementors: real + fake).
-  RED anchor: `RestTransportTests.Unwraps_OkEnvelope_But_Not_Dialogue`.
-  Done when: envelope, auth header, 3 s health timeout and 30 s dialogue timeout are tested.
+  Owner-run: once NPCSystem has tagged `engine-v0.2.0`: `scripts\engine-upgrade.ps1 0.2.0`. It sets `ENGINE_VERSION`, **wipes the demo's Neo4j volume**, rebuilds, re-seeds, regenerates the DTOs and runs the gate. Then have a session re-record the fixtures from the requests in the Fixtures README.
+  Done when: `GENERATED_FROM.txt` and the Fixtures README name engine-v0.2.0; the gate is green.
+
+### Phase G1 — Engine client
+- [ ] **G1.1** Config and REST transport
+  Files: `Assets/Game/EngineApi/EngineConfig.cs`, `Assets/Game/EngineApi/IHttpSender.cs`, `Assets/Game/EngineApi/RestTransport.cs`, `Assets/Game/EngineApi/EngineError.cs`, `Assets/Game/Tests/EditMode/RestTransportTests.cs`
+  Deps: G0.2
+  Spec: load `Config/engine.local.json` (template `Config/engine.example.json`); Bearer header. Every successful `/v1` response, dialogue included, is `{"success":true,"data":...}`: return `data`. An error is `{"error":{"code","message","details"}}`, with no `success` field: return a typed `EngineError(status, code, message)`. An LLM failure is HTTP 503 with code `llm_unavailable`, `llm_timeout`, `llm_invalid_output` or `llm_output_blocked`; that turn is not saved, so sending it again is safe. Contract: `contracts/openapi_v1.json` and `CHANGELOG.md` at the tag. Transport behind `IHttpSender` so tests use a fake (2 implementors: real + fake).
+  RED anchor: `RestTransportTests.Unwraps_OkEnvelope_On_Every_Route_Including_Dialogue` (fixtures `dialogue_ok.json`, `clock_advance.json`).
+  Done when: envelope, auth header, 3 s health timeout and 30 s dialogue timeout are tested; `error_404.json` parses into an `EngineError`; a 503 keeps its `llm_*` code.
 - [x] **G1.2a** Enum fallbacks (engine-free)
   Files: `Assets/Game/EngineApi/SafeEnum.cs`, `Assets/Game/Tests/EditMode/SafeEnumTests.cs`
   Deps: none
-  Spec: an unknown enum value parses to a declared `Unknown`, never throws (ENGINE_CONTRACT §7). Generic over any enum that declares `Unknown`; no generated DTOs needed (D-011).
+  Spec: an unknown enum value parses to a declared `Unknown`, never throws. Generic over any enum that declares `Unknown`; no generated DTOs needed (D-011).
   RED anchor: `SafeEnumTests.Unknown_Value_Falls_Back`.
   Done when: unknown, null, empty and differently-cased values are tested.
-- [ ] **G1.2b** The fallback line on timeout or engine-down
+- [ ] **G1.2b** The fallback line on timeout, engine-down or LLM failure
   Files: `Assets/Game/Core/FallbackLines.cs`, `Assets/Game/Data/fallback_lines.json`, `Assets/Game/Tests/EditMode/FallbackLinesTests.cs`
   Deps: G1.1
-  Spec: a timeout or engine-down returns a per-NPC canned line from `fallback_lines.json`.
+  Spec: a timeout, engine-down or any 503 `llm_*` code returns a per-NPC canned line from `fallback_lines.json` (author one for each of the 5 NPCs with a body, `docs/GAME_DESIGN.md` §3). No automatic retry: the player may send the message again.
   RED anchor: `FallbackLinesTests.Engine_Down_Yields_Npc_Line`.
-  Done when: engine down → fallback line, tested with the fake transport.
-- [ ] **G1.3** WebSocket streaming client
-  Files: `Assets/Game/EngineApi/WsFrames.cs`, `Assets/Game/EngineApi/DialogueStream.cs`, `Assets/Game/Tests/EditMode/WsFramesTests.cs`
-  Deps: G1.1
-  Spec: `ClientWebSocket` to `/ws/dialogue` with Bearer auth. Hand-write the 4 frame types (`token`, `done`, `error`, `proactive_line`) from the tag's `src/npc_engine/api/routes/dialogue/ws_frames.py` (NPCSystem ISSUE-408 tracks publishing them). Fixture frames are copied from the tag.
-  RED anchor: `WsFramesTests.Parses_All_Four_Frame_Types`.
-  Done when: frames parse; an unknown frame type is logged and skipped; a `[Explicit, Category("Live")]` test streams a non-empty reply from `mira_innkeeper`.
+  Done when: timeout, engine down and each of the four 503 codes → the NPC's line after exactly one request, tested with the fake transport.
 
-### Phase G2 — World skeleton and tick (design phase 2)
+### Phase G2 — World skeleton and tick (`docs/GAME_DESIGN.md` §2)
 - [x] **G2.1** Layout data and the scene builder
   Files: `Assets/Game/Data/layout.json`, `Assets/Game/Editor/SceneBuild/WorldSceneBuilder.cs`, `Assets/Game/Tests/EditMode/LayoutTests.cs`
   Deps: G0.3
@@ -87,61 +87,78 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 - [ ] **G2.3** Tick on arrival with an arrival subtitle
   Files: `Assets/Game/Core/WorldClock.cs`, `Assets/Game/Presentation/ArrivalSubtitle.cs`, `Assets/Game/Tests/EditMode/WorldClockTests.cs`
   Deps: G2.1, G1.1
-  Spec: entering a location calls `/v1/clock/advance` once (never in the back room); the subtitle shows the new time.
+  Spec: entering a location posts `{"delta_ticks":1}` to `/v1/clock/advance` once (never in the back room, never on re-entering the current location); the subtitle shows the location's arrival line (`docs/GAME_DESIGN.md` §2). The tick comes from the response: never assume the clock starts at 0 or that it moved by exactly 1 since the last read (fixtures `clock_state.json`, `clock_advance.json`; ISSUE-007).
   RED anchor: `WorldClockTests.Arrival_Advances_Once_Per_Location_Entry`.
-  Done when: tested with the fake transport; live run shows the subtitle.
+  Done when: tested with the fake transport, starting from the tick in `clock_state.json`; a PlayMode test shows the subtitle on arrival.
+  Live: checked in G4.3.
 
-### Phase G3 — Seed check (design phase 3)
+### Phase G3 — Seed check (`docs/GAME_DESIGN.md` §3)
 - [ ] **G3.1** npc_id → body map and the startup check
   Files: `Assets/Game/Data/npc_bodies.json`, `Assets/Game/Core/SeedCheck.cs`, `Assets/Game/Tests/EditMode/SeedCheckTests.cs`
   Deps: G1.1
-  Spec: every seed npc_id maps to a body id or to `OffScreen`. At startup read the NPC list from the engine; missing or unmapped ids fail with one message listing both. v1 bodies: the design's 5 (`mira_innkeeper`, `lira_fence`, `aldric_merchant`, `captain_sorn`, `old_henryk`); the other 6 are `OffScreen` (a later stretch task gives them bodies).
+  Spec: every seed npc_id maps to a body id or to `OffScreen`. At startup list the NPCs with `GET /v1/graph/nodes/character?limit=&offset=`, paged until a page is shorter than the limit. `player_demo` (`is_player: true`) is not an NPC. Missing or unmapped ids fail with one message listing both. The seed at engine-v0.1.0 has 14 NPCs: 5 bodies (`mira_innkeeper`, `lira_fence`, `aldric_merchant`, `captain_sorn`, `old_henryk`) and 9 `OffScreen` (`bren_smith`, `dorn_dockmaster`, `garrick_deserter`, `harwick_guard`, `nel_pickpocket`, `nessa_priestess`, `sera_barmaid`, `tilda_herbalist`, `vex_spymaster`). Use the character list only: `GET /v1/npc/{id}/emotion` answers 200 with a neutral emotion for an unknown id.
   RED anchor: `SeedCheckTests.Unmapped_Id_Fails_With_List`.
-  Done when: a renamed NPC in the seed produces a readable startup error.
+  Done when: `character_nodes.json` passes with the shipped map, also when served in several pages; a renamed NPC produces a readable startup error.
 
-### Phase G4 — Dialogue and trust gate, greybox (design phase 4)
-- [ ] **G4.1** Dialogue panel with streamed tokens
-  Files: `Assets/Game/Presentation/DialoguePanel.cs`, `Assets/Game/Core/DialogueSession.cs`
-  Deps: G1.3, G2.2
-  Spec: E on an NPC opens the panel; tokens stream in word by word (20 ms/word cosmetic reveal); 30 s timeout → fallback line; `memories_recalled` badge.
+### Phase G4 — Dialogue and relationships, greybox (`docs/GAME_DESIGN.md` §4)
+- [ ] **G4.1** Dialogue panel
+  Files: `Assets/Game/Presentation/DialoguePanel.cs`, `Assets/Game/Core/DialogueSession.cs`, `Assets/Game/Tests/EditMode/DialogueSessionTests.cs`
+  Deps: G1.1, G1.2b, G2.2
+  Spec: E on an NPC opens the panel; a message goes to `POST /v1/dialogue` with `player_id` from the config (`player_demo`). The whole reply arrives at once; the 20 ms/word reveal is cosmetic. 30 s client timeout → fallback line; `memories_recalled` badge, hidden when the list is empty. Input rules: `docs/GAME_DESIGN.md` §4.
   RED anchor: `DialogueSessionTests.Timeout_Yields_Fallback_Line`.
-  Done when: live: talking to Mira streams a reply; screenshot in the summary.
-- [ ] **G4.2** Relationship meter and Mira's information gate
-  Files: `Assets/Game/Core/TrustGate.cs`, `Assets/Game/Presentation/RelationshipMeter.cs`
+  Done when: tested with the fake transport and `dialogue_ok.json`: the reply is revealed word by word, the badge follows `memories_recalled`, a timeout shows the fallback line; a render in `docs/review/G4.1/`.
+  Live: checked in G4.3.
+- [ ] **G4.2** Relationship meter
+  Files: `Assets/Game/Presentation/RelationshipMeter.cs`, `Assets/Game/Tests/PlayMode/RelationshipMeterTests.cs`
   Deps: G4.1, G3.1
-  Spec: read `/v1/npc/{id}/relationship/{player}`; Mira reveals the recipient's location only above the design's trust threshold.
-  RED anchor: `TrustGateTests.Below_Threshold_Withholds`.
-  Done when: tested; live run shows the meter move after a friendly exchange.
+  Spec: read `GET /v1/npc/{npc_id}/relationship/{player_id}` when the panel opens and after each reply; show trust, fear, affection and the standing. The engine decides what Mira tells the player: the game holds no trust gate (D-026). Known limit: an NPC can be talked into telling what its secret hides (NPCSystem ISSUE-510).
+  RED anchor: `RelationshipMeterTests.Meter_Shows_Relationship_Value`.
+  Done when: tested with the fake transport: `relationship_ok.json` (all zeros, NEUTRAL) and a copy with non-zero values both show; the meter moves when the second read differs.
+  Live: checked in G4.3.
+- [ ] **G4.4** Proactive lines from the pending queue
+  Files: `Assets/Game/Core/ProactiveLines.cs`, `Assets/Game/Tests/EditMode/ProactiveLinesTests.cs`
+  Deps: G4.1, G2.3
+  Spec: after each clock advance, `GET /v1/dialogue/pending?player_id=player_demo`. An entry from an NPC in the current location opens the dialogue panel with its `reason` as the NPC's opening line (there is no other text field). **The call consumes the queue**: keep entries from NPCs elsewhere until the player reaches them, highest `score` first; drop one more than 20 ticks old.
+  RED anchor: `ProactiveLinesTests.Pending_Line_In_Location_Opens_Panel`.
+  Done when: tested with the fake transport: `pending_ok.json` (recorded empty) opens nothing; a hand-written entry of the contract's `ConversationIntentResponse` opens the panel; one from elsewhere is kept and opens on arrival.
+  Live: checked in G4.3.
+- [ ] **G4.3** Live pass
+  Files: `docs/LIVE_PASS.md`
+  Deps: G2.3, G4.1, G4.2, G4.4
+  Owner-run: not on an NPCSystem night. Add `TICK_AUTOPILOT_ENABLED=false` to `..\npc-engine-release\.env` (ISSUE-007), run `scripts\engine-up.ps1`, then `scripts\check.ps1 -Live`, then free the GPU: `ollama stop qwen2.5:7b`.
+  Spec: the live side of G2.3 (the subtitle on arrival), G4.1 (Mira replies), G4.2 (the meter after a friendly exchange) and G4.4 (a pending line). Also read `GET /v1/graph/edges/HEARD_ACCOUNT?src_id=player_demo` after an NPC tells the player a rumor.
+  Done when: the live tests pass; `docs/LIVE_PASS.md` records the tag, the date, the results and whether the player holds a `HEARD_ACCOUNT` edge.
 
-### Phase G5 — Quests and faction fork (design phase 5)
+### Phase G5 — Quests and faction fork (`docs/GAME_DESIGN.md` §5)
 - [ ] **G5.1** Quest log and confirm prompt
-  Files: `Assets/Game/Core/QuestLog.cs`, `Assets/Game/Presentation/QuestLogView.cs`
-  Deps: G4.2
-  Spec: `/v1/quest/offer` and `/v1/quest/{id}/choose`; the opening hook (stranger with a delivery, recipient found through 2+ NPCs).
+  Files: `Assets/Game/Core/QuestLog.cs`, `Assets/Game/Presentation/QuestLogView.cs`, `Assets/Game/Tests/EditMode/QuestLogTests.cs`
+  Deps: G4.2, G0.4
+  Spec: `POST /v1/action` only, with types `accept_quest` and `complete_quest`. `action_id` is the retry key: a new uuid per player intent, the same one when that intent is sent again. Quest content comes from the engine's quest `definition`, never from game data. Never call `/v1/quest/offer` or `/v1/quest/{id}/choose` (deprecated in 0.1.0, removed in 0.2.0). The opening hook and chain A: `docs/GAME_DESIGN.md` §5.
   RED anchor: `QuestLogTests.Accepting_Offer_Adds_Active_Quest`.
-  Done when: quest chain A can be started and completed in the greybox.
-- [ ] **G5.2** Aldric-or-Lira faction fork and Aldric's price gate
-  Files: `Assets/Game/Core/FactionFork.cs`, `Assets/Game/Presentation/FactionForkView.cs`
-  Deps: G5.1
-  Spec: the fork per design phase 5; the back-room door; Aldric's trade price follows the relationship.
+  Done when: tested with the fake transport and the 0.2.0 fixtures: chain A is accepted and completed; a resend reuses its `action_id`.
+- [ ] **G5.2** Aldric-or-Lira faction fork and Aldric's price
+  Files: `Assets/Game/Core/FactionFork.cs`, `Assets/Game/Presentation/FactionForkView.cs`, `Assets/Game/Tests/EditMode/FactionForkTests.cs`
+  Deps: G5.1, G0.4
+  Spec: the fork of `docs/GAME_DESIGN.md` §5 through `POST /v1/action`, with G5.1's `action_id` rule; the back-room door; `buy` / `sell` for Aldric's price, which follows the relationship. The engine owns the price rule: in 0.1.0's contract the client sends `price`, so if 0.2.0 offers no price to read, halt (NPCSystem issue), do not compute it here.
   RED anchor: `FactionForkTests.Choice_Is_Final_And_Sent_Once`.
-  Done when: both branches playable in the greybox.
+  Done when: both branches are played in PlayMode tests with the fake transport.
 
-### Phase G6 — Gossip chain and journal: THE GREYBOX GATE (design phase 6)
+### Phase G6 — Gossip chain and journal: THE GREYBOX GATE (`docs/GAME_DESIGN.md` §6)
 - [ ] **G6.1** Rumor journal
-  Files: `Assets/Game/Core/RumorJournal.cs`, `Assets/Game/Presentation/RumorJournalView.cs`
-  Deps: G5.2
-  Spec: Tab opens the journal; entries come from dialogue; portrait cards use placeholders until G7.
+  Files: `Assets/Game/Core/RumorJournal.cs`, `Assets/Game/Presentation/RumorJournalView.cs`, `Assets/Game/Tests/EditMode/RumorJournalTests.cs`
+  Deps: G5.2, G4.3
+  Spec: Tab opens the journal; portrait cards use placeholders until G7. Entries are the `HEARD_ACCOUNT` edges the player holds (`account`, `distortion_level` 0–100, `source_character_id`), if `docs/LIVE_PASS.md` says the engine writes them for the player. Otherwise halt: the owner logs an NPCSystem issue for a player rumor route. (Reading the 0.1.0 source: gossip skips the player, so expect no edges.)
   RED anchor: `RumorJournalTests.Distorted_Version_Is_Linked_To_Original`.
   Done when: a rumor and its distorted retelling show as linked cards.
 - [ ] **G6.2** Gossip-chain acceptance: 5 runs out of 5
   Files: `Assets/Game/Tests/PlayMode/GossipChainLiveTests.cs`, `docs/GREYBOX_GATE.md`
   Deps: G6.1
-  Spec: act at the barracks (Sorn) → travel → Mira → Henryk retells it distorted. A `[Explicit, Category("Live")]` test plays it 5 times on a freshly seeded stack.
+  Owner-run: on a freshly seeded release stack, run the live test; then `ollama stop qwen2.5:7b`.
+  Spec: act at the barracks (Sorn) → travel → Mira → Henryk retells it distorted (`docs/GAME_DESIGN.md` §6). A `[Explicit, Category("Live")]` test plays it 5 times on a freshly seeded stack.
   RED anchor: the live test, run before any tuning.
   Done when: 5/5 recorded in `docs/GREYBOX_GATE.md` with the engine tag. Below 5/5 → an NPCSystem ISSUE, not a game workaround. (Art no longer waits for this gate: D-016.)
 
-### Phase G7 — Characters and dialogue camera (design phase 7)
+### Phase G7 — Characters and dialogue camera
 - [x] **G7.1** Character import check in this project (replaces AssetLab's scratch Unity project, D-015)
   Files: `Assets/Game/Editor/Import/CharacterImportCheck.cs`, `Assets/Game/Tests/EditMode/CharacterImportCheckTests.cs`, `Assets/Art/Animation/`, `../AssetLab/unity_check/run_check.py`
   Deps: A6.1
@@ -156,7 +173,7 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 - [ ] **G7.2b** Seed npc_id → body mapping for the bodies
   Files: `Assets/Game/Data/npc_bodies.json`
   Deps: G7.2a, G3.1
-  Spec: the 5 design NPCs (and later more) map to promoted bodies; the rest stay `OffScreen`.
+  Spec: of the 14 seed NPCs, the 5 of `docs/GAME_DESIGN.md` §3 (and later more) map to promoted bodies; the other 9 stay `OffScreen`.
   Done when: a test places every mapped body in its location; a render per NPC in `docs/review/G7.2b/`.
 - [x] **G7.3a** Dialogue camera (engine-free)
   Files: `Assets/Game/Presentation/DialogueCamera.cs`
@@ -164,12 +181,14 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Spec: Cinemachine medium shot for every NPC; a close-up only when the body has usable blendshapes.
   Done when: a PlayMode test with a fake dialogue source frames each body (head in the upper third); renders in `docs/review/G7.3a/`.
 - [ ] **G7.3b** Emotion badge
-  Files: `Assets/Game/Presentation/EmotionBadge.cs`
+  Files: `Assets/Game/Presentation/EmotionBadge.cs`, `Assets/Game/Tests/PlayMode/EmotionBadgeTests.cs`
   Deps: G7.3a, G1.1
-  Spec: tone carried by body animation and the emotion badge (`/v1/npc/{id}/emotion`).
-  Done when: the emotion badge changes with the engine's emotion.
+  Spec: tone is carried by body animation and the badge. It reads `GET /v1/npc/{id}/emotion` when the panel opens, then `DialogueResponse.emotion` after each reply; a null emotion leaves it unchanged; an unknown label shows as neutral.
+  RED anchor: `EmotionBadgeTests.Opening_The_Panel_Shows_The_Engine_Emotion`.
+  Done when: tested with the fake transport: `emotion_ok.json` sets the badge, a reply with an emotion changes it, `dialogue_ok.json` (emotion null) does not.
+  Live: checked in G10.2.
 
-### Phase G8 — Environment (design phase 8)
+### Phase G8 — Environment (`docs/GAME_DESIGN.md` §7 and §8)
 - [x] **G8.0** Environment import check and the gallery scene
   Files: `Assets/Game/Editor/Import/EnvironmentImportCheck.cs`, `Assets/Game/Tests/EditMode/EnvironmentImportCheckTests.cs`, `Assets/Game/Data/art_gallery.json`, `Assets/Game/Editor/SceneBuild/GallerySceneBuilder.cs`
   Deps: A6.1
@@ -184,14 +203,15 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 - [ ] **G8.2a** Lighting
   Files: `Assets/Game/Editor/SceneBuild/LightingBuilder.cs`, `docs/PERF.md`
   Deps: G8.1
-  Spec: URP with Adaptive Probe Volumes and baked GI; warm tavern, daylight market, colder barracks (design §7.1.1), as per-location data in `Assets/Game/Data/lighting.json`.
+  Spec: URP with Adaptive Probe Volumes and baked GI; warm tavern, daylight market, colder barracks (`docs/GAME_DESIGN.md` §7), as per-location data in `Assets/Game/Data/lighting.json`.
   Done when: a test checks each location's key light colour temperature and angle against `lighting.json`; renders per location in `docs/review/G8.2a/`.
 - [ ] **G8.2b** The VRAM gate with the engine stack up
   Files: `docs/PERF.md`
   Deps: G8.2a, G0.1
+  Owner-run: with the release stack up and the model loaded, run the game in each location and note the peak VRAM; then `ollama stop qwen2.5:7b`.
   Done when: VRAM < 10 GB with the engine stack up; `docs/PERF.md` records the numbers.
 
-### Phase G9 — UI polish and audio (design phase 9)
+### Phase G9 — UI polish and audio (`docs/GAME_DESIGN.md` §9)
 - [x] **G9.1a** UI style kit (engine-free)
   Files: `Assets/Game/Presentation/UI/`
   Deps: none
@@ -208,22 +228,22 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
   Spec: 3 ambience loops, 4 UI sounds (CC0), each with a manifest row.
   Done when: PlayMode tests: entering a location switches the ambience; each UI event plays its sound.
 
-### Phase G10 — Content polish and acceptance (design phase 10)
+### Phase G10 — Content polish and acceptance (`docs/GAME_DESIGN.md` §10)
 - [x] **G10.1** Notice boards and authored text
   Files: `Assets/Game/Data/notice_boards.json`
   Deps: none
-  Spec: author the 9 notice-board texts (3 tiers × 3 locations, design §phase 10; town name Thornfield); Aldric's confession is already authored in the design (§7, `aldric_confession`). Interacting with a board shows its current-tier text.
+  Spec: author the 9 notice-board texts (3 tiers × 3 locations, `docs/GAME_DESIGN.md` §10; town name Thornfield); Aldric's confession is already authored (§5 there). Interacting with a board shows its current-tier text.
   Done when: a test opens each board at each tier and reads its text; the 9 texts are listed in `planning/REVIEW.md` for your read.
 - [ ] **G10.2** v1 acceptance run
   Files: `docs/ACCEPTANCE.md`
   Deps: G6.2, G7.2b, G7.3b, G8.2b, G9.1b, G9.2, G10.1
   Owner-run: play the full scenario start to finish on a freshly seeded stack; record defects.
   Done when: you sign off in `docs/ACCEPTANCE.md`.
-- [ ] **G10.3** Stretch: bodies for the six newer seed NPCs
+- [ ] **G10.3** Stretch: bodies for the nine `OffScreen` seed NPCs
   Files: `Assets/Game/Data/npc_bodies.json`
   Deps: G10.2, A5.1
-  Spec: `bren_smith`, `nessa_priestess`, `dorn_dockmaster`, `vex_spymaster`, `tilda_herbalist`, `garrick_deserter` move from `OffScreen` to bodies; their locations get greybox rooms first.
-  Done when: each is reachable and talks.
+  Spec: `bren_smith`, `dorn_dockmaster`, `garrick_deserter`, `harwick_guard`, `nel_pickpocket`, `nessa_priestess`, `sera_barmaid`, `tilda_herbalist`, `vex_spymaster` move from `OffScreen` to bodies; their locations get greybox rooms first.
+  Done when: each is reachable and talks, tested with the fake transport.
 
 ### Phase A0 — Generation lab (overnight infrastructure)
 - [x] **A0.1** AssetLab repo, runner and VRAM preflight
@@ -473,3 +493,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-07 | A8.2 | fit_body step: MPFB macro fitting (least-squares, arm-free measurements with x_half_frac filter) + BVHTree world-space conform (FromPolygons to avoid OBJ importer rotation); all 4 tests green |
 | 2026-12-08 | G0.1 | engine-v0.1.0 (7d8940f1) up via engine-up.ps1; /health and /readiness ok; seeded 301 objects |
 | 2026-12-08 | G0.2 | DTOs generated from engine-v0.1.0 with their two support classes; the recorded dialogue payload deserializes in GeneratedDtoTests |
+| 2026-12-08 | plan | Plan fitted to engine-v0.1.0: engine tasks run on fakes and fixtures (D-024), no WebSocket (D-025), the engine decides the reveal (D-026), G5 waits for 0.2.0 (D-027), design facts in `docs/GAME_DESIGN.md` (D-028); new G0.4, G4.3, G4.4; G1.3 dropped. |

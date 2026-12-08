@@ -8,7 +8,7 @@ assets (personal use) and CC0 sources.
 |---|---|
 | Current task, both tracks | `planning/ROADMAP.md` (LOOP:QUEUE fence) |
 | Decisions / open issues | `planning/DECISIONS.md`, `planning/ISSUES.md` |
-| Game design (the source of mechanics) | `..\DemoGame\docs\game_design_roadmap.md` (UE project, frozen) |
+| Game design (the source of mechanics) | `docs/GAME_DESIGN.md` |
 | Engine API | `contracts/openapi_v1.json` **at the pinned tag**, in `..\npc-engine-release` |
 | Art direction / sources / bake-off | `docs/ART_BIBLE.md`, `docs/SOURCE_INVENTORY.md`, `docs/BAKEOFF.md` |
 | Every asset's provenance | `docs/ASSET_MANIFEST.md` |

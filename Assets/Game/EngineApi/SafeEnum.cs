@@ -5,7 +5,7 @@ namespace NpcDemo.EngineApi
     /// <summary>
     /// Parses network enum strings without ever throwing: an unknown, null, empty, whitespace or
     /// differently-cased value falls back to the enum's declared <c>Unknown</c> member
-    /// (ENGINE_CONTRACT §3.2/§7, forward-compat — log and fall back, never hard-fail). The target
+    /// (forward-compat — log and fall back, never hard-fail). The target
     /// enum must declare a member named <c>Unknown</c>.
     /// </summary>
     public static class SafeEnum

@@ -26,7 +26,7 @@ regenerate scenes from `Assets/Game/Data/*.json`; tasks change code and data onl
 **Date:** 2026-12-03 · **Status:** ✅ ACCEPTED
 Art is track A of `planning/ROADMAP.md`, not a second ART_ROADMAP (one path per concept). The UE skills
 `asset-checks`, `blender-build` and `art-review` are ported as `demo-asset-checks`, `demo-blender-build` and
-`demo-art-review` (project skills; the UE originals stay untouched for the frozen DemoGame).
+`demo-art-review` (project skills; the UE originals stay untouched for the frozen UE project).
 
 ## D-005: XR game assets are personal-use sources
 **Date:** 2026-12-03 · **Status:** ✅ ACCEPTED (owner)
@@ -130,7 +130,7 @@ the seed to it, release the engine and code the rest of the game.
 
 ## ART-DEC-001: A village exterior joins the four sets
 **Date:** 2026-12-04 · **Status:** ✅ ACCEPTED (owner)
-Beyond design phase 8 (tavern, back room, market square, barracks), the world gets an outdoor village that joins the
+Beyond the four designed sets (tavern, back room, market square, barracks), the world gets an outdoor village that joins the
 sets: streets, houses, ground and vegetation. `layout.json` gains a village id per location, so further villages are
 data (task G2.4).
 
@@ -175,7 +175,7 @@ The owner reviews once in the morning and asks for small redos, rather than bein
   nothing else is left. Visual checks are PNGs rendered by code into `docs/review/<id>/`, listed in
   `planning/REVIEW.md` for the morning review.
 - **AssetLab:** sessions get `--add-dir ../AssetLab`, its tests and `git -C ../AssetLab` add/commit (AssetLab first,
-  then the tick here). The sibling deny is now explicit: `../NPCSystem*`, `../npc-engine-release`, `../DemoGame`
+  then the tick here). The sibling deny is now explicit: `../NPCSystem*`, `../npc-engine-release` and the frozen UE project
   (the NPCSystem loop stops its night when its worktrees change).
 - **GPU:** one lock shared with NPCSystem (DEC-376) and AssetLab; replaces CLAUDE.md's "never two" rule.
 - **Gate reports** move to `Logs/gate/` (gitignored, readable by sessions); a batch failure prints the failing tests.
@@ -231,3 +231,33 @@ for nothing.
   `promote-textures` is the backfill for assets promoted earlier: lira_fence and the 11 modular pieces.
 - Every asset is self-contained: 79 texture files hold only 28 distinct images, copied per asset rather than shared.
 - U3 turns `materials.json` into URP Lit materials and remaps the FBX's slots to them.
+
+## D-024: Engine tasks run overnight on fakes and recorded fixtures; live checks are one owner step
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner) · amends D-011, D-016, D-018
+engine-v0.1.0 is out and G0.2 is done, so the runner no longer holds back tasks behind G0.1/G0.2; `Deps:` is enough.
+- Loop sessions use a fake `IHttpSender` and the payloads in `Assets/Game/Tests/EditMode/Fixtures/`, recorded at the tag. They may
+  write `[Explicit, Category("Live")]` tests but never run them: the demo stack never runs on an NPCSystem night.
+- The live checks of G2.3, G4.1, G4.2 and G4.4 are one owner step, G4.3. The badge (G7.3b) is checked live in G10.2: G4.3 is part
+  of the greybox, which may not wait for art (lint rule R4).
+- G6.2 and G8.2b need the live engine, so they are `Owner-run:` too.
+
+## D-025: No WebSocket client in v1
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner)
+The engine generates the whole reply before it cuts it into chunks, so the socket shows the first word no sooner than REST. G1.3 is
+dropped, the word-by-word reveal stays cosmetic, and proactive lines come from `GET /v1/dialogue/pending` (G4.4).
+Revisit when the engine streams real tokens.
+
+## D-026: The engine decides what an NPC reveals
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner)
+G4.2 is only the relationship meter; the game has no trust gate (CLAUDE.md: no engine logic here). Known limit until the engine's LLM
+work fixes it: an NPC can be talked into telling what its secret hides (NPCSystem ISSUE-510).
+
+## D-027: Quests and the faction fork wait for engine 0.2.0
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner)
+In 0.1.0 every `POST /v1/action` type returns an error, and the `/v1/quest/*` routes are deprecated. G5.1 and G5.2 are built on
+`/v1/action` only, after G0.4 moves the demo to 0.2.0. G6 waits with them.
+
+## D-028: The design facts live in this repo
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner)
+The earlier Unreal project is dropped as a source. `docs/GAME_DESIGN.md` holds what the open tasks need; the engine seed at the tag wins
+where they differ.
