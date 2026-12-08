@@ -70,12 +70,25 @@ namespace NpcDemo.Tests.PlayMode
             return d.normalized;
         }
 
-        /// <summary>Horizontal direction from the head bone to the eyeballs (mesh "Human.high-poly").</summary>
-        public static Vector3 EyeForward(GameObject body, string eyeMeshName)
+        /// <summary>The way the face points: head bone to the eyeballs when the body has them (they sit in front of the
+        /// head bone), else the feet direction. Neither reads the root's axes or the production code's bones.</summary>
+        public static Vector3 Facing(GameObject body) =>
+            body.GetComponentsInChildren<SkinnedMeshRenderer>().Any(s => s.name == EyeMesh)
+                ? EyeForward(body) : FootForward(body);
+
+        public const string EyeMesh = "Human.high-poly";
+
+        static Vector3 EyeForward(GameObject body)
         {
             var a = body.GetComponentInChildren<Animator>();
-            var eyes = body.GetComponentsInChildren<SkinnedMeshRenderer>().First(s => s.name == eyeMeshName);
-            var d = eyes.bounds.center - a.GetBoneTransform(HumanBodyBones.Head).position;
+            var eyes = body.GetComponentsInChildren<SkinnedMeshRenderer>().First(s => s.name == EyeMesh);
+            var baked = new Mesh();
+            eyes.BakeMesh(baked, true);
+            var sum = Vector3.zero;
+            var verts = baked.vertices;
+            foreach (var v in verts) sum += eyes.transform.TransformPoint(v);
+            Object.DestroyImmediate(baked);
+            var d = sum / verts.Length - a.GetBoneTransform(HumanBodyBones.Head).position;
             d.y = 0f;
             return d.normalized;
         }

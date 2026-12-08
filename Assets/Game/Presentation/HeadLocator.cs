@@ -3,19 +3,22 @@ using UnityEngine;
 namespace NpcDemo.Presentation
 {
     /// <summary>
-    /// Finds a body's head without reading its meshes (hair and whole-body bounds would distort them).
-    /// A Humanoid avatar gives the Head bone, the hips and the leg bones; the head's size and facing follow from them.
+    /// Finds a body's head without reading its meshes (hair and whole-body bounds would distort them), and from nothing
+    /// that a seat or a lean changes: size comes from the avatar (Animator.humanScale), position from the Head bone, and
+    /// the way up and the facing from the bones' directions at the moment of the call.
     /// A body without a Humanoid Head falls back to a standing 1.7 m figure at the root, facing the root's +Z.
+    /// Residual error on the two rigs we ship, in metres on a 0.22-0.25 m head: the Head bone is mid-head on Lira and at the
+    /// skull base on the mannequin, so the centre lands about +0.03 high on Lira and -0.04 low on the mannequin; head
+    /// height lands within 0.01 of the measured value on both.
     /// </summary>
     public static class HeadLocator
     {
-        /// <summary>The Humanoid Head bone sits at the base of the skull, and rigs differ in where exactly, so the crown is
-        /// estimated from the hips: a standing body is about this many times as tall as its hips are high
-        /// (calibrated on Lira 1.92 and the female mannequin 2.00).</summary>
-        public const float BodyHeightPerHipHeight = 1.96f;
-        /// <summary>Chin-to-crown is about this fraction of standing height (Lira 0.133, the mannequin 0.130).</summary>
-        public const float HeadHeightPerBodyHeight = 0.13f;
+        /// <summary>Chin-to-crown per unit of Animator.humanScale (Lira 0.238, the mannequin 0.244 when measured).</summary>
+        public const float HeadHeightPerHumanScale = 0.24f;
+        /// <summary>Head centre above the Head bone, as a fraction of head height: Lira 0.15, the mannequin 0.45, so the mean.</summary>
+        public const float CrownOffsetPerHeadHeight = 0.30f;
         public const float FallbackBodyHeight = 1.7f;
+        const float FallbackHeadHeightPerBody = 0.13f;
 
         public static HeadFrame Locate(Transform root)
         {
@@ -23,50 +26,60 @@ namespace NpcDemo.Presentation
             if (animator != null && animator.avatar != null && animator.avatar.isHuman)
             {
                 var head = animator.GetBoneTransform(HumanBodyBones.Head);
-                var hips = animator.GetBoneTransform(HumanBodyBones.Hips);
-                if (head != null && hips != null) return FromHumanoid(root, animator, head, hips);
+                if (head != null) return FromHumanoid(root, animator, head);
             }
             return Fallback(root);
         }
 
-        static HeadFrame FromHumanoid(Transform root, Animator animator, Transform head, Transform hips)
+        static HeadFrame FromHumanoid(Transform root, Animator animator, Transform head)
         {
-            float floor = LowestFootY(animator, root.position.y);
-            float bodyHeight = (hips.position.y - floor) * BodyHeightPerHipHeight;
-            float headHeight = bodyHeight * HeadHeightPerBodyHeight;
-            var centre = new Vector3(head.position.x, floor + bodyHeight - headHeight * 0.5f, head.position.z);
-            return new HeadFrame(centre, headHeight, FacingFromLegs(animator, root));
+            float headHeight = HeadHeightPerHumanScale * animator.humanScale * Mathf.Abs(animator.transform.lossyScale.y);
+            var centre = head.position + HeadUp(animator, head) * (CrownOffsetPerHeadHeight * headHeight);
+            return new HeadFrame(centre, headHeight, Facing(animator, root));
+        }
+
+        /// <summary>The Head bone's own axis (one of its six) that points most along neck-to-head, so it follows the head's
+        /// orientation however the rig orients its bones; world up when there is no Neck.</summary>
+        static Vector3 HeadUp(Animator animator, Transform head)
+        {
+            var neck = animator.GetBoneTransform(HumanBodyBones.Neck);
+            var reference = neck != null ? head.position - neck.position : Vector3.up;
+            if (reference.sqrMagnitude < 1e-8f) reference = Vector3.up;
+            var best = Vector3.up;
+            float bestDot = float.MinValue;
+            foreach (var axis in new[] { head.right, head.up, head.forward })
+                foreach (var signed in new[] { axis, -axis })
+                {
+                    float dot = Vector3.Dot(signed, reference.normalized);
+                    if (dot > bestDot) { bestDot = dot; best = signed; }
+                }
+            return best;
         }
 
         static HeadFrame Fallback(Transform root)
         {
             float bodyHeight = FallbackBodyHeight * root.lossyScale.y;
-            float headHeight = bodyHeight * HeadHeightPerBodyHeight;
+            float headHeight = bodyHeight * FallbackHeadHeightPerBody;
             var centre = root.position + Vector3.up * (bodyHeight - headHeight * 0.5f);
             return new HeadFrame(centre, headHeight, Flat(root.forward, Vector3.forward));
         }
 
-        static float LowestFootY(Animator animator, float rootY)
+        /// <summary>Forward = (left-to-right axis) x up. The shoulders follow the upper body, so a seated, leaning or turned
+        /// torso is faced correctly; the legs are the fallback, then the root.</summary>
+        static Vector3 Facing(Animator animator, Transform root)
         {
-            float lowest = float.MaxValue;
-            foreach (var bone in new[] { HumanBodyBones.LeftToes, HumanBodyBones.RightToes,
-                                         HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot })
+            foreach (var pair in new[] { (HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm),
+                                         (HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg) })
             {
-                var t = animator.GetBoneTransform(bone);
-                if (t != null) lowest = Mathf.Min(lowest, t.position.y);
+                var left = animator.GetBoneTransform(pair.Item1);
+                var right = animator.GetBoneTransform(pair.Item2);
+                if (left == null || right == null) continue;
+                var across = right.position - left.position;
+                across.y = 0f;
+                var forward = Vector3.Cross(across, Vector3.up);
+                if (forward.sqrMagnitude > 1e-6f) return forward.normalized;
             }
-            return lowest == float.MaxValue ? rootY : lowest;
-        }
-
-        /// <summary>Forward = (left-to-right hip axis) x up, whatever way the rig's root points.</summary>
-        static Vector3 FacingFromLegs(Animator animator, Transform root)
-        {
-            var left = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
-            var right = animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
-            if (left == null || right == null) return Flat(root.forward, Vector3.forward);
-            var across = right.position - left.position;
-            across.y = 0f;
-            return Flat(Vector3.Cross(across, Vector3.up), root.forward);
+            return Flat(root.forward, Vector3.forward);
         }
 
         static Vector3 Flat(Vector3 direction, Vector3 fallback)

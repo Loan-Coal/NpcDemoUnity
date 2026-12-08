@@ -18,10 +18,7 @@ namespace NpcDemo.Tests.PlayMode
         const string ReviewDir     = "docs/review/G7.3a";
         const string LiraPath      = "Assets/Art/Characters/lira_fence/character.fbx";
         const string MannequinPath = "Assets/Art/Animation/Mannequin_F.fbx";
-        const string EyeMesh       = "Human.high-poly";
-        const float UpperThird     = 2f / 3f;
         const float MinCloseUpHead = 0.25f;
-        const float MaxCentreDrift = 0.15f;
         const float FullWeight     = 100f;
         static readonly string[] BlinkSmile =
             { DialogueCamera.EyeBlinkLeft, DialogueCamera.EyeBlinkRight,
@@ -37,9 +34,9 @@ namespace NpcDemo.Tests.PlayMode
         {
             var shot = _rig.Frame(LiraPath, Vector3.zero, 0f);
             Assert.That(shot.Dc.IsCloseUp, Is.True, "Lira has the dialogue blendshapes");
-            Assert.That(HeadMeasure.EyeForward(shot.Body, EyeMesh).z, Is.GreaterThan(0.9f),
+            Assert.That(HeadMeasure.Facing(shot.Body).z, Is.GreaterThan(0.9f),
                 "Lira's face points along her root's +Z");
-            AssertFraming(shot, MinCloseUpHead);
+            DialogueCameraRig.AssertFraming(shot, MinCloseUpHead);
             yield return null;
             DialogueCameraRig.SaveRender(shot.Cam, ReviewDir, "closeup_with_blendshapes");
         }
@@ -49,7 +46,7 @@ namespace NpcDemo.Tests.PlayMode
         {
             var shot = _rig.Frame(MannequinPath, Vector3.zero, 0f);
             Assert.That(shot.Dc.IsCloseUp, Is.False, "the mannequin has no blendshapes");
-            AssertFraming(shot, 0f);
+            DialogueCameraRig.AssertFraming(shot, 0f);
             yield return null;
             DialogueCameraRig.SaveRender(shot.Cam, ReviewDir, "medium_no_blendshapes");
         }
@@ -58,14 +55,14 @@ namespace NpcDemo.Tests.PlayMode
         public void CloseUp_Works_For_A_Rotated_And_Translated_Body()
         {
             var shot = _rig.Frame(LiraPath, new Vector3(4f, 0.3f, -7f), 135f);
-            AssertFraming(shot, MinCloseUpHead);
+            DialogueCameraRig.AssertFraming(shot, MinCloseUpHead);
         }
 
         [Test]
         public void Medium_Works_For_A_Rotated_And_Translated_Body()
         {
             var shot = _rig.Frame(MannequinPath, new Vector3(-3f, 0f, 5f), -70f);
-            AssertFraming(shot, 0f);
+            DialogueCameraRig.AssertFraming(shot, 0f);
         }
 
         [UnityTest]
@@ -101,27 +98,6 @@ namespace NpcDemo.Tests.PlayMode
         }
 
         // --- helpers ---
-
-        static void AssertFraming(Shot shot, float minHeadFraction)
-        {
-            var head = HeadMeasure.Measure(shot.Body);
-            var vpCentre = shot.Cam.WorldToViewportPoint(head.Centre);
-            var vpCrown = shot.Cam.WorldToViewportPoint(head.Crown);
-            var vpChin = shot.Cam.WorldToViewportPoint(head.Chin);
-            float fraction = vpCrown.y - vpChin.y;
-            var toCamera = shot.Cam.transform.position - head.Centre;
-            toCamera.y = 0f;
-            float front = Vector3.Dot(toCamera.normalized, HeadMeasure.FootForward(shot.Body));
-            Debug.Log($"[G7.3a] {shot.Body.name} closeUp={shot.Dc.IsCloseUp} head={head.Height:F3}m " +
-                      $"height={fraction * 100f:F1}% centre=({vpCentre.x:F3},{vpCentre.y:F3}) " +
-                      $"crown={vpCrown.y:F3} chin={vpChin.y:F3} front={front:F3} fov={shot.Cam.fieldOfView}");
-            Assert.That(front, Is.GreaterThan(0.9f), "camera in front of the face, not behind");
-            Assert.That(vpCentre.y, Is.GreaterThan(UpperThird), "head centre in the upper third");
-            Assert.That(vpCrown.y, Is.LessThan(1f), "crown inside the frame");
-            Assert.That(vpChin.y, Is.GreaterThan(0f), "chin inside the frame");
-            Assert.That(Mathf.Abs(vpCentre.x - 0.5f), Is.LessThan(MaxCentreDrift), "head horizontally centred");
-            Assert.That(fraction, Is.GreaterThanOrEqualTo(minHeadFraction), "chin-to-crown share of frame height");
-        }
 
         static Dictionary<string, int> ApplyOnEveryFaceMesh(GameObject body, string[] names, float weight)
         {
