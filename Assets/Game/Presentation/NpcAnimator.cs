@@ -11,12 +11,14 @@ namespace NpcDemo.Presentation
         const float LookAtRampSpeed = 2f;
         const float PlantedHeight = 0.03f, LiftedHeight = 0.08f;   // sole height above ground: fully planted / fully free
         const float GroundProbeUp = 0.5f, GroundProbeDown = 1f;
+        const float ClearanceSpeed = 0.5f;   // metres per second the hand clearance eases toward a state's value
 
         float _leftToeAboveSole, _rightToeAboveSole;
         readonly RaycastHit[] _hits = new RaycastHit[8];
 
         Animator _animator;
         float _lookWeight;
+        NpcArmClearance.Hands _clearance;   // how far each hand is held off the clip right now
 
         /// <summary>Current body state; set by game logic each frame.</summary>
         public NpcBodyState State { get; set; } = NpcBodyState.Idle;
@@ -53,6 +55,8 @@ namespace NpcDemo.Presentation
             float target = LookAtTarget != null ? 1f : 0f;
             _lookWeight  = Mathf.MoveTowards(_lookWeight, target, Time.deltaTime * LookAtRampSpeed);
             LookAtWeight = _lookWeight;
+
+            _clearance = NpcArmClearance.Hands.MoveTowards(_clearance, NpcArmClearance.For(State), ClearanceSpeed * Time.deltaTime);
         }
 
         void OnAnimatorIK(int layerIndex)
@@ -61,6 +65,8 @@ namespace NpcDemo.Presentation
 
             if (IsFootIkActive && _animator.isHuman)
                 ApplyFootIk();
+
+            if (_animator.isHuman) NpcArmIk.Apply(_animator, _clearance);
 
             ApplyLookAt();
         }

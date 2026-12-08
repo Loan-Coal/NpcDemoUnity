@@ -1,0 +1,9 @@
+{
+  "states": [
+    {
+      "state": "Think",
+      "left":  { "outward": -0.03, "up": 0.07, "forward": 0.07 },
+      "right": { "outward": 0.04,  "up": 0.09, "forward": 0.01 }
+    }
+  ]
+}

@@ -79,6 +79,13 @@ namespace NpcDemo.Tests.PlayMode
 
         public void Track(Object o) => _spawned.Add(o);
 
+        /// <summary>Puts a state's clip at a point of its loop (0..1) right now, through the production IK pass.</summary>
+        public void PoseAt(NpcBodyState state, float normalizedTime)
+        {
+            Animator.Play(state.ToString(), 0, normalizedTime);
+            Animator.Update(0f);
+        }
+
         void MakeFloor()
         {
             var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
@@ -136,17 +143,40 @@ namespace NpcDemo.Tests.PlayMode
         }
 
         /// <summary>Renders the camera now into a new panel texture.</summary>
-        public Texture2D RenderPanel()
+        public Texture2D RenderPanel() => RenderPanel(Cam);
+
+        /// <summary>Renders a view of the upper body: the camera looks at a point from a yaw (215 = from the front) and
+        /// frames a vertical span of the given height in metres, so hands and sleeves fill the panel.</summary>
+        public Texture2D RenderCloseUp(Vector3 centre, float span, float yaw, float pitch = CameraPitch)
+        {
+            var go = new GameObject("CloseUpCam");
+            var cam = go.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Backdrop;
+            cam.fieldOfView = Fov;
+            cam.aspect = (float)PanelWidth / PanelHeight;
+            cam.nearClipPlane = 0.05f;
+            float distance = span * 0.5f / Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad);
+            go.transform.position = centre + Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * distance;
+            go.transform.LookAt(centre);
+            var tex = RenderPanel(cam);
+            Object.DestroyImmediate(go);
+            return tex;
+        }
+
+        public const float FrontYaw = CameraYaw;
+
+        Texture2D RenderPanel(Camera cam)
         {
             var rt = new RenderTexture(PanelWidth, PanelHeight, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
                 { antiAliasing = 4 };
-            Cam.targetTexture = rt;
-            Cam.Render();
+            cam.targetTexture = rt;
+            cam.Render();
             RenderTexture.active = rt;
             var tex = new Texture2D(PanelWidth, PanelHeight, TextureFormat.RGB24, false);
             tex.ReadPixels(new Rect(0, 0, PanelWidth, PanelHeight), 0, 0);
             tex.Apply();
-            Cam.targetTexture = null;
+            cam.targetTexture = null;
             RenderTexture.active = null;
             Object.DestroyImmediate(rt);
             return tex;
