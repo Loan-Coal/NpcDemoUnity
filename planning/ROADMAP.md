@@ -176,7 +176,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Deps: G7.2a, G3.1
   Spec: of the 14 seed NPCs, the 5 of `docs/GAME_DESIGN.md` §3 (and later more) map to promoted bodies; the other 9 stay `OffScreen`.
   Done when: a test places every mapped body in its location; a render per NPC in `docs/review/G7.2b/`.
-- [ ] **G7.3a** Dialogue camera (engine-free)
+- [x] **G7.3a** Dialogue camera (engine-free)
   Files: `Assets/Game/Presentation/DialogueCamera.cs`
   Deps: G7.2a
   Spec: Cinemachine medium shot for every NPC; a close-up only when the body has usable blendshapes.
