@@ -109,7 +109,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Done when: tested with the fake transport and `dialogue_ok.json`: the reply is revealed word by word, the badge follows `memories_recalled`, a timeout shows the fallback line. A `[Explicit, Category("Live")]` test, `DialogueLiveTests.Mira_Replies_In_The_Panel`, sends Mira a message and sees her reply, not the fallback line, in the panel against the release stack (written, not run by the loop).
   Review: also render the panel into `docs/review/G4.1/` and add its unticked line to `planning/REVIEW.md`. This review is optional: it is not in `Done when`, so G4.2 and G4.4 build on the placeholder panel without waiting for it.
   Live: checked in G4.3.
-- [ ] **G4.2** Relationship meter
+- [x] **G4.2** Relationship meter
   Files: `Assets/Game/Presentation/RelationshipMeter.cs`, `Assets/Game/Tests/PlayMode/RelationshipMeterTests.cs`, `Assets/Game/Tests/PlayMode/RelationshipMeterLiveTests.cs`
   Deps: G4.1, G3.1
   Spec: read `GET /v1/npc/{npc_id}/relationship/{player_id}` when the panel opens and after each reply; show trust, fear, affection and the standing. The engine decides what Mira tells the player: the game holds no trust gate (D-027). Known limit: an NPC can be talked into telling what its secret hides (NPCSystem ISSUE-510).
@@ -501,3 +501,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-08 | G2.3 | WorldClock posts one clock/advance per new location, skips back room and re-entry; ArrivalSubtitle shows the arrival line for 3s; tested with fake transport and in PlayMode. |
 | 2026-12-08 | G3.1 | npc_id body map and startup check: SeedCheck pages GET /v1/graph/nodes/character, validates all 14 seed NPCs against npc_bodies.json, fails with a readable list when ids are missing or unmapped |
 | 2026-12-08 | G4.1 | DialogueSession (Core) and DialoguePanel (Presentation) added: word reveal, memories badge, 30 s timeout fallback; EditMode tests green including anchor test |
+| 2026-12-09 | G4.2 | RelationshipMeter MonoBehaviour reads GET /v1/npc/{npc_id}/relationship/{player_id} and exposes trust/fear/affection/standing; tested with both relationship_ok.json (NEUTRAL, all zeros) and relationship_nonzero.json (FRIENDLY, non-zero), including the meter-moves test |
