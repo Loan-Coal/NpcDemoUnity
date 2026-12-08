@@ -372,7 +372,21 @@ $verdict = Invoke-Gates ($WithLab -eq '1')
 class GateModeTests(unittest.TestCase):
     """Which test modes check.ps1 runs, with fake `py` and `unity` commands (D-031)."""
 
+    EMPTY_RUN = '{"status":"completed","summary":{"total":0,"passed":0,"failed":0},"results":[]}'
+    FAILED_RUN = ('{"status":"completed","summary":{"total":1,"passed":0,"failed":1},'
+                  '"results":[{"fullName":"Live.Probe","message":"no reply"}]}')
+
     def _modes(self, *args: str) -> tuple[list[str], str]:
+        code, calls, out = self._gate(*args)
+        self.assertEqual(code, 0, out)
+        return [self._mode(call) for call in calls], out
+
+    @staticmethod
+    def _mode(call: str) -> str:
+        return call.split("--mode ")[1].split()[0]
+
+    def _gate(self, *args: str, open_editor_status: str = "", unity_rc: int = 0) -> tuple[int, list[str], str]:
+        """The gate's exit code, its `unity` test calls and its output. A status JSON means the Editor is open."""
         with tempfile.TemporaryDirectory() as tmp:
             repo, bin_dir, log = Path(tmp) / "repo", Path(tmp) / "bin", Path(tmp) / "unity.log"
             for folder in (repo / "scripts", bin_dir):
@@ -380,13 +394,17 @@ class GateModeTests(unittest.TestCase):
             shutil.copy(HERE / "check.ps1", repo / "scripts")
             _git(repo, "init", "-q")
             (bin_dir / "py.cmd").write_text("@exit /b 0\n")
-            (bin_dir / "unity.cmd").write_text(f'@echo %*>> "{log}"\n@exit /b 0\n')
+            (bin_dir / "unity.cmd").write_text(f'@echo %*>> "{log}"\n@if "%3"=="status" echo {open_editor_status}\n'
+                                               f'@if "%3"=="status" exit /b 0\n@if "%1"=="recompile" exit /b 0\n@exit /b {unity_rc}\n')
+            if open_editor_status:
+                (repo / "Temp").mkdir()
+                (repo / "Temp" / "UnityLockfile").write_text("")
             done = subprocess.run(
                 ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(repo / "scripts" / "check.ps1"), *args],
                 env={**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"},
                 capture_output=True, text=True, timeout=120)
-            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-            return [ln.split("--mode ")[1].split()[0] for ln in log.read_text().splitlines()], done.stdout
+            calls = [line for line in log.read_text().splitlines() if "--mode " in line]
+            return done.returncode, calls, done.stdout + done.stderr
 
     def test_the_default_run_is_editmode_only_and_says_so(self) -> None:
         for args in ((), ("-Fast",)):
@@ -401,6 +419,62 @@ class GateModeTests(unittest.TestCase):
                 modes, out = self._modes(*args)
                 self.assertEqual(modes, ["EditMode", "PlayMode"])
                 self.assertNotIn("a commit needs -Full", out)
+
+    def test_live_runs_the_live_category_in_both_modes(self) -> None:
+        # Regression, 2026-12-08: batch -Live ran EditMode only, so a PlayMode live test (G6.2) never ran.
+        for args, suites in ((("-Live",), ["EditMode"]), (("-Full", "-Live"), ["EditMode", "PlayMode"])):
+            with self.subTest(args=args):
+                code, calls, out = self._gate(*args)
+                self.assertEqual(code, 0, out)
+                live = [call for call in calls if "-testCategory Live" in call]
+                self.assertEqual([self._mode(call) for call in calls if call not in live], suites)
+                self.assertEqual([self._mode(call) for call in live], ["EditMode", "PlayMode"])
+                self.assertIn("live.xml", live[0])
+                self.assertIn("live_playmode.xml", live[1])
+
+    def test_a_failing_batch_live_run_is_red(self) -> None:
+        code, _, out = self._gate("-Live", unity_rc=8)
+        self.assertEqual(code, 1, out)
+        self.assertIn("Live EditMode tests (batch) (exit 8)", out)
+        self.assertIn("Live PlayMode tests (batch) (exit 8)", out)
+
+    def test_live_in_an_open_editor_runs_both_modes_and_an_empty_selection_is_green(self) -> None:
+        code, calls, out = self._gate("-Live", open_editor_status=self.EMPTY_RUN)
+        self.assertEqual(code, 0, out)
+        live = [call for call in calls if "--filter Live --filter-type Category" in call]
+        self.assertEqual([self._mode(call) for call in live], ["editor", "playmode"])
+        for call in live:
+            self.assertIn("--include-explicit true", call)
+            self.assertIn("--async-tests true", call)   # a synchronous run fails when no test matches
+        self.assertEqual([self._mode(call) for call in calls if call not in live], ["editor"])
+
+    def test_a_failing_live_test_in_an_open_editor_is_red(self) -> None:
+        code, _, out = self._gate("-Live", open_editor_status=self.FAILED_RUN)
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAIL Live.Probe: no reply", out)
+
+    def test_a_run_that_cannot_start_in_an_open_editor_is_red(self) -> None:
+        # The status still holds the previous run, which may be green.
+        code, _, out = self._gate("-Live", open_editor_status=self.EMPTY_RUN, unity_rc=3)
+        self.assertEqual(code, 1, out)
+        self.assertIn("Live PlayMode tests (open Editor) (exit 3)", out)
+
+    def test_engine_upgrade_exits_with_the_gates_code(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            scripts = Path(tmp) / "repo" / "scripts"
+            scripts.mkdir(parents=True)
+            shutil.copy(HERE / "engine-upgrade.ps1", scripts)
+            (scripts / "_engine.ps1").write_text(
+                "$RepoRoot = Split-Path $PSScriptRoot -Parent\n$ReleaseWt = Join-Path $RepoRoot 'none'\n$EngineRepo = $RepoRoot\n"
+                "function Get-EngineTag { 'engine-v0.1.0' }\nfunction Get-TagSha([string]$tag) { 'abc' }\n")
+            for name in ("engine-up.ps1", "gen-api.ps1"):
+                (scripts / name).write_text("")
+            for gate_rc in (0, 1):
+                with self.subTest(gate_rc=gate_rc):
+                    (scripts / "check.ps1").write_text(f"param([switch]$Full)\nif (-not $Full) {{ exit 99 }}\nexit {gate_rc}\n")
+                    done = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                                           str(scripts / "engine-upgrade.ps1"), "0.2.0"], capture_output=True, text=True, timeout=120)
+                    self.assertEqual(done.returncode, gate_rc, done.stdout + done.stderr)
 
     def test_whoever_proves_a_commit_asks_for_the_full_gate(self) -> None:
         root = HERE.parent

@@ -85,11 +85,11 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   RED anchor: `LayoutTests.Every_Location_Belongs_To_A_Village`.
   Done when: the builder regenerates Thornfield with the exterior; the existing layout tests still pass; content-equal rebuild (D-013).
 - [ ] **G2.3** Tick on arrival with an arrival subtitle
-  Files: `Assets/Game/Core/WorldClock.cs`, `Assets/Game/Presentation/ArrivalSubtitle.cs`, `Assets/Game/Tests/EditMode/WorldClockTests.cs`
+  Files: `Assets/Game/Core/WorldClock.cs`, `Assets/Game/Presentation/ArrivalSubtitle.cs`, `Assets/Game/Tests/EditMode/WorldClockTests.cs`, `Assets/Game/Tests/PlayMode/ArrivalLiveTests.cs`
   Deps: G2.1, G1.1
   Spec: entering a location posts `{"delta_ticks":1}` to `/v1/clock/advance` once (never in the back room, never on re-entering the current location); the subtitle shows the location's arrival line (`docs/GAME_DESIGN.md` §2). The tick comes from the response: never assume the clock starts at 0 or that it moved by exactly 1 since the last read (fixtures `clock_state.json`, `clock_advance.json`; ISSUE-008).
   RED anchor: `WorldClockTests.Arrival_Advances_Once_Per_Location_Entry`.
-  Done when: tested with the fake transport, starting from the tick in `clock_state.json`; a PlayMode test shows the subtitle on arrival.
+  Done when: tested with the fake transport, starting from the tick in `clock_state.json`; a PlayMode test shows the subtitle on arrival. A `[Explicit, Category("Live")]` test, `ArrivalLiveTests.Arrival_Advances_The_Engine_Clock_And_Shows_The_Subtitle`, enters a location, sees the engine clock advance and the subtitle show against the release stack (written, not run by the loop).
   Live: checked in G4.3.
 
 ### Phase G3 — Seed check (`docs/GAME_DESIGN.md` §3)
@@ -102,33 +102,33 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 
 ### Phase G4 — Dialogue and relationships, greybox (`docs/GAME_DESIGN.md` §4)
 - [ ] **G4.1** Dialogue panel
-  Files: `Assets/Game/Presentation/DialoguePanel.cs`, `Assets/Game/Core/DialogueSession.cs`, `Assets/Game/Tests/EditMode/DialogueSessionTests.cs`
+  Files: `Assets/Game/Presentation/DialoguePanel.cs`, `Assets/Game/Core/DialogueSession.cs`, `Assets/Game/Tests/EditMode/DialogueSessionTests.cs`, `Assets/Game/Tests/PlayMode/DialogueLiveTests.cs`
   Deps: G1.1, G1.2b, G2.2
   Spec: E on an NPC opens the panel; a message goes to `POST /v1/dialogue` with `player_id` from the config (`player_demo`). The whole reply arrives at once; the 20 ms/word reveal is cosmetic. 30 s client timeout → fallback line; `memories_recalled` badge, hidden when the list is empty. Input rules: `docs/GAME_DESIGN.md` §4.
   RED anchor: `DialogueSessionTests.Timeout_Yields_Fallback_Line`.
-  Done when: tested with the fake transport and `dialogue_ok.json`: the reply is revealed word by word, the badge follows `memories_recalled`, a timeout shows the fallback line.
+  Done when: tested with the fake transport and `dialogue_ok.json`: the reply is revealed word by word, the badge follows `memories_recalled`, a timeout shows the fallback line. A `[Explicit, Category("Live")]` test, `DialogueLiveTests.Mira_Replies_In_The_Panel`, sends Mira a message and sees her reply, not the fallback line, in the panel against the release stack (written, not run by the loop).
   Review: also render the panel into `docs/review/G4.1/` and add its unticked line to `planning/REVIEW.md`. This review is optional: it is not in `Done when`, so G4.2 and G4.4 build on the placeholder panel without waiting for it.
   Live: checked in G4.3.
 - [ ] **G4.2** Relationship meter
-  Files: `Assets/Game/Presentation/RelationshipMeter.cs`, `Assets/Game/Tests/PlayMode/RelationshipMeterTests.cs`
+  Files: `Assets/Game/Presentation/RelationshipMeter.cs`, `Assets/Game/Tests/PlayMode/RelationshipMeterTests.cs`, `Assets/Game/Tests/PlayMode/RelationshipMeterLiveTests.cs`
   Deps: G4.1, G3.1
   Spec: read `GET /v1/npc/{npc_id}/relationship/{player_id}` when the panel opens and after each reply; show trust, fear, affection and the standing. The engine decides what Mira tells the player: the game holds no trust gate (D-027). Known limit: an NPC can be talked into telling what its secret hides (NPCSystem ISSUE-510).
   RED anchor: `RelationshipMeterTests.Meter_Shows_Relationship_Value`.
-  Done when: tested with the fake transport: `relationship_ok.json` (all zeros, NEUTRAL) and a copy with non-zero values both show; the meter moves when the second read differs.
+  Done when: tested with the fake transport: `relationship_ok.json` (all zeros, NEUTRAL) and a copy with non-zero values both show; the meter moves when the second read differs. A `[Explicit, Category("Live")]` test, `RelationshipMeterLiveTests.Meter_Matches_The_Engine_After_A_Friendly_Exchange`, has a friendly exchange and sees the meter show the relationship the engine then returns against the release stack (written, not run by the loop).
   Live: checked in G4.3.
 - [ ] **G4.4** Proactive lines from the pending queue
-  Files: `Assets/Game/Core/ProactiveLines.cs`, `Assets/Game/Tests/EditMode/ProactiveLinesTests.cs`
+  Files: `Assets/Game/Core/ProactiveLines.cs`, `Assets/Game/Tests/EditMode/ProactiveLinesTests.cs`, `Assets/Game/Tests/PlayMode/ProactiveLinesLiveTests.cs`
   Deps: G4.1, G2.3
   Spec: after each clock advance, `GET /v1/dialogue/pending?player_id=player_demo`. An entry from an NPC in the current location opens the dialogue panel with its `reason` as the NPC's opening line (there is no other text field). **The call consumes the queue**: keep entries from NPCs elsewhere until the player reaches them, highest `score` first; drop one more than 20 ticks old.
   RED anchor: `ProactiveLinesTests.Pending_Line_In_Location_Opens_Panel`.
-  Done when: tested with the fake transport: `pending_ok.json` (recorded empty) opens nothing; a hand-written entry of the contract's `ConversationIntentResponse` opens the panel; one from elsewhere is kept and opens on arrival.
+  Done when: tested with the fake transport: `pending_ok.json` (recorded empty) opens nothing; a hand-written entry of the contract's `ConversationIntentResponse` opens the panel; one from elsewhere is kept and opens on arrival. A `[Explicit, Category("Live")]` test, `ProactiveLinesLiveTests.Engine_Pending_Line_Opens_The_Panel`, advances the clock until the engine queues a line and sees it open the panel against the release stack (written, not run by the loop).
   Live: checked in G4.3.
 - [ ] **G4.3** Live pass
   Files: `docs/LIVE_PASS.md`
   Deps: G2.3, G4.1, G4.2, G4.4
   Owner-run: not on an NPCSystem night. Add `TICK_AUTOPILOT_ENABLED=false` to `..\npc-engine-release\.env` (ISSUE-008), run `scripts\engine-up.ps1`, then `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Full -Live` (it reserves the GPU and frees it afterwards, D-030).
   Spec: the live side of G2.3 (the subtitle on arrival), G4.1 (Mira replies), G4.2 (the meter after a friendly exchange) and G4.4 (a pending line). Also read `GET /v1/graph/edges/HEARD_ACCOUNT?src_id=player_demo` after an NPC tells the player a rumor.
-  Done when: the live tests pass; `docs/LIVE_PASS.md` records the tag, the date, the results and whether the player holds a `HEARD_ACCOUNT` edge.
+  Done when: the live tests ran and pass: `ArrivalLiveTests.Arrival_Advances_The_Engine_Clock_And_Shows_The_Subtitle`, `DialogueLiveTests.Mira_Replies_In_The_Panel`, `RelationshipMeterLiveTests.Meter_Matches_The_Engine_After_A_Friendly_Exchange`, `ProactiveLinesLiveTests.Engine_Pending_Line_Opens_The_Panel`; `docs/LIVE_PASS.md` records the tag, the date, the results and whether the player holds a `HEARD_ACCOUNT` edge.
 
 ### Phase G5 — Quests and faction fork (`docs/GAME_DESIGN.md` §5)
 - [ ] **G5.1** Quest log and confirm prompt
@@ -182,11 +182,11 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Spec: Cinemachine medium shot for every NPC; a close-up only when the body has usable blendshapes.
   Done when: a PlayMode test with a fake dialogue source frames each body (head in the upper third); renders in `docs/review/G7.3a/`.
 - [ ] **G7.3b** Emotion badge
-  Files: `Assets/Game/Presentation/EmotionBadge.cs`, `Assets/Game/Tests/PlayMode/EmotionBadgeTests.cs`
+  Files: `Assets/Game/Presentation/EmotionBadge.cs`, `Assets/Game/Tests/PlayMode/EmotionBadgeTests.cs`, `Assets/Game/Tests/PlayMode/EmotionBadgeLiveTests.cs`
   Deps: G7.3a, G1.1
   Spec: tone is carried by body animation and the badge. It reads `GET /v1/npc/{id}/emotion` when the panel opens, then `DialogueResponse.emotion` after each reply; a null emotion leaves it unchanged; an unknown label shows as neutral.
   RED anchor: `EmotionBadgeTests.Opening_The_Panel_Shows_The_Engine_Emotion`.
-  Done when: tested with the fake transport: `emotion_ok.json` sets the badge, a reply with an emotion changes it, `dialogue_ok.json` (emotion null) does not.
+  Done when: tested with the fake transport: `emotion_ok.json` sets the badge, a reply with an emotion changes it, `dialogue_ok.json` (emotion null) does not. A `[Explicit, Category("Live")]` test, `EmotionBadgeLiveTests.Badge_Shows_The_Engine_Emotion`, opens the panel and sees the badge show the emotion the engine returns against the release stack (written, not run by the loop).
   Live: checked in G10.2.
 
 ### Phase G8 — Environment (`docs/GAME_DESIGN.md` §7 and §8)
@@ -238,8 +238,8 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 - [ ] **G10.2** v1 acceptance run
   Files: `docs/ACCEPTANCE.md`
   Deps: G6.2, G7.2b, G7.3b, G8.2b, G9.1b, G9.2, G10.1
-  Owner-run: play the full scenario start to finish on a freshly seeded stack; record defects.
-  Done when: you sign off in `docs/ACCEPTANCE.md`.
+  Owner-run: play the full scenario start to finish on a freshly seeded stack; record defects. Before that, `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Full -Live` (D-030).
+  Done when: `EmotionBadgeLiveTests.Badge_Shows_The_Engine_Emotion` ran and passes; you sign off in `docs/ACCEPTANCE.md`.
 - [ ] **G10.3** Stretch: bodies for the nine `OffScreen` seed NPCs
   Files: `Assets/Game/Data/npc_bodies.json`
   Deps: G10.2, A5.1

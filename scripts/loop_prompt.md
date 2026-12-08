@@ -24,7 +24,12 @@ task at the end of this message; its deps are done. Do that task only. `CLAUDE.m
 2. **GREEN:** the least code that passes. Scenes and prefabs come from the builders in
    `Assets/Game/Editor/SceneBuild/`; never hand-edit their YAML.
 3. **Gate:** while you iterate, `powershell -NoProfile -File scripts/check.ps1` (quick, EditMode only). Before the commit,
-   `powershell -NoProfile -File scripts/check.ps1 -Full` (adds PlayMode). Tool timeout 600000 ms for both. Reports and Unity
+   `powershell -NoProfile -File scripts/check.ps1 -Full` (adds PlayMode). The quick run: tool timeout 600000 ms. `-Full` can
+   pass that limit, the tool's maximum, so start it with `run_in_background`:
+   `mkdir -p Logs/gate; rm -f Logs/gate/full.exit; powershell -NoProfile -File scripts/check.ps1 -Full > Logs/gate/full.log 2>&1; echo $? > Logs/gate/full.exit`
+   Then wait in the foreground (timeout 600000 ms), and again until it prints a code:
+   `timeout 580 bash -c 'until [ -s Logs/gate/full.exit ]; do sleep 5; done'; cat Logs/gate/full.exit`
+   0 is green; else read `Logs/gate/full.log`. Edit nothing and do not end your session while it runs. Reports and Unity
    logs are in `Logs/gate/`. Never weaken a test to pass.
 4. **Review your diff:** layer order, magic values, methods over 40 lines, files over 400, nesting over 3, swallowed
    exceptions, an XML summary on each public type, every new `.cs` with its `.meta`, every new asset with a row in

@@ -26,3 +26,4 @@ Set-Content -Path (Join-Path $RepoRoot 'ENGINE_VERSION') -Value $Version -NoNewl
 Write-Host "API changes $old -> ${new}:"
 git -C $EngineRepo diff --stat $old $new -- contracts/
 & "$PSScriptRoot\check.ps1" -Full
+exit $LASTEXITCODE

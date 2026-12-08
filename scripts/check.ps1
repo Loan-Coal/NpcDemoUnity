@@ -7,7 +7,8 @@
                      Pipeline package. The open Editor must not be in Play mode.
   Reports and Unity logs go to Logs/gate/ (gitignored) so a headless session can read why a run failed;
   a batch failure also prints the failing tests.
-  -Live adds the live smoke tests (category "Live") against the running release stack.
+  -Live adds the live tests (category "Live") of both modes against the running release stack, with or without -Full.
+  No live test in a mode is not a failure; the run prints how many it found.
   The default is the quick inner-loop run, EditMode only (-Fast is its old name and changes nothing).
   -Full adds PlayMode. A commit needs a green -Full gate (D-031).
   The loop runner's own tests take minutes, so they run only when a loop script has uncommitted changes (D-020), and
@@ -21,7 +22,7 @@ $Root    = Split-Path $PSScriptRoot -Parent
 $Reports = Join-Path $Root 'Logs/gate'
 $TestTimeoutSec = 900
 $LoopScripts = @('run-loop.ps1', 'check.ps1', 'loop.settings.json', 'loop_prompt.md', 'loop_usage.py', 'loop_stop_hook.py', 'test_loop_stop_hook.py',
-                 'review_hold.py', 'test_review_hold.py', 'fake_claude.py', 'roadmap_task.py', 'check_roadmap.py', 'test_run_loop.py') | ForEach-Object { "scripts/$_" }
+                 'review_hold.py', 'test_review_hold.py', 'fake_claude.py', 'roadmap_task.py', 'check_roadmap.py', 'test_run_loop.py', 'engine-upgrade.ps1') | ForEach-Object { "scripts/$_" }
 New-Item -ItemType Directory -Force $Reports | Out-Null
 $failures = @()
 
@@ -56,26 +57,34 @@ if ($LoopTests -or (Test-ScriptsChanged 'scripts/new-worktree.ps1', 'scripts/tes
 
 $editorOpen = Test-Path (Join-Path $Root 'Temp\UnityLockfile')
 $modes = if ($Full) { @('EditMode', 'PlayMode') } else { @('EditMode') }
-# Live smoke tests are [Explicit, Category("Live")]: a plain run skips them; -Live adds a run selecting them.
+# Live tests are [Explicit, Category("Live")]: a plain run skips them; -Live adds a run per mode selecting them.
+$LiveReports = [ordered]@{ EditMode = 'live.xml'; PlayMode = 'live_playmode.xml' }
 
 function Invoke-OpenEditorTests([string]$mode) {
     # EditMode runs synchronously (non-zero exit on a failure). PlayMode must run async: start, then poll.
     $ErrorActionPreference = 'Continue'   # PS 5.1 turns native stderr into terminating errors under 'Stop'
-    $explicit = if ($Live) { 'true' } else { 'false' }
     if ($mode -eq 'EditMode') {
-        unity command test run --mode editor --include-explicit $explicit --timeout $TestTimeoutSec --project-path $Root
+        unity command test run --mode editor --include-explicit false --timeout $TestTimeoutSec --project-path $Root
         return
     }
-    unity command test run --mode playmode --async-tests true --include-explicit $explicit --project-path $Root | Out-Null
+    Invoke-AsyncTests $mode @('--include-explicit', 'false')
+}
+
+function Invoke-AsyncTests([string]$mode, [string[]]$selection) {
+    # Unlike a synchronous run, an async one that selects no test succeeds.
+    $ErrorActionPreference = 'Continue'
+    $cliMode = if ($mode -eq 'EditMode') { 'editor' } else { 'playmode' }
+    unity command test run --mode $cliMode --async-tests true @selection --project-path $Root | Out-Null
+    if ($LASTEXITCODE -ne 0) { Write-Host "$mode run did not start"; return }   # the status would be the previous run's
     $deadline = (Get-Date).AddSeconds($TestTimeoutSec)
     do {
         Start-Sleep -Seconds 3
         $s = unity command test status --detail failures --project-path $Root --format json 2>$null | ConvertFrom-Json
     } while ($s.status -ne 'completed' -and (Get-Date) -lt $deadline)
-    if ($s.status -ne 'completed') { Write-Host 'PlayMode run timed out'; $global:LASTEXITCODE = 14; return }
+    if ($s.status -ne 'completed') { Write-Host "$mode run timed out"; $global:LASTEXITCODE = 14; return }
     $s.results | ForEach-Object { Write-Host "FAIL $($_.fullName): $($_.message)" }
-    Write-Host "PlayMode: $($s.summary.passed) passed, $($s.summary.failed) failed of $($s.summary.total)"
-    $global:LASTEXITCODE = if ($s.summary.failed -gt 0) { 8 } else { 0 }   # total 0 = no PlayMode tests yet
+    Write-Host "${mode}: $($s.summary.passed) passed, $($s.summary.failed) failed of $($s.summary.total)"
+    $global:LASTEXITCODE = if ($s.summary.failed -gt 0) { 8 } else { 0 }   # total 0 = no such tests yet
 }
 
 function Show-Failures([string]$xml) {
@@ -84,9 +93,26 @@ function Show-Failures([string]$xml) {
         ForEach-Object { Write-Host "FAIL $($_.fullname): $($_.failure.message.'#cdata-section')" }
 }
 
+function Invoke-BatchLiveTests([string]$mode) {
+    $xml = Join-Path $Reports $LiveReports[$mode]
+    Remove-Item -LiteralPath $xml -ErrorAction SilentlyContinue   # never count a previous run's tests
+    unity test $Root --mode $mode --timeout $TestTimeoutSec --output $xml -- -testCategory Live
+    $code = $LASTEXITCODE
+    Show-Failures $xml
+    if (Test-Path $xml) { Write-Host "Live ${mode}: $(([xml](Get-Content $xml -Raw)).'test-run'.total) test(s) ran" }
+    $global:LASTEXITCODE = $code
+}
+
 if ($editorOpen) {
     Invoke-Step 'compile (open Editor)' { unity recompile --project-path $Root --strict }
     foreach ($m in $modes) { Invoke-Step "$m tests (open Editor)" { Invoke-OpenEditorTests $m } }
+    if ($Live) {
+        foreach ($m in $LiveReports.Keys) {
+            Invoke-Step "Live $m tests (open Editor)" {
+                Invoke-AsyncTests $m @('--filter', 'Live', '--filter-type', 'Category', '--include-explicit', 'true')
+            }
+        }
+    }
 } else {
     foreach ($m in $modes) {
         Invoke-Step "$m tests (batch)" {
@@ -97,9 +123,7 @@ if ($editorOpen) {
         }
     }
     if ($Live) {
-        Invoke-Step 'Live smoke (batch)' {
-            unity test $Root --mode EditMode --timeout $TestTimeoutSec --output (Join-Path $Reports 'live.xml') -- -testCategory Live
-        }
+        foreach ($m in $LiveReports.Keys) { Invoke-Step "Live $m tests (batch)" { Invoke-BatchLiveTests $m } }
     }
 }
 

@@ -38,7 +38,7 @@ Hand-editing scene YAML is forbidden; editor clicks are only for art inspection.
 ## The gate
 `scripts/check.ps1` = compile + EditMode tests + `scripts/check_roadmap.py`: the quick run for the inner loop (`-Fast` is its
 old name). `scripts/check.ps1 -Full` adds the PlayMode tests and must be green before every commit (D-031).
-`-Live` adds the live smoke test against the running release stack.
+`-Live` adds the `Category("Live")` tests of both modes against the running release stack, with or without `-Full`.
 The loop runner's tests (minutes) run only when a loop script has uncommitted changes; `-LoopTests` forces them (D-020).
 
 ## Rules
