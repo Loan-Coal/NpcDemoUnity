@@ -101,7 +101,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Done when: `character_nodes.json` passes with the shipped map, also when served in several pages; a renamed NPC produces a readable startup error.
 
 ### Phase G4 — Dialogue and relationships, greybox (`docs/GAME_DESIGN.md` §4)
-- [ ] **G4.1** Dialogue panel
+- [x] **G4.1** Dialogue panel
   Files: `Assets/Game/Presentation/DialoguePanel.cs`, `Assets/Game/Core/DialogueSession.cs`, `Assets/Game/Tests/EditMode/DialogueSessionTests.cs`, `Assets/Game/Tests/PlayMode/DialogueLiveTests.cs`
   Deps: G1.1, G1.2b, G2.2
   Spec: E on an NPC opens the panel; a message goes to `POST /v1/dialogue` with `player_id` from the config (`player_demo`). The whole reply arrives at once; the 20 ms/word reveal is cosmetic. 30 s client timeout → fallback line; `memories_recalled` badge, hidden when the list is empty. Input rules: `docs/GAME_DESIGN.md` §4.
@@ -500,3 +500,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-08 | G1.2b | FallbackLines class + JSON data: returns per-NPC canned line on timeout, engine-down, or any 503 llm_* code after exactly one request |
 | 2026-12-08 | G2.3 | WorldClock posts one clock/advance per new location, skips back room and re-entry; ArrivalSubtitle shows the arrival line for 3s; tested with fake transport and in PlayMode. |
 | 2026-12-08 | G3.1 | npc_id body map and startup check: SeedCheck pages GET /v1/graph/nodes/character, validates all 14 seed NPCs against npc_bodies.json, fails with a readable list when ids are missing or unmapped |
+| 2026-12-08 | G4.1 | DialogueSession (Core) and DialoguePanel (Presentation) added: word reveal, memories badge, 30 s timeout fallback; EditMode tests green including anchor test |
