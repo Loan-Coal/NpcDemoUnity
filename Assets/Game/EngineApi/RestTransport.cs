@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -42,6 +43,11 @@ namespace NpcDemo.EngineApi
         /// <summary>GET /health with the health timeout from config.</summary>
         public Task<string> SendHealthAsync(CancellationToken ct = default)
             => SendAsync("GET", "/health", null, _config.HealthTimeoutSeconds, ct);
+
+        /// <summary>GET /v1/dialogue/pending for <paramref name="playerId"/>; returns the data JSON array string.</summary>
+        public Task<string> SendPendingAsync(string playerId, CancellationToken ct = default)
+            => SendAsync("GET", "/v1/dialogue/pending?player_id=" + Uri.EscapeDataString(playerId),
+                null, _config.ClockTimeoutSeconds, ct);
 
         /// <summary>POST /v1/clock/advance with delta_ticks=1; returns the tick_id from the response.</summary>
         public async Task<int> SendClockAdvanceAsync(CancellationToken ct = default)

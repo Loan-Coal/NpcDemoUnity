@@ -116,7 +116,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   RED anchor: `RelationshipMeterTests.Meter_Shows_Relationship_Value`.
   Done when: tested with the fake transport: `relationship_ok.json` (all zeros, NEUTRAL) and a copy with non-zero values both show; the meter moves when the second read differs. A `[Explicit, Category("Live")]` test, `RelationshipMeterLiveTests.Meter_Matches_The_Engine_After_A_Friendly_Exchange`, has a friendly exchange and sees the meter show the relationship the engine then returns against the release stack (written, not run by the loop).
   Live: checked in G4.3.
-- [ ] **G4.4** Proactive lines from the pending queue
+- [x] **G4.4** Proactive lines from the pending queue
   Files: `Assets/Game/Core/ProactiveLines.cs`, `Assets/Game/Tests/EditMode/ProactiveLinesTests.cs`, `Assets/Game/Tests/PlayMode/ProactiveLinesLiveTests.cs`
   Deps: G4.1, G2.3
   Spec: after each clock advance, `GET /v1/dialogue/pending?player_id=player_demo`. An entry from an NPC in the current location opens the dialogue panel with its `reason` as the NPC's opening line (there is no other text field). **The call consumes the queue**: keep entries from NPCs elsewhere until the player reaches them, highest `score` first; drop one more than 20 ticks old.
@@ -502,3 +502,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-08 | G3.1 | npc_id body map and startup check: SeedCheck pages GET /v1/graph/nodes/character, validates all 14 seed NPCs against npc_bodies.json, fails with a readable list when ids are missing or unmapped |
 | 2026-12-08 | G4.1 | DialogueSession (Core) and DialoguePanel (Presentation) added: word reveal, memories badge, 30 s timeout fallback; EditMode tests green including anchor test |
 | 2026-12-09 | G4.2 | RelationshipMeter MonoBehaviour reads GET /v1/npc/{npc_id}/relationship/{player_id} and exposes trust/fear/affection/standing; tested with both relationship_ok.json (NEUTRAL, all zeros) and relationship_nonzero.json (FRIENDLY, non-zero), including the meter-moves test |
+| 2026-12-09 | G4.4 | ProactiveLines fetches pending NPC intents after each clock tick, fires OnPanelOpen for NPCs in the current location, and buffers others with 20-tick expiry |

@@ -33,14 +33,18 @@ namespace NpcDemo.Presentation
         /// <summary>True while the session is awaiting an engine reply (input is locked).</summary>
         public bool IsWaiting => _session?.IsWaiting ?? false;
 
-        /// <summary>Binds to <paramref name="session"/> and opens the panel.</summary>
-        public void Open(DialogueSession session)
+        /// <summary>Binds to <paramref name="session"/> and opens the panel. When <paramref name="openingLine"/>
+        /// is provided it is revealed word-by-word as the NPC's first line (proactive intent).</summary>
+        public void Open(DialogueSession session, string? openingLine = null)
         {
             _session = session;
             IsOpen = true;
             IsThinking = false;
             RevealedText = string.Empty;
             BadgeVisible = false;
+            StopReveal();
+            if (!string.IsNullOrEmpty(openingLine))
+                _revealCoroutine = StartCoroutine(RevealWords(openingLine!.Split(' ', System.StringSplitOptions.RemoveEmptyEntries)));
         }
 
         /// <summary>Closes the panel and cancels any active reveal or badge coroutines.</summary>
