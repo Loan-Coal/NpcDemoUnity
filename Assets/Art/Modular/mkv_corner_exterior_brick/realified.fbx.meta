@@ -3,7 +3,12 @@ guid: 970ec45cd0d2ecd45a208ce6cc74af0a
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: AL_MI_RockTrim
+    second: {fileID: 2100000, guid: 773fd76dcee49fd4f8c978695f68fba5, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
