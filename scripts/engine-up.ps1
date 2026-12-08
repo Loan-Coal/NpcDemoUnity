@@ -2,7 +2,7 @@
 .SYNOPSIS
   Bring up the demo engine stack at the tag pinned in ENGINE_VERSION, then seed it.
 .DESCRIPTION
-  Uses the worktree ..\npc-engine-release (created on first run). Compose names the project after that
+  Uses the worktree ..\_work\NPCSystem\npc-engine-release (created on first run). Compose names the project after that
   folder, so the containers and the Neo4j volume are separate from the dev, test and loop stacks.
   -NoSeed skips seeding (the seed is idempotent, so re-running is safe).
 #>

@@ -4,7 +4,7 @@
 ticked, by default from track G. Track A is mostly `Owner-run` (you judge the art) or overnight generation in
 `..\AssetLab`. The detail lives here so a session loads one task, not the whole design.
 
-**Source of the mechanics:** `docs/GAME_DESIGN.md`. **Engine facts:** `contracts/openapi_v1.json` and `CHANGELOG.md` at the pinned tag, in `..\npc-engine-release`.
+**Source of the mechanics:** `docs/GAME_DESIGN.md`. **Engine facts:** `contracts/openapi_v1.json` and `CHANGELOG.md` at the pinned tag, in `..\_work\NPCSystem\npc-engine-release`.
 **Format** (linted by `scripts/check_roadmap.py`, part of the gate):
 - every open task has `Deps:` (`none` allowed; task or phase ids) and `Files:` (backticked paths);
 - no task in G0–G6 may depend on track A: the greybox never waits for art;
@@ -126,7 +126,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 - [ ] **G4.3** Live pass
   Files: `docs/LIVE_PASS.md`
   Deps: G2.3, G4.1, G4.2, G4.4
-  Owner-run: not on an NPCSystem night. Add `TICK_AUTOPILOT_ENABLED=false` to `..\npc-engine-release\.env` (ISSUE-008), run `scripts\engine-up.ps1`, then `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Full -Live` (it reserves the GPU and frees it afterwards, D-030).
+  Owner-run: not on an NPCSystem night. Add `TICK_AUTOPILOT_ENABLED=false` to `..\_work\NPCSystem\npc-engine-release\.env` (ISSUE-008), run `scripts\engine-up.ps1`, then `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Full -Live` (it reserves the GPU and frees it afterwards, D-030).
   Spec: the live side of G2.3 (the subtitle on arrival), G4.1 (Mira replies), G4.2 (the meter after a friendly exchange) and G4.4 (a pending line). Also read `GET /v1/graph/edges/HEARD_ACCOUNT?src_id=player_demo` after an NPC tells the player a rumor.
   Done when: the live tests ran and pass: `ArrivalLiveTests.Arrival_Advances_The_Engine_Clock_And_Shows_The_Subtitle`, `DialogueLiveTests.Mira_Replies_In_The_Panel`, `RelationshipMeterLiveTests.Meter_Matches_The_Engine_After_A_Friendly_Exchange`, `ProactiveLinesLiveTests.Engine_Pending_Line_Opens_The_Panel`; `docs/LIVE_PASS.md` records the tag, the date, the results and whether the player holds a `HEARD_ACCOUNT` edge.
 

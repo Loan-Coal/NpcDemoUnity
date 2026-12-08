@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  Add a git worktree beside the main checkout and copy the main checkout's Library into it, so that the first Unity run
+  Add a git worktree under ..\_work and copy the main checkout's Library into it, so that the first Unity run
   there skips the full reimport (D-031).
 .DESCRIPTION
-  The folder is <main checkout>-<Name>. An existing branch is checked out as it is; a new one starts from main.
+  The folder is _work\<main checkout's name>\<Name>, beside the main checkout. An existing branch is checked out as it is; a new one starts from main.
   Lock, pid and temp files of the Library are left out. It refuses while an Editor has the main checkout open, because
   a Library copied while Unity writes it can be corrupt.
   When the work has landed: git worktree remove <folder>.
@@ -23,7 +23,7 @@ function Stop-Refused([string]$why) { Write-Host "new-worktree: $why" -Foregroun
 $first = @(git -C $PSScriptRoot worktree list --porcelain)[0]   # git lists the main checkout first
 if ($LASTEXITCODE -ne 0 -or $first -notmatch '^worktree (.+)$') { Stop-Refused 'git cannot list the worktrees' }
 $main = [IO.Path]::GetFullPath($Matches[1])
-$target = "$main-$Name"
+$target = Join-Path (Split-Path $main -Parent) "_work\$(Split-Path $main -Leaf)\$Name"
 $library = Join-Path $main 'Library'
 
 if (Test-Path -LiteralPath $target) { Stop-Refused "$target already exists" }

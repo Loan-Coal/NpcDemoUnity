@@ -14,7 +14,7 @@ task at the end of this message; its deps are done. Do that task only. `CLAUDE.m
 - Known environment, do not probe it: `unity` is on PATH, there is no live engine. Do not use `unity command`, the
   playbook or `engine-up.ps1`.
 - **Engine tasks** use the fake `IHttpSender` and the recorded fixtures in `Assets/Game/Tests/EditMode/Fixtures/` (its
-  README lists each request and the engine tag). The contract is `contracts/openapi_v1.json` in `../npc-engine-release`,
+  README lists each request and the engine tag). The contract is `contracts/openapi_v1.json` in `../_work/NPCSystem/npc-engine-release`,
   at the tag, read only. You may write `[Explicit, Category("Live")]` tests; never run them.
 
 ## Work

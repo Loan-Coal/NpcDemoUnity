@@ -304,3 +304,9 @@ A full gate took 5 to 10 minutes on 2026-12-08, and every inner-loop run paid fo
 - `check.ps1` runs EditMode only. `-Full` adds PlayMode. `-Fast` is still accepted and changes nothing.
 - Whoever proves a commit passes `-Full`: the loop session, the runner's own gates, `/demo-next`, `engine-upgrade.ps1`.
 - `scripts\new-worktree.ps1` makes worktrees with a copy of `Library`, so their first Unity run skips the full reimport.
+
+## D-032: The three repos sit in `GameEngine`, what they spawn in `GameEngine\_work`
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner)
+`NPCSystem`, `NpcDemoUnity` and `AssetLab` are side by side, so `..\<repo>` paths keep working. The engine release worktree is
+`..\_work\NPCSystem\npc-engine-release` (same folder name, so the same compose project and volumes). `new-worktree.ps1` adds
+worktrees under `..\_work\NpcDemoUnity\`.

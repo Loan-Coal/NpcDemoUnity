@@ -42,13 +42,13 @@ class NewWorktreeTests(unittest.TestCase):
         return subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script), name, branch],
                               capture_output=True, text=True, timeout=120)
 
-    def _sibling(self, name: str) -> Path:
-        return self.main.parent / f"Demo-{name}"
+    def _tree(self, name: str) -> Path:
+        return self.main.parent / "_work" / "Demo" / name
 
-    def test_it_adds_a_sibling_on_a_new_branch_with_the_library_but_no_lock_or_temp_files(self) -> None:
+    def test_it_adds_a_tree_under_work_on_a_new_branch_with_the_library_but_no_lock_or_temp_files(self) -> None:
         done = self._run("a", "fix/a")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        tree = self._sibling("a")
+        tree = self._tree("a")
         self.assertEqual(_git(tree, "branch", "--show-current"), "fix/a")
         copied = sorted(p.relative_to(tree / "Library").as_posix() for p in (tree / "Library").rglob("*") if p.is_file())
         self.assertEqual(copied, ["ArtifactDB", "Artifacts/00/a"])
@@ -59,21 +59,21 @@ class NewWorktreeTests(unittest.TestCase):
         _git(self.main, "commit", "-q", "--allow-empty", "-m", "later")
         done = self._run("b", "old")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(_git(self._sibling("b"), "rev-parse", "HEAD"), _git(self.main, "rev-parse", "old"))
+        self.assertEqual(_git(self._tree("b"), "rev-parse", "HEAD"), _git(self.main, "rev-parse", "old"))
 
     def test_from_another_worktree_it_still_copies_the_main_checkout(self) -> None:
         self.assertEqual(self._run("a", "fix/a").returncode, 0)
-        shutil.rmtree(self._sibling("a") / "Library")
-        done = self._run("c", "fix/c", root=self._sibling("a"))
+        shutil.rmtree(self._tree("a") / "Library")
+        done = self._run("c", "fix/c", root=self._tree("a"))
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertTrue((self._sibling("c") / "Library" / "ArtifactDB").exists())
+        self.assertTrue((self._tree("c") / "Library" / "ArtifactDB").exists())
 
     def test_it_refuses_an_existing_folder_and_leaves_it_alone(self) -> None:
-        self._sibling("a").mkdir()
-        (self._sibling("a") / "keep.txt").write_text("mine")
+        self._tree("a").mkdir(parents=True)
+        (self._tree("a") / "keep.txt").write_text("mine")
         done = self._run("a", "fix/a")
         self.assertNotEqual(done.returncode, 0)
-        self.assertEqual([p.name for p in self._sibling("a").iterdir()], ["keep.txt"])
+        self.assertEqual([p.name for p in self._tree("a").iterdir()], ["keep.txt"])
         self.assertEqual(_git(self.main, "branch", "--list", "fix/a"), "")
 
     def test_it_refuses_while_an_editor_has_the_main_checkout_open(self) -> None:
@@ -81,7 +81,7 @@ class NewWorktreeTests(unittest.TestCase):
         (self.main / "Temp" / "UnityLockfile").write_text("")
         done = self._run("a", "fix/a")
         self.assertNotEqual(done.returncode, 0)
-        self.assertFalse(self._sibling("a").exists(), "a Library copied while Unity writes it can be corrupt")
+        self.assertFalse(self._tree("a").exists(), "a Library copied while Unity writes it can be corrupt")
 
 
 if __name__ == "__main__":

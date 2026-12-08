@@ -1,8 +1,12 @@
 # Shared helpers for the engine scripts. Dot-source it: . "$PSScriptRoot\_engine.ps1"
 $ErrorActionPreference = 'Stop'
 $RepoRoot   = Split-Path $PSScriptRoot -Parent
-$EngineRepo = Join-Path (Split-Path $RepoRoot -Parent) 'NPCSystem'
-$ReleaseWt  = Join-Path (Split-Path $RepoRoot -Parent) 'npc-engine-release'
+# The sibling repos sit beside the main checkout, also when this runs from a worktree under _work.
+$MainGitDir = git -C $RepoRoot rev-parse --path-format=absolute --git-common-dir
+if ($LASTEXITCODE -ne 0 -or -not $MainGitDir) { throw "git cannot find the main checkout of $RepoRoot" }
+$Siblings   = Split-Path (Split-Path $MainGitDir -Parent) -Parent
+$EngineRepo = Join-Path $Siblings 'NPCSystem'
+$ReleaseWt  = Join-Path $Siblings '_work\NPCSystem\npc-engine-release'
 $HealthUrl  = 'http://127.0.0.1:8000/health'
 $HealthTimeoutSec = 240
 
