@@ -23,6 +23,9 @@ namespace NpcDemo.Tests.PlayMode
         /// <summary>About 10 s of fixed updates: far more than the walk needs, so a stuck player fails quickly.</summary>
         const int MaxWalkSteps = 500;
 
+        /// <summary>A slow frame (10 fps), forced so the walk does not depend on how busy the machine is.</summary>
+        const float SlowFrameSec = 0.1f;
+
         Keyboard _keyboard;
         readonly List<GameObject> _cleanup = new();
 
@@ -37,6 +40,7 @@ namespace NpcDemo.Tests.PlayMode
             foreach (var go in _cleanup)
                 if (go != null) Object.DestroyImmediate(go);
             _cleanup.Clear();
+            Time.captureDeltaTime = 0f;
             base.TearDown();
         }
 
@@ -99,6 +103,8 @@ namespace NpcDemo.Tests.PlayMode
         {
             // NPC at 3.01 m: SphereCollider edge at 2.51 m, just outside the 2.5 m range.
             // Player needs to move > 0.01 m for the OverlapSphere to reach it.
+            Time.captureDeltaTime = SlowFrameSec;
+            MakeFloor(); // without it the player falls out of range while the test waits (ISSUE-006)
             var playerGo = MakePlayer(out var interactor, withController: true);
             MakeNpc(new Vector3(0f, 0f, 3.01f));
 
@@ -157,6 +163,15 @@ namespace NpcDemo.Tests.PlayMode
             go.transform.position = Vector3.zero;
             _cleanup.Add(go);
             return go;
+        }
+
+        /// <summary>A floor just under the default CharacterController capsule (bottom at y = -1, skin 0.08).</summary>
+        void MakeFloor()
+        {
+            var go = new GameObject("Floor");
+            go.AddComponent<BoxCollider>().size = new Vector3(20f, 1f, 20f);
+            go.transform.position = new Vector3(0f, -1.6f, 0f); // top at y = -1.1
+            _cleanup.Add(go);
         }
 
         GameObject MakeNpc(Vector3 pos)

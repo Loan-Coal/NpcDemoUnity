@@ -39,6 +39,8 @@ past 0.02 m.
 **To fix:** Isolate test using `[UnitySetUp]` domain reload, or add `yield return new WaitForFixedUpdate()` after
 each `yield return null` in the walk loop to guarantee physics has run before position is checked.
 **Fixed:** 2026-12-08: the walk loop waits for a fixed update after each step, with a step cap that fails in seconds instead of spinning.
+**Real cause, fixed later on 2026-12-08:** the test had no floor, so on slow frames gravity pulled the player out of the NPC's
+range before E was pressed. The test now has a floor and forces 0.1 s frames, which fail every time without it.
 
 ## ISSUE-007: NpcAnimatorController has no clips, so every NPC body is in the Humanoid default pose [FIXED]
 **Found:** 2026-12-08, rendering the G7.2a review stills
