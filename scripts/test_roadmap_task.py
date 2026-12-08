@@ -58,13 +58,14 @@ class PickTests(unittest.TestCase):
     def _pick(self, text: str = TEXT, halted: dict[str, str] | None = None) -> dict:
         return pick(parse_tasks(fenced_lines(text) or []), self.root, halted or {})
 
-    def test_the_first_ready_task_wins_and_owner_or_engine_tasks_never_do(self) -> None:
+    def test_the_first_ready_task_wins_and_an_owner_task_never_does(self) -> None:
         got = self._pick()
         self.assertEqual((got["task"], got["owner_run"]), ("A1.1", ["G0.1"]))
 
-    def test_engine_bound_tasks_stay_out_even_after_the_release(self) -> None:
+    def test_an_engine_task_waits_for_the_release_then_starts(self) -> None:
+        self.assertNotEqual(self._pick()["task"], "G1.1")
         text = TEXT.replace("- [ ] **G0.1**", "- [x] **G0.1**")
-        self.assertEqual(self._pick(text)["task"], "A1.1")
+        self.assertEqual(self._pick(text)["task"], "G1.1")
 
     def test_a_missing_input_file_skips_the_task_and_names_the_file(self) -> None:
         (self.root / "raw" / "stone.jpg").unlink()

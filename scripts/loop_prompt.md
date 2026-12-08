@@ -13,6 +13,9 @@ task at the end of this message; its deps are done. Do that task only. `CLAUDE.m
   its exact path with `ls`.
 - Known environment, do not probe it: `unity` is on PATH, there is no live engine. Do not use `unity command`, the
   playbook or `engine-up.ps1`.
+- **Engine tasks** use the fake `IHttpSender` and the recorded fixtures in `Assets/Game/Tests/EditMode/Fixtures/` (its
+  README lists each request and the engine tag). The contract is `contracts/openapi_v1.json` in `../npc-engine-release`,
+  at the tag, read only. You may write `[Explicit, Category("Live")]` tests; never run them.
 
 ## Work
 1. **RED:** write the anchor test and run only it:
@@ -36,7 +39,7 @@ task at the end of this message; its deps are done. Do that task only. `CLAUDE.m
 
 ## Limits
 - Never ask a question. If a person must decide, halt.
-- Never touch `../NPCSystem*`, `../npc-engine-release`, `../DemoGame` or `../AssetLab/config/pipeline.json`.
+- Never change anything in a sibling folder except `../AssetLab`, and never `../AssetLab/config/pipeline.json`.
 - Protected here: `.claude/`, the loop, gate and roadmap scripts, `docs/FREE_ASSET_CANDIDATES.md`, `ProjectSettings/`,
   `Packages/`, `Assets/Game/EngineApi/Generated/`. The runner throws away a commit that touches one, however it was
   edited. If the task needs one, halt.

@@ -6,8 +6,9 @@
   --tick ID --summary S    tick the box and add the Session-log row (line endings kept)
 
 The runner picks, not the session: no session is spent choosing, or finding out that nothing is ready. A task is
-startable when it is open, every dep is ticked, it has no `Owner-run:` line, it does not depend on the live engine
-(G0.1/G0.2), its `Needs:` files exist, and it did not halt before with the same text (FILE maps id -> {"hash": ...}).
+startable when it is open, every dep is ticked, it has no `Owner-run:` line, its `Needs:` files exist, and it did not
+halt before with the same text (FILE maps id -> {"hash": ...}). Engine tasks run on fakes and recorded fixtures (D-024);
+a task that needs the live engine carries `Owner-run:`.
 """
 from __future__ import annotations
 
@@ -18,9 +19,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from check_roadmap import DEFAULT_PATH, Task, closure, expand, fenced_lines, parse_tasks
+from check_roadmap import DEFAULT_PATH, Task, expand, fenced_lines, parse_tasks
 
-ENGINE_TASKS = {"G0.1", "G0.2"}
 HASH_CHARS = 12
 
 
@@ -43,7 +43,7 @@ def pick(tasks: list[Task], root: Path, halted: dict[str, str]) -> dict:
         if t.owner_run:
             result["owner_run"].append(t.id)
             continue
-        if closure(t.id, by_id)[0] & ENGINE_TASKS or result["task"]:
+        if result["task"]:
             continue
         missing = [n for n in t.needs if not (root / n).exists()]
         if missing:
