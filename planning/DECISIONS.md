@@ -220,3 +220,14 @@ Render tests write to `docs/review/<id>/` in every gate, and the bytes differ fr
 dirty after G7.3a's green gate, which stopped the loop; every later task would have stopped it too.
 - `check.ps1` restores a committed render that was unchanged before the gate. New renders and ones already edited stay.
 - To change a committed render on purpose, run only its test after the gate, then commit the PNG.
+
+## D-022: Promoted assets carry their textures; .blend sources live in ArtSource
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner) · amends D-016
+Promoted FBXs arrived without their textures, and each asset's `.blend` sat beside the FBX in `Assets/`, where Unity imported it
+for nothing.
+- `ArtSource/<Kind>/<id>/` holds the `.blend` sources and is tracked through LFS; `ArtSource/raw` stays ignored. No `.blend` lives
+  under `Assets/` (an EditMode test enforces it).
+- AssetLab's promote step now copies an asset's `Textures/` and writes `materials.json` (slot -> maps and scalars) beside the FBX.
+  `promote-textures` is the backfill for assets promoted earlier: lira_fence and the 11 modular pieces.
+- Every asset is self-contained: 79 texture files hold only 28 distinct images, copied per asset rather than shared.
+- U3 turns `materials.json` into URP Lit materials and remaps the FBX's slots to them.
