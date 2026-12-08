@@ -232,7 +232,7 @@ for nothing.
 - Every asset is self-contained: 79 texture files hold only 28 distinct images, copied per asset rather than shared.
 - U3 turns `materials.json` into URP Lit materials and remaps the FBX's slots to them.
 
-## D-024: Engine tasks run overnight on fakes and recorded fixtures; live checks are one owner step
+## D-025: Engine tasks run overnight on fakes and recorded fixtures; live checks are one owner step
 **Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner) · amends D-011, D-016, D-018
 engine-v0.1.0 is out and G0.2 is done, so the runner no longer holds back tasks behind G0.1/G0.2; `Deps:` is enough.
 - Loop sessions use a fake `IHttpSender` and the payloads in `Assets/Game/Tests/EditMode/Fixtures/`, recorded at the tag. They may
@@ -241,23 +241,23 @@ engine-v0.1.0 is out and G0.2 is done, so the runner no longer holds back tasks 
   of the greybox, which may not wait for art (lint rule R4).
 - G6.2 and G8.2b need the live engine, so they are `Owner-run:` too.
 
-## D-025: No WebSocket client in v1
+## D-026: No WebSocket client in v1
 **Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner)
 The engine generates the whole reply before it cuts it into chunks, so the socket shows the first word no sooner than REST. G1.3 is
 dropped, the word-by-word reveal stays cosmetic, and proactive lines come from `GET /v1/dialogue/pending` (G4.4).
 Revisit when the engine streams real tokens.
 
-## D-026: The engine decides what an NPC reveals
+## D-027: The engine decides what an NPC reveals
 **Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner)
 G4.2 is only the relationship meter; the game has no trust gate (CLAUDE.md: no engine logic here). Known limit until the engine's LLM
 work fixes it: an NPC can be talked into telling what its secret hides (NPCSystem ISSUE-510).
 
-## D-027: Quests and the faction fork wait for engine 0.2.0
+## D-028: Quests and the faction fork wait for engine 0.2.0
 **Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner)
 In 0.1.0 every `POST /v1/action` type returns an error, and the `/v1/quest/*` routes are deprecated. G5.1 and G5.2 are built on
 `/v1/action` only, after G0.4 moves the demo to 0.2.0. G6 waits with them.
 
-## D-028: The design facts live in this repo
+## D-029: The design facts live in this repo
 **Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner)
 The earlier Unreal project is dropped as a source. `docs/GAME_DESIGN.md` holds what the open tasks need; the engine seed at the tag wins
 where they differ.

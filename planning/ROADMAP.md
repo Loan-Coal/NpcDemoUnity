@@ -13,7 +13,7 @@ ticked, by default from track G. Track A is mostly `Owner-run` (you judge the ar
 - an open task cited in `Spec:` or `Done when:` must be among the task's deps.
 
 Two tracks run in parallel in *your* time: track G in sessions, track A overnight/weekends. They meet at G7/G8.
-**D-024:** engine tasks run in the loop on a fake transport and recorded fixtures (`Assets/Game/Tests/EditMode/Fixtures/`). Whatever needs the live
+**D-025:** engine tasks run in the loop on a fake transport and recorded fixtures (`Assets/Game/Tests/EditMode/Fixtures/`). Whatever needs the live
 engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 **D-017:** the loop runs unattended. A loop task's `Done when` is proven by tests; anything to look at is rendered by code into
 `docs/review/<id>/` and listed in `planning/REVIEW.md`. You review that list in the morning and ask for small redos.
@@ -111,7 +111,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 - [ ] **G4.2** Relationship meter
   Files: `Assets/Game/Presentation/RelationshipMeter.cs`, `Assets/Game/Tests/PlayMode/RelationshipMeterTests.cs`
   Deps: G4.1, G3.1
-  Spec: read `GET /v1/npc/{npc_id}/relationship/{player_id}` when the panel opens and after each reply; show trust, fear, affection and the standing. The engine decides what Mira tells the player: the game holds no trust gate (D-026). Known limit: an NPC can be talked into telling what its secret hides (NPCSystem ISSUE-510).
+  Spec: read `GET /v1/npc/{npc_id}/relationship/{player_id}` when the panel opens and after each reply; show trust, fear, affection and the standing. The engine decides what Mira tells the player: the game holds no trust gate (D-027). Known limit: an NPC can be talked into telling what its secret hides (NPCSystem ISSUE-510).
   RED anchor: `RelationshipMeterTests.Meter_Shows_Relationship_Value`.
   Done when: tested with the fake transport: `relationship_ok.json` (all zeros, NEUTRAL) and a copy with non-zero values both show; the meter moves when the second read differs.
   Live: checked in G4.3.
@@ -493,4 +493,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-07 | A8.2 | fit_body step: MPFB macro fitting (least-squares, arm-free measurements with x_half_frac filter) + BVHTree world-space conform (FromPolygons to avoid OBJ importer rotation); all 4 tests green |
 | 2026-12-08 | G0.1 | engine-v0.1.0 (7d8940f1) up via engine-up.ps1; /health and /readiness ok; seeded 301 objects |
 | 2026-12-08 | G0.2 | DTOs generated from engine-v0.1.0 with their two support classes; the recorded dialogue payload deserializes in GeneratedDtoTests |
-| 2026-12-08 | plan | Plan fitted to engine-v0.1.0: engine tasks run on fakes and fixtures (D-024), no WebSocket (D-025), the engine decides the reveal (D-026), G5 waits for 0.2.0 (D-027), design facts in `docs/GAME_DESIGN.md` (D-028); new G0.4, G4.3, G4.4; G1.3 dropped. |
+| 2026-12-08 | plan | Plan fitted to engine-v0.1.0: engine tasks run on fakes and fixtures (D-025), no WebSocket (D-026), the engine decides the reveal (D-027), G5 waits for 0.2.0 (D-028), design facts in `docs/GAME_DESIGN.md` (D-029); new G0.4, G4.3, G4.4; G1.3 dropped. |

@@ -7,7 +7,7 @@
 
 The runner picks, not the session: no session is spent choosing, or finding out that nothing is ready. A task is
 startable when it is open, every dep is ticked, it has no `Owner-run:` line, its `Needs:` files exist, and it did not
-halt before with the same text (FILE maps id -> {"hash": ...}). Engine tasks run on fakes and recorded fixtures (D-024);
+halt before with the same text (FILE maps id -> {"hash": ...}). Engine tasks run on fakes and recorded fixtures (D-025);
 a task that needs the live engine carries `Owner-run:`.
 """
 from __future__ import annotations

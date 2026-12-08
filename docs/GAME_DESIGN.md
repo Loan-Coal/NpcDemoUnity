@@ -38,7 +38,7 @@ fades after 3 s. Standing still should freeze the world (today it does not: ISSU
 - The last 4 exchanges stay visible. `session_id` goes back with each later turn.
 - The `memories_recalled` badge shows for 5 s when the list is not empty. The list holds node ids: never show them raw.
 - **Mira's reveal:** as she warms to the player she lets out more: first that soldiers were asking about Aldric, later
-  that someone in the back deals in private business. The engine decides when; the game never checks a trust value (D-026).
+  that someone in the back deals in private business. The engine decides when; the game never checks a trust value (D-027).
 
 ## 5. Quests and the fork
 **Opening hook:** the player arrives with an amulet for "the wine merchant from Riverwheel" and no name. They find Aldric by
