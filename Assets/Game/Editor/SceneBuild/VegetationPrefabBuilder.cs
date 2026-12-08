@@ -1,131 +1,83 @@
 using System;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace NpcDemo.Editor.SceneBuild
 {
     /// <summary>
-    /// Creates a billboard-quad prefab (LODGroup + wind-ready URP Lit material) for every vegetation entry
-    /// in <see cref="GalleryData.GalleryDataPath"/> that does not already have a prefab on disk.
-    /// Uses diff and alpha 2k textures from the same directory as the prefab.
-    /// Run once after adding vegetation entries; the prefab is then tracked by git.
+    /// Rebuilds the prefab of every vegetation entry in <see cref="GalleryData.GalleryDataPath"/> from the plant's
+    /// own meshes: <c>&lt;id&gt;_lods.fbx</c> (made from the Poly Haven FBX by <c>scripts/make_vegetation_lods.py</c>)
+    /// holds <c>&lt;id&gt;_LOD0..n</c>, one LODGroup child each, with one URP Lit material per FBX slot
+    /// (<see cref="VegetationMaterialBuilder"/>). Settings come from <see cref="VegetationBuildConfig"/>.
+    /// Prefab and material assets are overwritten in place, so GUIDs and content stay stable (D-013).
     /// </summary>
     public static class VegetationPrefabBuilder
     {
-        /// <summary>Creates billboard prefabs for each vegetation gallery entry that lacks one on disk.</summary>
+        /// <summary>Rebuilds every vegetation prefab (existing ones too) from the config and the FBX meshes.</summary>
         [MenuItem("NpcDemo/Build/Vegetation Prefabs")]
         public static void Build()
         {
-            var data = GalleryData.Load(GalleryData.GalleryDataPath);
-            int built = 0;
-            foreach (var entry in data.entries)
+            var config = VegetationBuildConfig.Load();
+            var entries = GalleryData.Load(GalleryData.GalleryDataPath).entries.Where(e =>
+                string.Equals(e.kind, "vegetation", StringComparison.OrdinalIgnoreCase) &&
+                e.path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase)).ToList();
+            foreach (var entry in entries)
             {
-                if (!string.Equals(entry.kind, "vegetation", StringComparison.OrdinalIgnoreCase))
-                    continue;
-                if (!entry.path.EndsWith(".prefab", StringComparison.OrdinalIgnoreCase))
-                    continue;
-                if (File.Exists(entry.path))
-                    continue;
-
-                BuildOne(entry);
-                built++;
+                var plant = config.Find(entry.id)
+                    ?? throw new InvalidOperationException($"no entry for '{entry.id}' in {VegetationBuildConfig.ConfigPath}");
+                BuildOne(entry, plant, config);
             }
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            Debug.Log($"[VegetationPrefabBuilder] built {built} vegetation prefab(s).");
+            Debug.Log($"[VegetationPrefabBuilder] built {entries.Count} vegetation prefab(s).");
         }
 
         /// <summary>Called by the Unity CLI: <c>-executeMethod NpcDemo.Editor.SceneBuild.VegetationPrefabBuilder.BuildCli</c>.</summary>
-        public static void BuildCli()
+        public static void BuildCli() => Build();
+
+        static void BuildOne(GalleryEntry entry, VegetationPlant plant, VegetationBuildConfig config)
         {
-            Build();
-        }
+            var folder = Path.GetDirectoryName(entry.path).Replace(Path.DirectorySeparatorChar, '/');
+            var fbx = $"{folder}/{entry.id}_lods.fbx";
+            if (!File.Exists(fbx))
+                throw new FileNotFoundException($"'{fbx}' missing: run scripts/make_vegetation_lods.py in Blender");
+            AssetDatabase.ImportAsset(fbx, ImportAssetOptions.ForceSynchronousImport);
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
 
-        // --- private ---
-
-        static void BuildOne(GalleryEntry entry)
-        {
-            var prefabPath = entry.path;
-            var dir = Path.GetDirectoryName(prefabPath).Replace('\\', '/');
-            if (!Directory.Exists(dir))
-                Directory.CreateDirectory(dir);
-
-            var mat = CreateWindMaterial(entry);
-            var matPath = $"{dir}/{entry.id}_wind_mat.asset";
-            AssetDatabase.CreateAsset(mat, matPath);
-
-            // Root with LODGroup
             var root = new GameObject(entry.id);
-            var lodGroup = root.AddComponent<LODGroup>();
-
-            // Billboard quad child (LOD0)
-            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-            quad.name = "LOD0";
-            quad.transform.SetParent(root.transform, false);
-
-            var loadedMat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
-            quad.GetComponent<MeshRenderer>().sharedMaterial = loadedMat;
-
-            // Configure LODGroup with one level using the quad's renderer
-            var renderer = quad.GetComponent<Renderer>();
-            lodGroup.SetLODs(new[] { new LOD(0.1f, new[] { renderer }) });
-            lodGroup.RecalculateBounds();
-
-            PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
-            UnityEngine.Object.DestroyImmediate(root);
-        }
-
-        static Material CreateWindMaterial(GalleryEntry entry)
-        {
-            var shader = Shader.Find("Universal Render Pipeline/Lit")
-                      ?? Shader.Find("Standard");
-            var mat = new Material(shader) { name = $"{entry.id}_wind" };
-
-            var dir = Path.GetDirectoryName(entry.path).Replace('\\', '/');
-
-            var albedo = FindTexture(dir, entry.id, "_diff_2k")
-                      ?? FindTexture(dir, entry.id, "_leaf_diff_2k");
-            if (albedo != null)
-                mat.SetTexture("_BaseMap", albedo);
-
-            var normal = FindTexture(dir, entry.id, "_nor_gl_2k")
-                      ?? FindTexture(dir, entry.id, "_trunk_nor_gl_2k");
-            if (normal != null)
+            try
             {
-                mat.SetTexture("_BumpMap", normal);
-                mat.EnableKeyword("_NORMALMAP");
+                var lods = new LOD[plant.lodTriangles.Length];
+                for (var i = 0; i < lods.Length; i++)
+                {
+                    var renderer = AddLod(root, model, $"{entry.id}_LOD{i}", folder);
+                    lods[i] = new LOD(config.lodScreenHeights[i], new Renderer[] { renderer });
+                }
+                var group = root.AddComponent<LODGroup>();
+                group.SetLODs(lods);
+                group.RecalculateBounds();
+                PrefabUtility.SaveAsPrefabAsset(root, entry.path);
             }
-
-            // Alpha clip for foliage cards (wind-ready setup)
-            mat.SetFloat("_AlphaClip", 1f);
-            mat.SetFloat("_Cutoff", 0.3f);
-            mat.EnableKeyword("_ALPHATEST_ON");
-            mat.renderQueue = (int)RenderQueue.AlphaTest;
-
-            return mat;
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
         }
 
-        static Texture2D FindTexture(string dir, string id, string suffix)
+        /// <summary>Adds a child using the FBX mesh <paramref name="meshName"/>; its slots follow the FBX's material names.</summary>
+        static Renderer AddLod(GameObject root, GameObject model, string meshName, string folder)
         {
-            var path = $"{dir}/{id}{suffix}.jpg";
-            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            if (tex != null) return tex;
-
-            path = $"{dir}/{id}{suffix}.png";
-            tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            if (tex != null) return tex;
-
-            var candidates = Directory.GetFiles(dir, $"*{suffix}.jpg");
-            if (candidates.Length > 0)
-                return AssetDatabase.LoadAssetAtPath<Texture2D>(candidates[0].Replace('\\', '/'));
-
-            candidates = Directory.GetFiles(dir, $"*{suffix}.png");
-            if (candidates.Length > 0)
-                return AssetDatabase.LoadAssetAtPath<Texture2D>(candidates[0].Replace('\\', '/'));
-
-            return null;
+            var source = model.GetComponentsInChildren<MeshFilter>().FirstOrDefault(f => f.name == meshName)
+                ?? throw new InvalidOperationException($"mesh '{meshName}' not found in the {folder} LOD FBX");
+            var child = new GameObject(meshName.Substring(meshName.LastIndexOf('_') + 1));
+            child.transform.SetParent(root.transform, false);
+            child.AddComponent<MeshFilter>().sharedMesh = source.sharedMesh;
+            var renderer = child.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = source.GetComponent<Renderer>().sharedMaterials
+                .Select(m => VegetationMaterialBuilder.Build(folder, m.name)).ToArray();
+            return renderer;
         }
     }
 }

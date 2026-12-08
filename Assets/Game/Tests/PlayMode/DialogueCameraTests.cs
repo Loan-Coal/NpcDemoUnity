@@ -1,143 +1,150 @@
 using System.Collections;
-using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 using NpcDemo.Presentation;
 using NUnit.Framework;
-using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.TestTools;
 
 namespace NpcDemo.Tests.PlayMode
 {
     /// <summary>
-    /// G7.3a: DialogueCamera frames each body's head in the upper third of the view.
-    /// A medium shot is used for bodies without blendshapes; a close-up for bodies that have them.
-    /// Renders stills to docs/review/G7.3a/ for morning review.
+    /// G7.3a: DialogueCamera films the real face from the front. Close-up for a body that has the dialogue
+    /// blendshapes, medium shot otherwise. Stills go to docs/review/G7.3a/. Head extents are measured from the
+    /// skinned mesh, not from the production code's bone proportions.
     /// </summary>
     public class DialogueCameraTests
     {
-        const string ReviewDir = "docs/review/G7.3a";
+        const string ReviewDir     = "docs/review/G7.3a";
+        const string LiraPath      = "Assets/Art/Characters/lira_fence/character.fbx";
+        const string MannequinPath = "Assets/Art/Animation/Mannequin_F.fbx";
+        const float MinCloseUpHead = 0.25f;
+        const float FullWeight     = 100f;
+        static readonly string[] BlinkSmile =
+            { DialogueCamera.EyeBlinkLeft, DialogueCamera.EyeBlinkRight,
+              DialogueCamera.MouthSmileLeft, DialogueCamera.MouthSmileRight };
+
+        DialogueCameraRig _rig;
+
+        [SetUp] public void SetUp() { _rig = new DialogueCameraRig(); _rig.Begin(); }
+        [TearDown] public void TearDown() => _rig.End();
 
         [UnityTest]
-        public IEnumerator Frames_Head_In_Upper_Third()
+        public IEnumerator CloseUp_Frames_Lira_Face_From_The_Front()
         {
-            Directory.CreateDirectory(ReviewDir);
-
-            yield return FrameBody("medium_no_blendshapes", withBlendshapes: false,  expectCloseUp: false);
-            yield return FrameBody("closeup_with_blendshapes", withBlendshapes: true, expectCloseUp: true);
-        }
-
-        IEnumerator FrameBody(string label, bool withBlendshapes, bool expectCloseUp)
-        {
-            var root = new GameObject($"Test_{label}");
-            SetupLight(root);
-
-            var bodyGo = SetupBody(root, withBlendshapes);
-            SetupLabel(root, label);
-
-            var dcGo = new GameObject("DialogueCam");
-            dcGo.AddComponent<CinemachineCamera>();
-            var dc = dcGo.AddComponent<DialogueCamera>();
-            dc.ActivateFor(bodyGo.transform);
-
-            Assert.That(dc.IsCloseUp, Is.EqualTo(expectCloseUp),
-                $"{label}: IsCloseUp should be {expectCloseUp}");
-
-            var renderCam = SetupCamera(root, dcGo.transform.position, dcGo.transform.rotation);
-
-            var headPos = bodyGo.transform.position + Vector3.up * 1.6f;
-            var vp = renderCam.WorldToViewportPoint(headPos);
-            Assert.That(vp.y, Is.GreaterThan(2f / 3f),
-                $"{label}: head viewport y {vp.y:F3} must be > 0.667 (upper third)");
-
+            var shot = _rig.Frame(LiraPath, Vector3.zero, 0f);
+            Assert.That(shot.Dc.IsCloseUp, Is.True, "Lira has the dialogue blendshapes");
+            Assert.That(HeadMeasure.Facing(shot.Body).z, Is.GreaterThan(0.9f),
+                "Lira's face points along her root's +Z");
+            DialogueCameraRig.AssertFraming(shot, MinCloseUpHead);
             yield return null;
-
-            SaveRender(renderCam, label);
-
-            Object.DestroyImmediate(root);
-            Object.DestroyImmediate(dcGo);
+            DialogueCameraRig.SaveRender(shot.Cam, ReviewDir, "closeup_with_blendshapes");
         }
 
-        static GameObject SetupBody(GameObject root, bool withBlendshapes)
+        [UnityTest]
+        public IEnumerator Medium_Shot_Frames_Blendshapeless_Body_From_The_Front()
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            go.transform.SetParent(root.transform, false);
-            go.transform.localPosition = Vector3.zero;
-
-            var r = go.GetComponent<Renderer>();
-            r.material = new Material(Shader.Find("Universal Render Pipeline/Lit")
-                ?? Shader.Find("Standard"));
-            r.material.color = withBlendshapes ? new Color(0.3f, 0.5f, 0.9f) : new Color(0.6f, 0.6f, 0.6f);
-
-            if (withBlendshapes)
-                AddBlendshapeMesh(go);
-
-            return go;
+            var shot = _rig.Frame(MannequinPath, Vector3.zero, 0f);
+            Assert.That(shot.Dc.IsCloseUp, Is.False, "the mannequin has no blendshapes");
+            DialogueCameraRig.AssertFraming(shot, 0f);
+            yield return null;
+            DialogueCameraRig.SaveRender(shot.Cam, ReviewDir, "medium_no_blendshapes");
         }
 
-        static void AddBlendshapeMesh(GameObject go)
+        [Test]
+        public void CloseUp_Works_For_A_Rotated_And_Translated_Body()
         {
-            var mesh = new Mesh();
-            mesh.vertices  = new[] { Vector3.zero, Vector3.up, Vector3.right };
-            mesh.triangles = new[] { 0, 1, 2 };
-            mesh.RecalculateNormals();
-            mesh.AddBlendShapeFrame("bs0", 100f,
-                new[] { new Vector3(0.1f, 0f, 0f), Vector3.zero, Vector3.zero }, null, null);
-
-            var smr = go.AddComponent<SkinnedMeshRenderer>();
-            smr.sharedMesh = mesh;
+            var shot = _rig.Frame(LiraPath, new Vector3(4f, 0.3f, -7f), 135f);
+            DialogueCameraRig.AssertFraming(shot, MinCloseUpHead);
         }
 
-        static void SetupLight(GameObject root)
+        [Test]
+        public void Medium_Works_For_A_Rotated_And_Translated_Body()
         {
-            var go = new GameObject("Light");
-            go.transform.SetParent(root.transform, false);
-            go.transform.rotation = Quaternion.Euler(45f, -30f, 0f);
-            var l = go.AddComponent<Light>();
-            l.type      = LightType.Directional;
-            l.intensity = 1.3f;
+            var shot = _rig.Frame(MannequinPath, new Vector3(-3f, 0f, 5f), -70f);
+            DialogueCameraRig.AssertFraming(shot, 0f);
         }
 
-        static void SetupLabel(GameObject root, string label)
+        [UnityTest]
+        public IEnumerator CloseUp_Blink_And_Smile_Still()
         {
-            var go = new GameObject("Label");
-            go.transform.SetParent(root.transform, false);
-            go.transform.localPosition = new Vector3(0f, 2.4f, 0f);
-            var tm = go.AddComponent<TextMesh>();
-            tm.text     = label.ToUpperInvariant();
-            tm.fontSize = 36;
-            tm.anchor   = TextAnchor.MiddleCenter;
-            tm.color    = Color.white;
+            var shot = _rig.Frame(LiraPath, Vector3.zero, 0f);
+            var touched = ApplyOnEveryFaceMesh(shot.Body, BlinkSmile, FullWeight);
+            foreach (var name in BlinkSmile)
+                Assert.That(touched.ContainsKey(name) && touched[name] >= 1, Is.True, $"{name} applied somewhere");
+            Assert.That(touched[DialogueCamera.EyeBlinkLeft], Is.GreaterThanOrEqualTo(2),
+                "eyeBlinkLeft is on the face and at least one more face mesh (eyelashes, eyebrows, eyes)");
+            AssertWeights(shot.Body, BlinkSmile, FullWeight);
+            yield return null;
+            DialogueCameraRig.SaveRender(shot.Cam, ReviewDir, "closeup_blink_smile");
         }
 
-        static Camera SetupCamera(GameObject root, Vector3 position, Quaternion rotation)
+        [Test]
+        public void Render_Scene_Has_No_Text()
         {
-            var go = new GameObject("RenderCam");
-            go.transform.SetParent(root.transform, false);
-            go.transform.SetPositionAndRotation(position, rotation);
-            var cam = go.AddComponent<Camera>();
-            cam.backgroundColor = new Color(0.08f, 0.08f, 0.1f);
-            cam.clearFlags      = CameraClearFlags.SolidColor;
-            cam.fieldOfView     = 60f;
-            return cam;
+            _rig.Frame(LiraPath, Vector3.zero, 0f);
+            Assert.That(Object.FindObjectsByType<TextMesh>(FindObjectsSortMode.None), Is.Empty);
         }
 
-        static void SaveRender(Camera cam, string label)
+        [Test]
+        public void Usable_Blendshapes_Need_All_Dialogue_Shapes_On_One_Renderer()
         {
-            var rt = new RenderTexture(640, 480, 24);
-            cam.targetTexture = rt;
-            cam.Render();
+            var all = DialogueShapes();
+            Assert.That(Usable(Body(all)), Is.True, "all shapes on one renderer");
+            Assert.That(Usable(Body(new[] { "bs0" })), Is.False, "one unrelated shape");
+            Assert.That(Usable(Body(all.Take(all.Length - 1).ToArray())), Is.False, "one shape short");
+            Assert.That(Usable(Body(all.Take(2).ToArray(), all.Skip(2).ToArray())),
+                Is.False, "shapes spread over two renderers");
+        }
 
-            RenderTexture.active = rt;
-            var tex = new Texture2D(640, 480, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, 640, 480), 0, 0);
-            tex.Apply();
+        // --- helpers ---
 
-            cam.targetTexture    = null;
-            RenderTexture.active = null;
-            Object.DestroyImmediate(rt);
+        static Dictionary<string, int> ApplyOnEveryFaceMesh(GameObject body, string[] names, float weight)
+        {
+            var touched = new Dictionary<string, int>();
+            foreach (var smr in body.GetComponentsInChildren<SkinnedMeshRenderer>())
+                foreach (var name in names)
+                {
+                    int i = smr.sharedMesh.GetBlendShapeIndex(name);
+                    if (i < 0) continue;
+                    smr.SetBlendShapeWeight(i, weight);
+                    touched[name] = touched.TryGetValue(name, out var n) ? n + 1 : 1;
+                }
+            return touched;
+        }
 
-            File.WriteAllBytes(Path.Combine(ReviewDir, $"{label}.png"), tex.EncodeToPNG());
-            Object.DestroyImmediate(tex);
+        static void AssertWeights(GameObject body, string[] names, float weight)
+        {
+            foreach (var smr in body.GetComponentsInChildren<SkinnedMeshRenderer>())
+                foreach (var name in names)
+                {
+                    int i = smr.sharedMesh.GetBlendShapeIndex(name);
+                    if (i >= 0) Assert.That(smr.GetBlendShapeWeight(i), Is.EqualTo(weight), $"{smr.name}.{name}");
+                }
+        }
+
+        static string[] DialogueShapes() => new[]
+        {
+            DialogueCamera.JawOpen, DialogueCamera.EyeBlinkLeft, DialogueCamera.EyeBlinkRight,
+            DialogueCamera.MouthSmileLeft, DialogueCamera.MouthSmileRight,
+        };
+
+        static bool Usable(GameObject body) => DialogueCamera.HasUsableBlendshapes(body.transform);
+
+        /// <summary>A body with one renderer per shape list.</summary>
+        static GameObject Body(params string[][] shapesPerRenderer)
+        {
+            var root = new GameObject("SyntheticBody");
+            foreach (var shapes in shapesPerRenderer)
+            {
+                var mesh = new Mesh { vertices = new[] { Vector3.zero, Vector3.up, Vector3.right }, triangles = new[] { 0, 1, 2 } };
+                foreach (var s in shapes)
+                    mesh.AddBlendShapeFrame(s, FullWeight, new Vector3[3], null, null);
+                var go = new GameObject("Part");
+                go.transform.SetParent(root.transform, false);
+                go.AddComponent<SkinnedMeshRenderer>().sharedMesh = mesh;
+            }
+            return root;
         }
     }
 }

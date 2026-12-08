@@ -1,0 +1,9 @@
+{
+  "lodScreenHeights": [0.25, 0.02],
+  "plants": [
+    { "id": "quiver_tree_01", "sourceObject": "quiver_tree_01_LOD0", "lodTriangles": [3300, 1500] },
+    { "id": "quiver_tree_02", "sourceObject": "quiver_tree_02_LOD0", "lodTriangles": [3300, 1500] },
+    { "id": "shrub_01",       "sourceObject": "shrub_01_a_LOD0",    "lodTriangles": [3300, 1500] },
+    { "id": "shrub_02",       "sourceObject": "shrub_02_b_LOD0",    "lodTriangles": [3300, 1500] }
+  ]
+}
