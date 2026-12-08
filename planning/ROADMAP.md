@@ -58,7 +58,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Spec: an unknown enum value parses to a declared `Unknown`, never throws. Generic over any enum that declares `Unknown`; no generated DTOs needed (D-011).
   RED anchor: `SafeEnumTests.Unknown_Value_Falls_Back`.
   Done when: unknown, null, empty and differently-cased values are tested.
-- [ ] **G1.2b** The fallback line on timeout, engine-down or LLM failure
+- [x] **G1.2b** The fallback line on timeout, engine-down or LLM failure
   Files: `Assets/Game/Core/FallbackLines.cs`, `Assets/Game/Data/fallback_lines.json`, `Assets/Game/Tests/EditMode/FallbackLinesTests.cs`
   Deps: G1.1
   Spec: a timeout, engine-down or any 503 `llm_*` code returns a per-NPC canned line from `fallback_lines.json` (author one for each of the 5 NPCs with a body, `docs/GAME_DESIGN.md` §3). No automatic retry: the player may send the message again.
@@ -497,3 +497,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-08 | plan | Plan fitted to engine-v0.1.0: engine tasks run on fakes and fixtures (D-025), no WebSocket (D-026), the engine decides the reveal (D-027), G5 waits for 0.2.0 (D-028), design facts in `docs/GAME_DESIGN.md` (D-029); new G0.4, G4.3, G4.4; G1.3 dropped. |
 | 2026-12-08 | A6.8a | Grass tile replaced by a soft green-tinted leafy_grass after the render review; the owner accepted the ground surfaces |
 | 2026-12-08 | G1.1 | EngineConfig, IHttpSender, RestTransport, EngineError and SystemHttpSender created; envelope unwrapping, auth header, timeouts, and error parsing all tested and green. |
+| 2026-12-08 | G1.2b | FallbackLines class + JSON data: returns per-NPC canned line on timeout, engine-down, or any 503 llm_* code after exactly one request |

@@ -1,0 +1,9 @@
+{
+  "lines": [
+    {"npc_id": "mira_innkeeper", "line": "The inn's a bit busy right now. Try me in a moment."},
+    {"npc_id": "lira_fence", "line": "I can't talk right now. Come back later."},
+    {"npc_id": "aldric_merchant", "line": "Forgive me, I'm occupied with a customer."},
+    {"npc_id": "captain_sorn", "line": "Not now. Duty calls."},
+    {"npc_id": "old_henryk", "line": "My old ears are playing tricks. What was that?"}
+  ]
+}
