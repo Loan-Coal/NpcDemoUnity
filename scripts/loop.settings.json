@@ -1,6 +1,7 @@
 {
   "claudeMdExcludes": ["**/.claude/rules/**"],
   "includeGitInstructions": false,
+  "attribution": { "commit": "", "pr": "" },
   "hooks": {
     "Stop": [
       {
