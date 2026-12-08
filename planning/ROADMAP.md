@@ -367,7 +367,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Deps: A6.5, A6.2, A0.2b, A7.4
   Spec: turntable render of the low-poly prop → ComfyUI img2img (realistic) → Hunyuan3D-2.1 shape + paint → decimate to budget, re-unwrap, bake → fit to the original's bbox and pivot → export.
   Done when: 5 MegaKit props, run with `night` (A7.4) and promoted, pass G8.0's check, each beside its Poly Haven CC0 equivalent in the gallery; renders in `planning/REVIEW.md`.
-- [ ] **A6.8a** Recipe D `ground_vegetation`: cobble, mud and dirt
+- [x] **A6.8a** Recipe D `ground_vegetation`: cobble, mud and dirt
   Files: `../AssetLab/recipes/ground_vegetation.json`, `Assets/Art/Ground/`, `Assets/Game/Data/art_gallery.json`, `docs/ASSET_MANIFEST.md`
   Deps: A6.2, G8.0
   Needs: `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/cobblestone_floor_05/cobblestone_floor_05_nor_gl_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/brown_mud_dry/brown_mud_dry_nor_gl_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_diff_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_arm_2k.jpg`, `ArtSource/raw/cc0/polyhaven/dirt_floor/dirt_floor_nor_gl_2k.jpg`
@@ -495,3 +495,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-08 | G0.1 | engine-v0.1.0 (7d8940f1) up via engine-up.ps1; /health and /readiness ok; seeded 301 objects |
 | 2026-12-08 | G0.2 | DTOs generated from engine-v0.1.0 with their two support classes; the recorded dialogue payload deserializes in GeneratedDtoTests |
 | 2026-12-08 | plan | Plan fitted to engine-v0.1.0: engine tasks run on fakes and fixtures (D-025), no WebSocket (D-026), the engine decides the reveal (D-027), G5 waits for 0.2.0 (D-028), design facts in `docs/GAME_DESIGN.md` (D-029); new G0.4, G4.3, G4.4; G1.3 dropped. |
+| 2026-12-08 | A6.8a | Grass tile replaced by a soft green-tinted leafy_grass after the render review; the owner accepted the ground surfaces |
