@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -11,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from check_roadmap import fenced_lines, parse_tasks  # noqa: E402
 from loop_usage import summarise  # noqa: E402
-from roadmap_task import brief, pick, tick  # noqa: E402
+from roadmap_task import brief, gpu_holder, pick, tick, writes_other_repo  # noqa: E402
 
 TEXT = """# Roadmap
 <!-- LOOP:QUEUE start -->
@@ -81,6 +83,136 @@ class PickTests(unittest.TestCase):
     def test_nothing_ready_gives_no_task(self) -> None:
         text = TEXT.replace("- [ ] **A1.", "- [x] **A1.")
         self.assertIsNone(self._pick(text)["task"])
+
+
+GPU_TEXT = TEXT.replace("  Spec: SPEC-ONE\n", "  GPU: yes\n  Spec: SPEC-ONE\n")
+
+
+class GpuPickTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        (self.root / "raw").mkdir()
+        (self.root / "raw" / "stone.jpg").write_text("x")
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _pick(self, busy: str | None, halted: dict[str, str] | None = None) -> dict:
+        return pick(parse_tasks(fenced_lines(GPU_TEXT) or []), self.root, halted or {}, gpu_busy=busy)
+
+    def test_a_gpu_task_starts_when_the_gpu_is_free_and_says_so(self) -> None:
+        got = self._pick(None)
+        self.assertEqual((got["task"], got["gpu"]), ("A1.1", True))
+
+    def test_a_gpu_task_is_skipped_while_the_gpu_is_busy_and_the_next_one_starts(self) -> None:
+        got = self._pick("worker (pid 7)")
+        self.assertEqual((got["task"], got["gpu"]), ("A1.2", False))
+        self.assertEqual(got["skipped"], [{"id": "A1.1", "why": "GPU busy: worker (pid 7)"}])
+
+    def test_a_busy_gpu_halts_nothing_and_the_task_returns_when_it_frees(self) -> None:
+        self._pick("w")
+        self.assertEqual(self._pick(None, {})["task"], "A1.1")
+
+    def test_a_task_without_a_gpu_line_never_waits(self) -> None:
+        got = pick(parse_tasks(fenced_lines(TEXT) or []), self.root, {}, gpu_busy="w")
+        self.assertEqual((got["task"], got["gpu"]), ("A1.1", False))
+
+
+BORROW_TEXT = """# Roadmap
+<!-- LOOP:QUEUE start -->
+### Phase G1 - test
+- [ ] **G1.1** writes the lab
+  Files: `Assets/a.cs`, `../AssetLab/pipeline/x.py`
+  Deps: none
+- [ ] **G1.2** only reads the lab
+  Files: `Assets/b.cs`
+  Deps: none
+  Spec: read `../AssetLab/docs/y.md`
+- [ ] **G1.3** another repo with a similar name
+  Files: `../AssetLab2/x.py`
+  Deps: none
+<!-- LOOP:QUEUE end -->
+"""
+
+
+class BorrowPickTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _pick(self, **kw: object) -> dict:
+        (self.root / "raw").mkdir(exist_ok=True)
+        return pick(parse_tasks(fenced_lines(BORROW_TEXT) or []), self.root, {}, **kw)
+
+    def test_only_a_files_path_inside_the_other_repo_means_a_borrow(self) -> None:
+        tasks = {t.id: t for t in parse_tasks(fenced_lines(BORROW_TEXT) or [])}
+        got = {i: writes_other_repo(t, "../AssetLab") for i, t in tasks.items()}
+        self.assertEqual(got, {"G1.1": True, "G1.2": False, "G1.3": False})
+        self.assertTrue(writes_other_repo(tasks["G1.3"], "../AssetLab2"))
+        self.assertTrue(writes_other_repo(tasks["G1.1"], r"..\AssetLab/"))
+        self.assertFalse(writes_other_repo(tasks["G1.1"], ""))
+
+    def test_the_pick_says_whether_it_borrows(self) -> None:
+        self.assertEqual((self._pick(other_repo="../AssetLab")["task"], self._pick(other_repo="../AssetLab")["borrow"]), ("G1.1", True))
+        self.assertFalse(self._pick()["borrow"])
+
+    def test_a_refused_borrow_passes_over_every_task_that_needs_the_repo_and_halts_none(self) -> None:
+        got = self._pick(other_repo="../AssetLab", exclude_other="AssetLab is in use by its own loop")
+        self.assertEqual((got["task"], got["borrow"]), ("G1.2", False))
+        self.assertEqual(got["skipped"], [{"id": "G1.1", "why": "AssetLab is in use by its own loop"}])
+
+
+class GpuLockTests(unittest.TestCase):
+    """The picker only reads the lock (same rules as pipeline/gpu_lock.py and gpu-run.ps1) and never changes it."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.lock = Path(self._tmp.name) / "gpu.lock"
+        self.env = {"GPU_LOCK_DIR": str(self.lock)}
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def _make(self, pid: str | None, owner: str = "NPCSystem ollama") -> None:
+        self.lock.mkdir()
+        if pid is not None:
+            (self.lock / "pid").write_text(pid + "\n")
+            (self.lock / "owner").write_text(owner + "\n")
+
+    def test_no_folder_means_free(self) -> None:
+        self.assertIsNone(gpu_holder(self.env))
+
+    def test_a_live_holder_is_named(self) -> None:
+        self._make(str(os.getpid()))
+        self.assertEqual(gpu_holder(self.env), f"NPCSystem ollama (pid {os.getpid()})")
+
+    def test_a_dead_pid_means_free_and_the_folder_is_left_alone(self) -> None:
+        done = subprocess.Popen([sys.executable, "-c", "pass"])
+        done.wait()
+        self._make(str(done.pid))
+        self.assertIsNone(gpu_holder(self.env))
+        self.assertTrue((self.lock / "pid").exists())
+
+    def test_a_folder_without_a_pid_is_held_for_its_first_30_seconds_only(self) -> None:
+        self._make(None)
+        self.assertIn("starting up", gpu_holder(self.env) or "")
+        old = self.lock.stat().st_mtime - 31
+        os.utime(self.lock, (old, old))
+        self.assertIsNone(gpu_holder(self.env))
+
+    def test_an_unreadable_pid_counts_as_no_pid(self) -> None:
+        self._make("not-a-number")
+        self.assertIn("starting up", gpu_holder(self.env) or "")
+
+    def test_without_the_override_the_lock_is_under_local_app_data(self) -> None:
+        base = Path(self._tmp.name)
+        (base / "hackathons" / "gpu.lock").mkdir(parents=True)
+        (base / "hackathons" / "gpu.lock" / "pid").write_text(f"{os.getpid()}\n")
+        self.assertIn(f"pid {os.getpid()}", gpu_holder({"LOCALAPPDATA": str(base)}) or "")
 
 
 class BriefTests(unittest.TestCase):

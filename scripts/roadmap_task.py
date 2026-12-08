@@ -1,27 +1,90 @@
 """Pick the loop's next task and print what its session needs to know (D-018).
 
-  --next [--halted FILE]   JSON: {"task", "hash", "owner_run", "skipped"}; task is null when nothing can start
+  --next [--halted FILE] [--other-repo REL] [--exclude-other WHY]
+                           JSON: {"task", "hash", "gpu", "borrow", "owner_run", "skipped"}; task is null when nothing can start;
+                           gpu: the picked task has a `GPU: yes` line; borrow: its `Files:` line names a path in REL;
+                           WHY, when given, is the reason every task with such a path is passed over
   --brief ID               the phase heading and intro, then that one task block, then its confirmed inputs
        [--contract FILE --out FILE]   write a session's whole prompt instead: FILE's text, then the brief
   --tick ID --summary S    tick the box and add the Session-log row (line endings kept)
 
 The runner picks, not the session: no session is spent choosing, or finding out that nothing is ready. A task is
 startable when it is open, every dep is ticked, it has no `Owner-run:` line, its `Needs:` files exist, and it did not
-halt before with the same text (FILE maps id -> {"hash": ...}). Engine tasks run on fakes and recorded fixtures (D-025);
+halt before with the same text (FILE maps id -> {"hash": ...}). A `GPU: yes` task is passed over (not halted) while the
+shared GPU lock is held by a live process (`GPU busy: <owner>`). Engine tasks run on fakes and recorded fixtures (D-025);
 a task that needs the live engine carries `Owner-run:`.
 """
 from __future__ import annotations
 
 import argparse
+import ctypes
 import hashlib
 import json
+import os
 import sys
+import time
+from collections.abc import Callable, Mapping
 from datetime import date
 from pathlib import Path
 
 from check_roadmap import DEFAULT_PATH, Task, expand, fenced_lines, parse_tasks
 
 HASH_CHARS = 12
+GPU_PIDLESS_GRACE_S = 30.0
+_STILL_ACTIVE = 259
+_PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+
+
+def _pid_alive(pid: int) -> bool:
+    """True when a process with this pid runs. Read-only: on Windows it asks for its exit code, it sends no signal."""
+    if pid <= 0:
+        return False
+    if sys.platform != "win32":
+        try:
+            os.kill(pid, 0)
+        except OSError:
+            return False
+        return True
+    kernel32 = ctypes.windll.kernel32
+    handle = kernel32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
+    if not handle:
+        return False
+    try:
+        code = ctypes.c_ulong()
+        return bool(kernel32.GetExitCodeProcess(handle, ctypes.byref(code))) and code.value == _STILL_ACTIVE
+    finally:
+        kernel32.CloseHandle(handle)
+
+
+def _read_lock_file(path: Path) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8-sig").strip()
+    except OSError:
+        return None
+
+
+def gpu_holder(env: Mapping[str, str] = os.environ, alive: Callable[[int], bool] = _pid_alive,
+               now: Callable[[], float] = time.time) -> str | None:
+    """Who holds the shared GPU lock, or None when it is free. Reads only: it never takes or removes the lock.
+
+    Same rules as pipeline/gpu_lock.py and gpu-run.ps1: `GPU_LOCK_DIR`, else `%LOCALAPPDATA%/hackathons/gpu.lock`; a
+    dead pid means free; a folder without a readable pid counts as held for its first 30 s.
+    """
+    base = env.get("LOCALAPPDATA") or str(Path.home())
+    lock = Path(env["GPU_LOCK_DIR"]) if env.get("GPU_LOCK_DIR") else Path(base) / "hackathons" / "gpu.lock"
+    if not lock.is_dir():
+        return None
+    try:
+        pid = int(_read_lock_file(lock / "pid") or "")
+    except ValueError:
+        try:
+            held = now() - lock.stat().st_mtime < GPU_PIDLESS_GRACE_S
+        except OSError:
+            return None
+        return "a process starting up" if held else None
+    if not alive(pid):
+        return None
+    return f"{_read_lock_file(lock / 'owner') or '?'} (pid {pid})"
 
 
 def task_hash(task: Task) -> str:
@@ -35,10 +98,33 @@ def _ready(tasks: list[Task], by_id: dict[str, Task]) -> list[Task]:
             and all(by_id[d].done for dep in t.deps or () for d in expand(dep, by_id))]
 
 
-def pick(tasks: list[Task], root: Path, halted: dict[str, str]) -> dict:
-    """The next startable task, with the ready owner steps and every ready task passed over (and why)."""
+def _norm_path(path: str) -> str:
+    return path.strip().replace("\\", "/").removeprefix("./").rstrip("/").lower()
+
+
+def writes_other_repo(task: Task, other_repo: str) -> bool:
+    """True when a path on the task's `Files:` line is the other repo or inside it (`../AssetLab/...`).
+
+    Only `Files:` counts: a mention in `Needs:` or `Spec:` is a read.
+    """
+    prefix = _norm_path(other_repo)
+    if not prefix:
+        return False
+    return any(_norm_path(f) == prefix or _norm_path(f).startswith(prefix + "/") for f in task.files)
+
+
+def pick(tasks: list[Task], root: Path, halted: dict[str, str], gpu_busy: str | None = None,
+         other_repo: str = "", exclude_other: str = "") -> dict:
+    """The next startable task, with the ready owner steps and every ready task passed over (and why).
+
+    `gpu_busy` names the holder of the shared GPU lock (None = free): a `GPU: yes` task is passed over while it is set,
+    and picked again by a later call. `gpu` in the result says whether the picked task needs the GPU.
+    `other_repo` is the other repo's path as the roadmap writes it (`../AssetLab`): `borrow` says whether the picked task
+    writes there (its `Files:` line names it). A non-empty `exclude_other` is the reason every such task is passed over
+    (the runner could not borrow the repo); nothing is halted.
+    """
     by_id = {t.id: t for t in tasks}
-    result: dict = {"task": None, "hash": "", "owner_run": [], "skipped": []}
+    result: dict = {"task": None, "hash": "", "gpu": False, "borrow": False, "owner_run": [], "skipped": []}
     for t in _ready(tasks, by_id):
         if t.owner_run:
             result["owner_run"].append(t.id)
@@ -50,8 +136,12 @@ def pick(tasks: list[Task], root: Path, halted: dict[str, str]) -> dict:
             result["skipped"].append({"id": t.id, "why": f"missing: {', '.join(missing)}"})
         elif halted.get(t.id) == task_hash(t):
             result["skipped"].append({"id": t.id, "why": "halted before, text unchanged"})
+        elif exclude_other and writes_other_repo(t, other_repo):
+            result["skipped"].append({"id": t.id, "why": exclude_other})
+        elif t.gpu and gpu_busy:
+            result["skipped"].append({"id": t.id, "why": f"GPU busy: {gpu_busy}"})
         else:
-            result.update(task=t.id, hash=task_hash(t))
+            result.update(task=t.id, hash=task_hash(t), gpu=t.gpu, borrow=writes_other_repo(t, other_repo))
     return result
 
 
@@ -115,11 +205,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--contract", type=Path)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--roadmap", type=Path, default=DEFAULT_PATH)
+    parser.add_argument("--other-repo", default="", help="the other repo as the roadmap writes it, e.g. ../AssetLab")
+    parser.add_argument("--exclude-other", default="", help="why tasks writing the other repo are passed over")
     args = parser.parse_args(argv)
     text = args.roadmap.read_text(encoding="utf-8")
     root = args.roadmap.resolve().parent.parent
     if args.next:
-        print(json.dumps(pick(parse_tasks(fenced_lines(text) or []), root, _load_halted(args.halted))))
+        tasks = parse_tasks(fenced_lines(text) or [])
+        print(json.dumps(pick(tasks, root, _load_halted(args.halted), gpu_holder(), args.other_repo, args.exclude_other)))
         return 0
     try:
         if args.tick:

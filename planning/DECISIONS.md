@@ -310,3 +310,42 @@ A full gate took 5 to 10 minutes on 2026-12-08, and every inner-loop run paid fo
 `NPCSystem`, `NpcDemoUnity` and `AssetLab` are side by side, so `..\<repo>` paths keep working. The engine release worktree is
 `..\_work\NPCSystem\npc-engine-release` (same folder name, so the same compose project and volumes). `new-worktree.ps1` adds
 worktrees under `..\_work\NpcDemoUnity\`.
+
+## D-033: One overnight loop per repo, all running at once
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner asked for L0.4)
+The NpcDemoUnity, AssetLab and NPCSystem loops run at the same time without breaking each other. `scripts\run-loop.ps1` reads
+`<Root>\scripts\loop.config.json` when it exists (AssetLab's roadmap runs in a second instance, not a second roadmap in one runner).
+Without the file the runner behaves as before (NpcDemoUnity, AssetLab beside it, its unittest suite as that repo's gate).
+- The config names the state folder (`%LOCALAPPDATA%\<name>\loop`), roadmap, prompt, protected regexes, gate, the other repo and its
+  gate. A bad config, a missing field or a missing named file stops the run (exit 2) before any session. The helper tools stay the
+  runner's own.
+- Two named system mutexes per checkout, named by a hash of its normalised full path. `loop`: held for the whole run by the runner
+  whose Root it is; held already means a second launch, which exits 2 having changed nothing. `tree`: held by whoever may write that
+  checkout: its own runner for the whole run, or the other runner while it borrows the checkout for one task. A runner that finds its
+  Root's tree held waits for it, up to `-StopAt`, before it clears a lock, checks the tree or runs a gate. A dead holder's mutex counts as
+  taken. (A first design took one mutex per pair of repos; it made the two loops take turns, which is not wanted.)
+- A task borrows the other repo only when a path on its `Files:` line starts with the config's `otherRepo` (default `../AssetLab`);
+  a mention in `Needs:` or `Spec:` is a read. The runner takes the other tree's mutex without waiting. If it is held (that repo's own
+  loop runs), every task that needs the repo is passed over for this pick with `<repo> is in use by its own loop`, never halted, and
+  the picker goes on. The other tree must be clean and its gate green first (the green HEAD is remembered for the night); otherwise those
+  tasks are skipped for the night, one row says why, and the night goes on.
+- A borrow never leaves the other repo in a state that stops that repo's own loop. One function (`Close-Borrow`), used by every way
+  out of the run (each exit, break, launch error and rewritten-history halt, through a `finally`), leaves it clean and on the HEAD from
+  before the task, or on the task's commits when this run proved the gate green. This amends D-017/D-018: a failed borrowed task's
+  commits in the other repo are now set aside as in Root (leftovers stashed as `loop <name>: skip <id>`, commits to `loop-failed/<id>`,
+  `-protected` after a protected hit, reset to the old HEAD) instead of staying. It acts only while the tree mutex is held and only if
+  the old HEAD is still an ancestor; otherwise nothing is touched, the log row says UNTOUCHED and the night stops. A red gate in either
+  repo after a borrowed task is a FAIL (both repos undone, remembered in halted.json, the night goes on). A usage-limit wait inside the
+  run keeps the borrow; a limit that ends the run (past `-StopAt`, or right after waking) undoes both repos, removes resume.json and
+  does not remember the task, so a task that borrows is never resumed across launches (such a resume file, or an old-format one, is
+  discarded without touching either repo). Only a killed runner cannot clean up; its borrowed repo stays as it was.
+- Without a borrow a runner never writes, stashes, resets, gates, kills a Unity for, clears a lock in, or reads the dirt or HEAD of the
+  other repo; the initial gate covers Root only. Only a session that borrowed is given `--add-dir` for the other repo.
+- A Unity process counts as open on a repo only when its `-projectPath` is exactly that folder (a look-alike or a worktree path is not it),
+  so one loop cannot kill another's batch Unity.
+- A session's commits in a borrowed repo are checked against that repo's own protected list (its config, else the NpcDemoUnity list when
+  this repo is configured); a hit fails the task, and the commits go to `loop-failed/<id>-protected` there.
+- GPU: a `GPU: yes` task is passed over (never halted) while the shared lock is held by a live process; the picker only reads it. After
+  such a task the repo's own gate gets `-Gpu` (AssetLab then requires its GPU tests to run); without it `check.ps1` sets `AL_SKIP_GPU=1`,
+  so an ordinary gate never waits for the lock. A TIMEOUT on a `GPU: yes` task is not remembered in halted.json (it was probably waiting
+  for the lock) but counts towards `-MaxFailures`. NpcDemoUnity's gate never gets `-Gpu`.
