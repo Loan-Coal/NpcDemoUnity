@@ -31,6 +31,8 @@ task at the end of this message; its deps are done. Do that task only. `CLAUDE.m
 5. **Done-when is literal:** name the test that does exactly what `Done when` says. An approximation is not done.
 6. **Visual results are rendered by code** to PNG in `docs/review/<id>/`, with a line
    `- [ ] <id>: <what to look at> → docs/review/<id>/` in `planning/REVIEW.md`.
+   Add that REVIEW.md line unticked. Never tick a line in `planning/REVIEW.md`: only the owner approves, and the runner sets
+   aside a session whose commits do.
    The gate puts back committed PNGs that its tests rewrite; to change one on purpose, run only its test after the gate.
 
 **AssetLab** (`../AssetLab`, its own repo): run it with `python ../AssetLab/al.py …`; its gate is
@@ -58,3 +60,5 @@ task at the end of this message; its deps are done. Do that task only. `CLAUDE.m
    text, with nothing after it:
    - `AUTO_STATUS: TASK_COMPLETE`
    - `AUTO_STATUS: HALT <reason>` (leave unfinished work uncommitted; the runner keeps it in a stash)
+
+   A Stop hook refuses to let your session end until your final message has its `AUTO_STATUS:` line on a line of its own.
