@@ -218,9 +218,15 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Deps: none
   Spec: theme (USS), serif subtitle font, panel frames, portrait-card template rendered from the bodies in `Assets/Art/Characters/`; a UI gallery screen shows every element.
   Done when: a PlayMode test reaches every element of the UI gallery by keyboard; a render in `docs/review/G9.1a/`.
+- [ ] **G9.1c** The UI style is changed in one place
+  Files: `Assets/Game/Presentation/UI/Resources/UiKit.uss`, `Assets/Game/Presentation/UI/UiKit.cs`, `Assets/Game/Presentation/UI/GalleryContent.cs`, `Assets/Game/Tests/`
+  Deps: G9.1a
+  Spec: the owner approved the G9.1a look as a first draft and wants to refine it later (2026-12-08). Today each colour and size is written in `UiKit.cs` and again in every rule of `UiKit.uss`. Put each one once, as a named variable (`--npc-…`) in a `:root` block at the top of `UiKit.uss`; every rule uses `var(--npc-…)`. Remove the colour and size constants from `UiKit.cs` (the class names and resource paths stay) and the inline colours and sizes from `GalleryContent.cs`, which loads the stylesheet. The values do not change.
+  RED anchor: `UiKitStyleSheetTests.Colours_And_Sizes_Are_Only_In_The_Root_Block`.
+  Done when: that test passes; a PlayMode test reads the resolved background, text, accent and frame colours of the UI gallery and they equal today's values.
 - [ ] **G9.1b** UI pass on the 7 screens
   Files: `Assets/Game/Presentation/UI/`
-  Deps: G9.1a, G6.1
+  Deps: G9.1a, G9.1c, G6.1
   Spec: the 7 screens styled with the kit; portrait cards from the real characters.
   Done when: a PlayMode test reaches every screen by keyboard; renders in `docs/review/G9.1b/`.
 - [ ] **G9.2** Audio
