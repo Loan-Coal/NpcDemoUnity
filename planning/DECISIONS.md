@@ -220,3 +220,20 @@ Render tests write to `docs/review/<id>/` in every gate, and the bytes differ fr
 dirty after G7.3a's green gate, which stopped the loop; every later task would have stopped it too.
 - `check.ps1` restores a committed render that was unchanged before the gate. New renders and ones already edited stay.
 - To change a committed render on purpose, run only its test after the gate, then commit the PNG.
+
+## D-023: Loop runner hardening: required AssetLab hardware, status line, review hold
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner brief U6) · amends D-017, D-018
+- **AssetLab suite fails instead of skipping:** `Invoke-Gates` sets `AL_REQUIRE_BLENDER=1` and `AL_REQUIRE_GPU=1` for that suite only
+  and restores the old values after it, failure included. It still runs only before the night and after a task that moved
+  AssetLab's HEAD.
+- **Stop hook:** `scripts/loop_stop_hook.py`, registered in `loop.settings.json` only, blocks the end of a session whose last message has
+  no `AUTO_STATUS:` line (the runner's rule). It blocks once: `stop_hook_active` lets the next stop through, and unreadable input lets
+  the session stop with the reason on stderr.
+- **Missing status line:** with no API error and proof (new commit naming the id, box ticked), the task counts as complete on the
+  same terms as before (protected files, gate, clean tree), and the log row says the line was missing. Unproven stays FAIL, an API
+  error stays ERROR.
+- **Review hold:** a task whose Done-when names `docs/review/` is logged `REVIEW` (a success). `scripts/review_hold.py` holds, for the
+  runner, (1) such a task whose own `- [ ] <id>:` line in `planning/REVIEW.md` is still open and (2) every task that depends on one
+  unless all its REVIEW.md lines are ticked (a missing line is not approved; the id matches exactly). Held tasks reach
+  `roadmap_task.py --next` through a temporary copy of halted.json, never the real file. Only the owner ticks: the runner sets aside a
+  session whose commits add or change a REVIEW.md line to ticked.

@@ -19,8 +19,8 @@ $ErrorActionPreference = 'Stop'
 $Root    = Split-Path $PSScriptRoot -Parent
 $Reports = Join-Path $Root 'Logs/gate'
 $TestTimeoutSec = 900
-$LoopScripts = @('run-loop.ps1', 'check.ps1', 'loop.settings.json', 'loop_prompt.md', 'loop_usage.py', 'fake_claude.py',
-                 'roadmap_task.py', 'check_roadmap.py', 'test_run_loop.py') | ForEach-Object { "scripts/$_" }
+$LoopScripts = @('run-loop.ps1', 'check.ps1', 'loop.settings.json', 'loop_prompt.md', 'loop_usage.py', 'loop_stop_hook.py', 'test_loop_stop_hook.py',
+                 'review_hold.py', 'test_review_hold.py', 'fake_claude.py', 'roadmap_task.py', 'check_roadmap.py', 'test_run_loop.py') | ForEach-Object { "scripts/$_" }
 New-Item -ItemType Directory -Force $Reports | Out-Null
 $failures = @()
 
@@ -41,6 +41,8 @@ $rendersBefore = Get-ChangedRenders
 
 Invoke-Step 'roadmap lint' { py -3.12 (Join-Path $PSScriptRoot 'check_roadmap.py') }
 Invoke-Step 'roadmap lint tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_*roadmap*.py' }
+Invoke-Step 'loop hook tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_loop_stop_hook.py' }
+Invoke-Step 'review hold tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_review_hold.py' }
 if ($LoopTests -or (Test-LoopScriptsChanged)) {
     Invoke-Step 'loop runner tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_run_loop.py' }
 }

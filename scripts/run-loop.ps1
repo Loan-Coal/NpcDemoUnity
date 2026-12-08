@@ -13,6 +13,8 @@
   Sessions skip permission prompts; the deny rules in .claude/settings.json and loop.settings.json still apply.
   A claude that cannot start ends the night with one HALT row (-Claude must resolve to an .exe/.cmd/.bat).
   The night ends at -MaxTasks, -StopAt, nothing left to start, a red HEAD, or -MaxFailures in a row.
+  A missing status line counts as TASK_COMPLETE when the work is proven (D-023). A task whose Done-when names docs/review/
+  is logged REVIEW; it and everything after it wait until the owner ticks its planning/REVIEW.md line (scripts/review_hold.py).
   Rows go to planning/LOOP_LOG.md (uncommitted). Transcripts, usage.csv and the state files are in
   %LOCALAPPDATA%\NpcDemoUnity\loop. Runs at BelowNormal priority so the NPCSystem loop keeps its timing.
 #>
@@ -48,7 +50,11 @@ $ResumePrompt = 'The usage limit interrupted you and has now reset. Both working
 # A shell command can get around an Edit deny rule, so the runner checks the commits too.
 $ProtectedRe = '^(\.claude/|ProjectSettings/|Packages/|Assets/Game/EngineApi/Generated/|docs/FREE_ASSET_CANDIDATES\.md$|' +
     'scripts/(run-loop\.ps1|check\.ps1|loop\.settings\.json|loop_prompt\.md|loop_usage\.py|fake_claude\.py|' +
+    'loop_stop_hook\.py|test_loop_stop_hook\.py|review_hold\.py|test_review_hold\.py|' +
     'roadmap_task\.py|check_roadmap\.py|test_run_loop\.py|test_roadmap_task\.py|test_check_roadmap\.py)$)'
+$ReviewTool = Join-Path $PSScriptRoot 'review_hold.py'
+$ReviewFile = 'planning/REVIEW.md'
+$HeldFile = Join-Path $Transcripts 'halted-with-holds.json'
 $LimitRe = 'hit your [a-z ]*limit|usage limit|resets (at )?\d'
 $env:CLAUDE_CODE_DISABLE_AUTO_MEMORY = '1'  # D-019: 3k tokens a call; loop.settings.json drops the user's rules
 $env:PATH = "$(Join-Path $env:LOCALAPPDATA 'Unity\bin');$env:PATH"
@@ -94,12 +100,26 @@ function Clear-StaleLocks {
     return $true
 }
 
+function Invoke-AssetLabSuite {
+    # Returns the suite's exit code. Its Blender and GPU tests must fail, not skip, so a green night proves them (D-023).
+    # The previous values come back afterwards, on failure too, so nothing else in this process sees them.
+    $AssetLabRequireVars = @('AL_REQUIRE_BLENDER', 'AL_REQUIRE_GPU')
+    $saved = @{}
+    foreach ($name in $AssetLabRequireVars) { $saved[$name] = [Environment]::GetEnvironmentVariable($name) }
+    try {
+        foreach ($name in $AssetLabRequireVars) { [Environment]::SetEnvironmentVariable($name, '1') }
+        python -m unittest discover -s $AssetLab -t $AssetLab *>&1 | Out-Host
+        return $LASTEXITCODE
+    } finally {
+        foreach ($name in $AssetLabRequireVars) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
+    }
+}
+
 function Invoke-Gates([bool]$withAssetLab) {
     powershell -NoProfile -File $Gate *>&1 | Out-Host
     if ($LASTEXITCODE -ne 0) { return 'RED' }
     if ($withAssetLab -and (Test-Path (Join-Path $AssetLab '.git'))) {
-        python -m unittest discover -s $AssetLab -t $AssetLab *>&1 | Out-Host
-        if ($LASTEXITCODE -ne 0) { return 'RED (AssetLab)' }
+        if ((Invoke-AssetLabSuite) -ne 0) { return 'RED (AssetLab)' }
     }
     return 'green'
 }
@@ -199,6 +219,10 @@ function Test-Proof([string]$id, [string]$before) {
 function Get-ProtectedHit([string]$before) {
     "$(git -C $Root log --format= --name-only --no-renames "$before..HEAD" | Where-Object { $_ -match $ProtectedRe } | Select-Object -First 1)"
 }
+function Get-ReviewTick([string]$before) {
+    # Only the owner ticks a REVIEW.md line. A commit that adds or changes a line to ticked is a self-approval.
+    "$(git -C $Root log -p --format= --no-renames "$before..HEAD" -- $ReviewFile | Where-Object { $_ -match '^\+\s*[-*] \[[xX]\]' } | Select-Object -First 1)".Trim()
+}
 function Undo-Commits([string]$id, [string]$before, [string]$branch) {
     # A task that did not complete leaves no ungated commit (or ticked box) for the next one to build on. Its commits
     # go to a branch. AssetLab commits stay: that repo is committed first and has its own gate.
@@ -219,16 +243,27 @@ function Read-Halted {
 }
 function Save-Halted([hashtable]$map) { Write-Utf8 $HaltedFile ($map | ConvertTo-Json -Depth 4) }
 
+function Get-ReviewHolds {
+    # Tasks that wait for the owner's review (D-023) go to `--next` as a temporary copy of halted.json; the real one is
+    # never written. `review` lists every task whose Done-when names docs/review/.
+    $holds = py -3.12 $ReviewTool --roadmap $Roadmap --halted $HaltedFile --out $HeldFile | ConvertFrom-Json
+    if (-not $holds) { Write-Host 'review_hold.py failed; stopping.'; exit 1 }
+    foreach ($h in @($holds.held | Where-Object { $_ })) { Write-Host "   holding $($h.id): $($h.why)" }
+    return $holds
+}
+
 function Get-NextTask {
-    $next = py -3.12 $RoadmapTool --roadmap $Roadmap --next --halted $HaltedFile | ConvertFrom-Json
+    $holds = Get-ReviewHolds
+    $next = py -3.12 $RoadmapTool --roadmap $Roadmap --next --halted $HeldFile | ConvertFrom-Json
     if (-not $next) { Write-Host 'roadmap_task.py --next failed; stopping.'; exit 1 }
-    foreach ($s in @($next.skipped | Where-Object { $_ })) { Write-Host "   skipping $($s.id): $($s.why)" }
+    $held = @($holds.held | ForEach-Object { $_.id })
+    foreach ($s in @($next.skipped | Where-Object { $_ -and $held -notcontains $_.id })) { Write-Host "   skipping $($s.id): $($s.why)" }
     if (-not $next.task) {
         Write-Host "Nothing left to start. Waiting for you: $($next.owner_run -join ', ')"
         return $null
     }
     return @{ Id = $next.task; Hash = $next.hash; Session = [guid]::NewGuid().ToString()
-              Before = (Get-Head $Root); BeforeLab = "$(Get-Head $AssetLab)" }
+              Review = (@($holds.review) -contains $next.task); Before = (Get-Head $Root); BeforeLab = "$(Get-Head $AssetLab)" }
 }
 
 function Save-Resume([hashtable]$task) {
@@ -242,7 +277,7 @@ function Read-Resume {
         Write-Host "HEAD moved since $($r.Id) was interrupted; it will start afresh."
         Remove-Item $ResumeFile; return $null
     }
-    return @{ Id = $r.Id; Hash = $r.Hash; Session = $r.Session; Before = $r.Before; BeforeLab = $r.BeforeLab }
+    return @{ Id = $r.Id; Hash = $r.Hash; Session = $r.Session; Review = [bool]$r.Review; Before = $r.Before; BeforeLab = $r.BeforeLab }
 }
 
 function Stop-CannotLaunch([int]$session, [string]$why) {
@@ -320,6 +355,10 @@ while ($done -lt $MaxTasks) {
         }
         $o.Status = 'TASK_COMPLETE'; $detail = 'committed before the limit'
     }
+    elseif ($o.Status -eq 'NONE' -and -not $o.ApiError -and -not (Test-Proof $id $task.Before)) {
+        # The work is proven (commit, ticked box); the gate below still decides. Only the closing line is missing.
+        $o.Status = 'TASK_COMPLETE'; $detail = "status line was missing ($($o.Subtype)); accepted on proof"
+    }
     elseif ($o.Status -eq 'NONE') {
         $o.Status = if ($o.ApiError) { 'ERROR' } else { 'FAIL' }
         $detail = "no status line ($($o.Subtype)) $(if ($o.ApiError) { ($o.Text -split "`n")[0] })".Trim()
@@ -328,6 +367,10 @@ while ($done -lt $MaxTasks) {
 
     $hit = Get-ProtectedHit $task.Before
     if ($hit) { $o.Status = 'FAIL'; $detail = "protected file: $hit" }
+    else {
+        $hit = Get-ReviewTick $task.Before
+        if ($hit) { $o.Status = 'FAIL'; $detail = "ticked a REVIEW.md line (only the owner may): $hit" }
+    }
     if ($o.Status -eq 'TASK_COMPLETE') {
         $why = Test-Proof $id $task.Before
         if ($why) { $o.Status = 'FAIL'; $detail = "unproven: $why" }
@@ -345,8 +388,9 @@ while ($done -lt $MaxTasks) {
     }
     $tree = if ((Get-Dirty $Root).Count -or (Get-Dirty $AssetLab).Count) { 'DIRTY' } else { 'clean' }
     if ($o.Status -ne 'TASK_COMPLETE' -and $tree -eq 'DIRTY') { Save-Leftovers "skip $id"; $tree = 'stashed' }
-    Add-LogRow @($i, $o.Status, "$id $detail".Trim(), $verdict, $tree)
-    Write-Host "   $($o.Status) $id $detail | gate $verdict | tree $tree"
+    $logStatus = if ($o.Status -eq 'TASK_COMPLETE' -and $task.Review) { 'REVIEW' } else { $o.Status }
+    Add-LogRow @($i, $logStatus, "$id $detail".Trim(), $verdict, $tree)
+    Write-Host "   $logStatus $id $detail | gate $verdict | tree $tree"
 
     if ($o.Status -eq 'TASK_COMPLETE') {
         if ($tree -ne 'clean') { Write-Host 'Tree dirty after a completed task; stopping.'; exit 1 }

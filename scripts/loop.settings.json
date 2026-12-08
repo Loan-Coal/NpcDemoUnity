@@ -1,6 +1,20 @@
 {
   "claudeMdExcludes": ["**/.claude/rules/**"],
   "includeGitInstructions": false,
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "py",
+            "args": ["-3.12", "${CLAUDE_PROJECT_DIR}/scripts/loop_stop_hook.py"],
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
   "permissions": {
     "deny": [
       "Edit(./.claude/**)",
@@ -19,6 +33,10 @@
       "PowerShell(git stash*)",
       "Edit(./scripts/loop_prompt.md)",
       "Edit(./scripts/loop_usage.py)",
+      "Edit(./scripts/loop_stop_hook.py)",
+      "Edit(./scripts/test_loop_stop_hook.py)",
+      "Edit(./scripts/review_hold.py)",
+      "Edit(./scripts/test_review_hold.py)",
       "Edit(./scripts/roadmap_task.py)",
       "Edit(./scripts/check_roadmap.py)",
       "Edit(./scripts/test_roadmap_task.py)",

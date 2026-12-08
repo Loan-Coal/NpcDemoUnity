@@ -22,6 +22,19 @@ ROADMAP = """# Roadmap
 - [ ] **G1.3** three
 <!-- LOOP:QUEUE end -->
 """
+REVIEW_ROADMAP = """# Roadmap
+<!-- LOOP:QUEUE start -->
+### Phase G1 — test
+- [ ] **G1.1** look
+  Files: `a`
+  Deps: none
+  Done when: renders in `docs/review/G1.1/`.
+- [ ] **G1.2** after the look
+  Files: `a`
+  Deps: G1.1
+  Done when: a test.
+<!-- LOOP:QUEUE end -->
+"""
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -231,6 +244,128 @@ class RunLoopTests(unittest.TestCase):
         self.assertNotIn("| FAIL |", out)
         self.assertFalse((self.tmp / "n.txt").exists(), "no task session may start")
 
+    def _use_roadmap(self, text: str, review: str | None = None) -> None:
+        (self.repo / "planning" / "ROADMAP.md").write_text(text, encoding="utf-8")
+        if review is not None:
+            (self.repo / "planning" / "REVIEW.md").write_text(review, encoding="utf-8")
+        _git(self.repo, "add", "-A")
+        _git(self.repo, "commit", "-qm", "roadmap and review")
+
+    def test_a_proven_task_without_a_status_line_is_accepted_and_says_so(self) -> None:
+        rc, out = self._run(["nostatus:G1.1"], "-MaxTasks", "1")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| TASK_COMPLETE | G1.1", out)
+        self.assertIn("status line was missing", out)
+
+    def test_an_unproven_task_without_a_status_line_still_fails(self) -> None:
+        rc, out = self._run(["silentlie:G1.1"], "-MaxFailures", "1")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("| FAIL | G1.1 no status line", out)
+        self.assertNotIn("TASK_COMPLETE", out)
+
+    def test_an_api_error_stays_an_error_even_with_a_commit(self) -> None:
+        before = _git(self.repo, "rev-parse", "HEAD")
+        rc, out = self._run(["errorcommit:G1.1"], "-MaxFailures", "1")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("| ERROR | G1.1", out)
+        self.assertEqual(_git(self.repo, "rev-parse", "HEAD"), before)
+        self.assertFalse(self._state("halted.json").exists())
+
+    def test_a_task_without_a_status_line_still_meets_the_protected_file_check(self) -> None:
+        rc, out = self._run(["protectednostatus:G1.1"], "-MaxFailures", "1")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("| FAIL | G1.1 protected file: scripts/check.ps1", out)
+
+    def test_a_review_task_is_logged_as_review_and_its_dependents_wait(self) -> None:
+        self._use_roadmap(REVIEW_ROADMAP)
+        rc, out = self._run(["reviewline:G1.1"], "-MaxFailures", "1")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| REVIEW | G1.1", out)
+        self.assertNotIn("| TASK_COMPLETE |", out)
+        self.assertIn("holding G1.2: waiting for your review of G1.1", out)
+        self.assertIn("Nothing left to start", out)
+        self.assertEqual(len(self._calls()), 1)
+
+    def test_the_owner_ticking_the_line_releases_the_dependents(self) -> None:
+        self._use_roadmap(REVIEW_ROADMAP)
+        self._run(["reviewline:G1.1"])
+        review = self.repo / "planning" / "REVIEW.md"
+        review.write_text(review.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
+        _git(self.repo, "commit", "-qam", "owner reviewed")
+        rc, out = self._run(["x", "complete:G1.2"])
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| TASK_COMPLETE | G1.2", out)
+
+    def test_a_session_that_ticks_its_own_review_line_is_set_aside(self) -> None:
+        self._use_roadmap(REVIEW_ROADMAP)
+        before = _git(self.repo, "rev-parse", "HEAD")
+        rc, out = self._run(["selfapprove:G1.1"], "-MaxFailures", "1")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("| FAIL | G1.1 ticked a REVIEW.md line", out)
+        self.assertEqual(_git(self.repo, "rev-parse", "HEAD"), before)
+        self.assertIn("feat(G1.1)", _git(self.repo, "log", "-1", "--format=%s", "loop-failed/G1.1-protected"))
+
+    def test_a_session_that_flips_an_unticked_review_line_is_set_aside(self) -> None:
+        self._use_roadmap(REVIEW_ROADMAP, "- [ ] G1.1: look\n")
+        rc, out = self._run(["selfapprove:G1.1"], "-MaxFailures", "1")
+        self.assertEqual(rc, 1, out)
+        self.assertIn("ticked a REVIEW.md line", out)
+
+
+class GateEnvTests(unittest.TestCase):
+    """Invoke-Gates, loaded alone from run-loop.ps1, with a fake gate and a fake AssetLab suite that log their env."""
+
+    HARNESS = r'''
+param($Runner, $Gate, $AssetLab, $WithLab)
+$ast = [Management.Automation.Language.Parser]::ParseFile($Runner, [ref]$null, [ref]$null)
+foreach ($fn in $ast.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] }, $false)) {
+    . ([scriptblock]::Create($fn.Extent.Text))
+}
+$env:AL_REQUIRE_BLENDER = 'keep'
+Remove-Item Env:AL_REQUIRE_GPU -ErrorAction SilentlyContinue
+$verdict = Invoke-Gates ($WithLab -eq '1')
+"RESULT $verdict|$env:AL_REQUIRE_BLENDER|$env:AL_REQUIRE_GPU"
+'''
+
+    def _invoke(self, lab_fails: bool, with_lab: bool = True) -> tuple[str, list[str]]:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            log = tmp_dir / "env.log"
+            lab = tmp_dir / "AssetLab"
+            (lab / ".git").mkdir(parents=True)
+            (lab / "test_env.py").write_text(
+                "import os, unittest\n"
+                "class T(unittest.TestCase):\n"
+                "    def test_env(self):\n"
+                "        with open(os.environ['ENV_LOG'], 'a') as f:\n"
+                "            f.write('lab:%s:%s\\n' % (os.environ.get('AL_REQUIRE_BLENDER'), os.environ.get('AL_REQUIRE_GPU')))\n"
+                "        self.assertFalse(os.environ.get('LAB_FAILS'))\n", encoding="utf-8")
+            gate = tmp_dir / "gate.ps1"
+            gate.write_text("Add-Content $env:ENV_LOG \"gate:${env:AL_REQUIRE_BLENDER}:${env:AL_REQUIRE_GPU}\"\nexit 0\n")
+            harness = tmp_dir / "harness.ps1"
+            harness.write_text(self.HARNESS, encoding="utf-8")
+            env = {**os.environ, "ENV_LOG": str(log), "LAB_FAILS": "1" if lab_fails else ""}
+            done = subprocess.run(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(harness), "-Runner", str(RUNNER),
+                 "-Gate", str(gate), "-AssetLab", str(lab), "-WithLab", "1" if with_lab else "0"],
+                env=env, capture_output=True, text=True, timeout=120)
+            result = next((ln[len("RESULT "):] for ln in done.stdout.splitlines() if ln.startswith("RESULT ")), "")
+            self.assertTrue(result, done.stdout + done.stderr)
+            return result, log.read_text().split()
+
+    def test_the_assetlab_suite_alone_requires_blender_and_gpu_and_the_env_is_put_back(self) -> None:
+        result, seen = self._invoke(lab_fails=False)
+        self.assertEqual(seen, ["gate:keep:", "lab:1:1"])
+        self.assertEqual(result, "green|keep|")
+
+    def test_the_env_is_put_back_when_the_suite_fails(self) -> None:
+        result, seen = self._invoke(lab_fails=True)
+        self.assertEqual(seen, ["gate:keep:", "lab:1:1"])
+        self.assertEqual(result, "RED (AssetLab)|keep|")
+
+    def test_without_an_assetlab_change_its_suite_does_not_run(self) -> None:
+        result, seen = self._invoke(lab_fails=True, with_lab=False)
+        self.assertEqual((result, seen), ("green|keep|", ["gate:keep:"]))
 
 class GateRenderTests(unittest.TestCase):
     """check.ps1 with fake `py` and `unity` commands: the fake `unity` re-renders every review image."""

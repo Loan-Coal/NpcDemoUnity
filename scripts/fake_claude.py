@@ -10,6 +10,12 @@ FAKE_SCRIPT holds one action per line; FAKE_COUNTER counts calls. Actions:
   partial:<id>    commit and tick, then report HALT
   lost            what `--resume` prints for a session that no longer exists (exit 1)
   apierror        an error result with no status line
+  nostatus:<id>   like complete, but the final message has no AUTO_STATUS line
+  protectednostatus:<id>  like protected, with no AUTO_STATUS line
+  silentlie:<id>  no commit and no AUTO_STATUS line
+  errorcommit:<id>  like complete, but the result is an API error with no status line
+  reviewline:<id> like complete, and the commit adds the unticked line `- [ ] <id>: look` to planning/REVIEW.md
+  selfapprove:<id>  like complete, and the commit ticks <id>'s line in planning/REVIEW.md (adds it ticked if absent)
 Each call appends its arguments to FAKE_COUNTER.args, its stdin to FAKE_COUNTER.stdin and its auto-memory switch to
 FAKE_COUNTER.memory.
 """
@@ -26,6 +32,33 @@ from pathlib import Path
 def _result(text: str) -> None:
     print(json.dumps({"type": "result", "subtype": "success", "is_error": False, "result": text,
                       "permission_denials": []}), flush=True)
+
+
+COMMITTING = ("complete", "protected", "partial", "nostatus", "protectednostatus", "errorcommit", "reviewline",
+              "selfapprove")
+REVIEW = Path("planning/REVIEW.md")
+
+
+def _edit_review(kind: str, task: str) -> None:
+    """reviewline adds an unticked line; selfapprove ticks the id's line (adding it ticked when absent)."""
+    text = REVIEW.read_text(encoding="utf-8") if REVIEW.exists() else ""
+    unticked, ticked = f"- [ ] {task}: look", f"- [x] {task}: look"
+    if kind == "reviewline":
+        text = f"{text}{unticked}\n"
+    else:
+        text = text.replace(unticked, ticked) if unticked in text else f"{text}{ticked}\n"
+    REVIEW.write_text(text, encoding="utf-8", newline="\n")
+
+
+def _finish(kind: str) -> None:
+    if kind == "partial":
+        _result("AUTO_STATUS: HALT gate red")
+    elif kind == "errorcommit":
+        print(json.dumps({"type": "result", "subtype": "success", "is_error": True, "result": "API Error: 500"}))
+    elif kind in ("nostatus", "protectednostatus"):
+        _result("Done.")
+    else:
+        _result("Done.\nAUTO_STATUS: TASK_COMPLETE")
 
 
 def main() -> int:
@@ -46,14 +79,18 @@ def main() -> int:
     kind, _, task = action.partition(":")
     print(json.dumps({"type": "system", "subtype": "init"}), flush=True)
     print(json.dumps({"type": "assistant", "message": {"id": "m1", "usage": {"input_tokens": 7}}}), flush=True)
-    if kind in ("complete", "protected", "partial"):
-        if kind == "protected":
+    if kind in COMMITTING:
+        if kind in ("protected", "protectednostatus"):
             Path("scripts/check.ps1").write_text("exit 0")
+        if kind in ("reviewline", "selfapprove"):
+            _edit_review(kind, task)
         roadmap = Path("planning/ROADMAP.md")
         roadmap.write_text(roadmap.read_text(encoding="utf-8").replace(f"- [ ] **{task}**", f"- [x] **{task}**"), encoding="utf-8")
         subprocess.run(["git", "add", "-A", "--", ".", ":!planning/LOOP_LOG.md"], check=True)
         subprocess.run(["git", "commit", "-qm", f"feat({task}): done"], check=True)
-        _result("AUTO_STATUS: HALT gate red" if kind == "partial" else "Done.\nAUTO_STATUS: TASK_COMPLETE")
+        _finish(kind)
+    elif kind == "silentlie":
+        _result("Done.")
     elif kind == "lie":
         _result("AUTO_STATUS: TASK_COMPLETE")
     elif kind == "halt":
