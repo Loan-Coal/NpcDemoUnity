@@ -55,5 +55,6 @@ The loop runner's tests (minutes) run only when a loop script has uncommitted ch
 - Blender MCP for modelling and cleanup (skills `demo-blender-build`, `demo-asset-checks`).
 - Generation lab: `..\AssetLab` (separate repo; the loop may work there, D-017). The 12 GB GPU is shared through
   one lock (`%LOCALAPPDATA%\hackathons\gpu.lock`, NPCSystem DEC-376): NPCSystem's Ollama and AssetLab's GPU
-  steps take turns; the demo loop (CPU) runs beside either. The demo engine stack never runs on an NPCSystem night.
+  steps take turns; start GPU work here with `scripts\gpu-run.ps1 <program>`, which frees the GPU afterwards (D-030);
+  the demo loop (CPU) runs beside either. The demo engine stack never runs on an NPCSystem night.
 - One task per session: `/demo-next`; overnight, `scripts/run-loop.ps1` (its contract: `scripts/loop_prompt.md`).

@@ -9,8 +9,8 @@
   a batch failure also prints the failing tests.
   -Live adds the live smoke tests (category "Live") against the running release stack.
   -Fast runs EditMode only (inner loop); a commit needs the full gate.
-  The loop runner's own tests take minutes, so they run only when a loop script has uncommitted changes (D-020);
-  -LoopTests forces them.
+  The loop runner's own tests take minutes, so they run only when a loop script has uncommitted changes (D-020), and
+  gpu-run's only when it has; -LoopTests forces both.
   Render tests rewrite their PNGs in docs/review on every run. A committed one that was unchanged before the gate is put
   back afterwards (D-021).
 #>
@@ -30,9 +30,9 @@ function Invoke-Step([string]$name, [scriptblock]$body) {
     if ($LASTEXITCODE -ne 0) { $script:failures += "$name (exit $LASTEXITCODE)" }
 }
 
-function Test-LoopScriptsChanged {
-    # $true when a loop script differs from HEAD, or when git cannot say.
-    $changed = @(git -C $Root status --porcelain -- $LoopScripts)
+function Test-ScriptsChanged([string[]]$paths) {
+    # $true when one of them differs from HEAD, or when git cannot say.
+    $changed = @(git -C $Root status --porcelain -- $paths)
     return ($LASTEXITCODE -ne 0) -or ($changed.Count -gt 0)
 }
 
@@ -43,8 +43,11 @@ Invoke-Step 'roadmap lint' { py -3.12 (Join-Path $PSScriptRoot 'check_roadmap.py
 Invoke-Step 'roadmap lint tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_*roadmap*.py' }
 Invoke-Step 'loop hook tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_loop_stop_hook.py' }
 Invoke-Step 'review hold tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_review_hold.py' }
-if ($LoopTests -or (Test-LoopScriptsChanged)) {
+if ($LoopTests -or (Test-ScriptsChanged $LoopScripts)) {
     Invoke-Step 'loop runner tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_run_loop.py' }
+}
+if ($LoopTests -or (Test-ScriptsChanged 'scripts/gpu-run.ps1', 'scripts/test_gpu_run.py')) {
+    Invoke-Step 'gpu-run tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_gpu_run.py' }
 }
 
 $editorOpen = Test-Path (Join-Path $Root 'Temp\UnityLockfile')
