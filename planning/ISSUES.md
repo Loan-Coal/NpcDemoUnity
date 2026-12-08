@@ -46,3 +46,15 @@ one tick every 10 s with nobody playing: tick 45 to 165 in 20 minutes after a si
 drift, and the "freshly seeded" runs of G6.2 are not comparable.
 **Why deferred:** needs a restart of the release stack; the loop's fake-transport tasks are not affected.
 **To fix:** have `engine-up.ps1` write `TICK_AUTOPILOT_ENABLED=false` into the release `.env`. Until then it is a step of G4.3.
+
+## ISSUE-009: Ground tile normal maps are imported as plain colour textures
+**Found:** 2026-12-08, swapping the A6.8a grass tile
+**Severity:** P3 (nice-to-fix; bumps look flat or wrong on three tiles)
+**Where:** `Assets/Art/Ground/{cobblestone_floor_05,brown_mud_dry,dirt_floor}/*_nor_gl_2k.jpg.meta`
+**Description:** `GroundSurfacePrefabBuilder` used to assign the normal maps without configuring the importer, so the three
+older tiles have `textureType: 0` (Default) and `sRGBTexture: 1` on their normal maps. Unity then reads them as colour, and
+the normal-mapped lighting is wrong. The builder now routes maps through `MaterialTextureImport.Configure`, and the new
+`leafy_grass` tile has a proper normal map; the three older tiles were left untouched.
+**Why deferred:** the owner reviewed those tiles as they look today and did not object; changing them changes the look.
+**To fix:** run `MaterialTextureImport.Configure(path, MapKind.Normal)` on each of the three normal maps (the .meta change),
+re-render `docs/review/A6.8a/`, and let the owner re-judge the three tiles.

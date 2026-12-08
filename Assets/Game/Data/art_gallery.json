@@ -135,10 +135,10 @@
       "redistributable": true
     },
     {
-      "id": "grass_ground",
+      "id": "leafy_grass",
       "kind": "ground",
-      "path": "Assets/Art/Ground/grass_ground/grass_ground.prefab",
-      "source": "Poly Haven — grass_ground",
+      "path": "Assets/Art/Ground/leafy_grass/leafy_grass.prefab",
+      "source": "Poly Haven — leafy_grass",
       "route": "cc0",
       "licence": "CC0",
       "redistributable": true

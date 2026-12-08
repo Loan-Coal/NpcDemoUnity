@@ -71,11 +71,11 @@ namespace NpcDemo.Editor.SceneBuild
             var mat = new Material(shader) { name = entry.id };
 
             var dir = Path.GetDirectoryName(entry.path).Replace('\\', '/');
-            var albedo = FindTexture(dir, entry.id, "_diff_2k");
+            var albedo = FindTexture(dir, entry.id, "_diff_2k", MapKind.Color);
             if (albedo != null)
                 mat.SetTexture("_BaseMap", albedo);
 
-            var normal = FindTexture(dir, entry.id, "_nor_gl_2k");
+            var normal = FindTexture(dir, entry.id, "_nor_gl_2k", MapKind.Normal);
             if (normal != null)
             {
                 mat.SetTexture("_BumpMap", normal);
@@ -85,18 +85,18 @@ namespace NpcDemo.Editor.SceneBuild
             return mat;
         }
 
-        static Texture2D FindTexture(string dir, string id, string suffix)
+        /// <summary>Finds the map and imports it with the settings its kind needs (sRGB colour, linear normal map).</summary>
+        static Texture2D FindTexture(string dir, string id, string suffix, MapKind kind)
         {
             var path = $"{dir}/{id}{suffix}.jpg";
-            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            if (tex == null)
+            if (!File.Exists(path))
             {
                 var candidates = Directory.GetFiles(dir, $"*{suffix}.jpg");
-                if (candidates.Length > 0)
-                    tex = AssetDatabase.LoadAssetAtPath<Texture2D>(
-                        candidates[0].Replace('\\', '/'));
+                if (candidates.Length == 0)
+                    return null;
+                path = candidates[0].Replace('\\', '/');
             }
-            return tex;
+            return MaterialTextureImport.Configure(path, kind);
         }
     }
 }

@@ -5,6 +5,7 @@ using System.Text;
 using NpcDemo.Editor;
 using NpcDemo.Editor.SceneBuild;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -17,6 +18,8 @@ namespace NpcDemo.Tests.EditMode
     /// </summary>
     public class EnvironmentImportCheckTests
     {
+        const string GrassTileId = "leafy_grass";
+
         // ── 1. Import check ───────────────────────────────────────────────────
 
         /// <summary>RED anchor: a path with no manifest row must fail the check immediately.</summary>
@@ -234,7 +237,7 @@ namespace NpcDemo.Tests.EditMode
         // ── 7. A6.8b: grass ground tile, trees and bushes ────────────────────────
 
         /// <summary>
-        /// A6.8b anchor: grass_ground, quiver trees and shrubs in the gallery pass G8.0's vegetation check.
+        /// A6.8b anchor: leafy_grass, quiver trees and shrubs in the gallery pass G8.0's vegetation check.
         /// At least 4 entries covering 1 grass tile (ground kind), 2 trees and 2 bushes (vegetation kind).
         /// </summary>
         [Test]
@@ -248,8 +251,10 @@ namespace NpcDemo.Tests.EditMode
 
             Assert.That(veg.Count, Is.GreaterThanOrEqualTo(4),
                 "gallery must contain at least 4 vegetation entries (2 trees + 2 bushes from A6.8b)");
-            Assert.That(ground.Any(e => e.id == "grass_ground"), Is.True,
-                "gallery must contain a grass_ground ground entry (A6.8b grass tile)");
+            Assert.That(ground.Any(e => e.id == GrassTileId), Is.True,
+                "gallery must contain a leafy_grass ground entry (A6.8b grass tile)");
+            Assert.That(ground.Any(e => e.id == "grass_ground"), Is.False,
+                "grass_ground was replaced by leafy_grass (A6.8a review: too muddy)");
 
             foreach (var entry in veg)
             {
@@ -258,10 +263,25 @@ namespace NpcDemo.Tests.EditMode
                     $"vegetation entry '{entry.id}' failed import check: {string.Join("; ", result.Errors)}");
             }
 
-            var grassEntry = ground.First(e => e.id == "grass_ground");
+            var grassEntry = ground.First(e => e.id == GrassTileId);
             var grassResult = EnvironmentImportCheck.Check(grassEntry.path, AssetKind.Ground);
             Assert.That(grassResult.Ok, Is.True,
-                $"grass_ground failed import check: {string.Join("; ", grassResult.Errors)}");
+                $"{GrassTileId} failed import check: {string.Join("; ", grassResult.Errors)}");
+        }
+
+        /// <summary>The grass tile's normal map must be imported as a normal map, not as a colour texture.</summary>
+        [Test]
+        public void A68a_Grass_Tile_Normal_Map_Is_Imported_As_NormalMap()
+        {
+            var normalPath = $"Assets/Art/Ground/{GrassTileId}/{GrassTileId}_nor_gl_2k.jpg";
+            var importer = AssetImporter.GetAtPath(normalPath) as TextureImporter;
+            Assert.That(importer, Is.Not.Null, $"{normalPath} must exist and be a texture");
+            Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.NormalMap));
+
+            var albedoPath = $"Assets/Art/Ground/{GrassTileId}/{GrassTileId}_diff_2k.jpg";
+            var albedo = AssetImporter.GetAtPath(albedoPath) as TextureImporter;
+            Assert.That(albedo, Is.Not.Null, $"{albedoPath} must exist and be a texture");
+            Assert.That(albedo.sRGBTexture, Is.True, "albedo is a colour map");
         }
 
         [Test]
