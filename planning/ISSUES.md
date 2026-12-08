@@ -37,14 +37,12 @@ file but not in the scene. Its `path` is also a folder, while `entries` name the
 **To fix:** make `promote` write `entries` with the FBX path, and skip `*.blend1`; move the `lira_fence` entry; `git rm`
 the two backups and their `.meta`; add a test that every promoted asset is placed by the builder.
 
-## ISSUE-006: `Walking_Into_Npc_Range_And_Pressing_E_Raises_Interact` fails when run with all PlayMode tests
-**Found:** 2026-12-07, A6.6b gate run
-**Severity:** P2 (gate fails non-deterministically)
-**Where:** `Assets/Game/Tests/PlayMode/InteractorTests.cs:Walking_Into_Npc_Range_And_Pressing_E_Raises_Interact`
-**Description:** The test passes in isolation but sometimes fails when Unity runs the full PlayMode suite. The test
-uses `InputSystem.QueueStateEvent` for physics-based player movement; running after asset-import-heavy tests may
-leave Unity in a state where the physics step fires before the input loop-hook runs, so `position.z` never advances
-past 0.02 m.
-**Why deferred:** Flaky, not consistently reproducible; passes on re-run. Task A6.6b is not responsible.
-**To fix:** Isolate test using `[UnitySetUp]` domain reload, or add `yield return new WaitForFixedUpdate()` after
-each `yield return null` in the walk loop to guarantee physics has run before position is checked.
+## ISSUE-007: The demo engine's clock runs by itself
+**Found:** 2026-12-08, recording the G0.2 fixtures
+**Severity:** P2 (time must pass only when the player travels)
+**Where:** `scripts/engine-up.ps1` (the release stack's `.env`)
+**Description:** the engine's `TICK_AUTOPILOT_ENABLED` defaults to true and is not tied to `CLOCK_MODE=game_driven`, so the stack advances
+one tick every 10 s with nobody playing: tick 45 to 165 in 20 minutes after a single `/v1/clock/advance`. Gossip, moods and NPC positions
+drift, and the "freshly seeded" runs of G6.2 are not comparable.
+**Why deferred:** needs a restart of the release stack; the loop's fake-transport tasks are not affected.
+**To fix:** have `engine-up.ps1` write `TICK_AUTOPILOT_ENABLED=false` into the release `.env`. Until then it is a step of G4.3.

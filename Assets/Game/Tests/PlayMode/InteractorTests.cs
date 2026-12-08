@@ -20,6 +20,9 @@ namespace NpcDemo.Tests.PlayMode
     /// </summary>
     public class InteractorTests : InputTestFixture
     {
+        /// <summary>About 10 s of fixed updates: far more than the walk needs, so a stuck player fails quickly.</summary>
+        const int MaxWalkSteps = 500;
+
         Keyboard _keyboard;
         readonly List<GameObject> _cleanup = new();
 
@@ -112,12 +115,16 @@ namespace NpcDemo.Tests.PlayMode
             Assert.IsFalse(raised, "Pre-condition: NPC should be out of range before walking");
 
             // Walk forward until player has moved ≥ 0.02 m (OverlapSphere then reaches 2.52 m > 2.51 m).
-            // Using a position-based exit instead of a fixed frame count makes the test
-            // reliable regardless of Time.deltaTime in batch mode (can be very small).
+            // Position-based exit, not a frame count: Time.deltaTime can be very small in batch mode.
+            // Each step also waits for a fixed update, so physics has run before the position is read (ISSUE-006).
             PressKey(Key.W);
-            int cap = 100_000; // failsafe — exits at once once movement accumulates
-            while (playerGo.transform.position.z < 0.02f && cap-- > 0)
+            int stepsLeft = MaxWalkSteps;
+            while (playerGo.transform.position.z < 0.02f && stepsLeft-- > 0)
+            {
                 yield return null;
+                yield return new WaitForFixedUpdate();
+            }
+            Assert.That(playerGo.transform.position.z, Is.GreaterThanOrEqualTo(0.02f), "W must move the player forward");
             ReleaseAll();
             yield return null;
 

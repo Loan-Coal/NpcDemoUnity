@@ -26,3 +26,16 @@ Done-when literally before ticking.
 **Fixed:** 2026-12-03 — `InteractorTests` rewritten to extend `InputTestFixture`; uses `KeyboardState` full-state
 events (avoids `DeltaStateEvent` constraints in InputSystem 1.20.1); adds out-of-range negative case and a
 walking-into-range combined test with a position-based loop (reliable across batch-mode `Time.deltaTime`); gate green.
+
+## ISSUE-006: `Walking_Into_Npc_Range_And_Pressing_E_Raises_Interact` fails when run with all PlayMode tests [FIXED]
+**Found:** 2026-12-07, A6.6b gate run
+**Severity:** P2 (gate fails non-deterministically)
+**Where:** `Assets/Game/Tests/PlayMode/InteractorTests.cs:Walking_Into_Npc_Range_And_Pressing_E_Raises_Interact`
+**Description:** The test passes in isolation but sometimes fails when Unity runs the full PlayMode suite. The test
+uses `InputSystem.QueueStateEvent` for physics-based player movement; running after asset-import-heavy tests may
+leave Unity in a state where the physics step fires before the input loop-hook runs, so `position.z` never advances
+past 0.02 m.
+**Why deferred:** Flaky, not consistently reproducible; passes on re-run. Task A6.6b is not responsible.
+**To fix:** Isolate test using `[UnitySetUp]` domain reload, or add `yield return new WaitForFixedUpdate()` after
+each `yield return null` in the walk loop to guarantee physics has run before position is checked.
+**Fixed:** 2026-12-08: the walk loop waits for a fixed update after each step, with a step cap that fails in seconds instead of spinning.
