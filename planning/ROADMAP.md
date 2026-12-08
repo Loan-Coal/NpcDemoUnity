@@ -126,7 +126,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 - [ ] **G4.3** Live pass
   Files: `docs/LIVE_PASS.md`
   Deps: G2.3, G4.1, G4.2, G4.4
-  Owner-run: not on an NPCSystem night. Add `TICK_AUTOPILOT_ENABLED=false` to `..\npc-engine-release\.env` (ISSUE-008), run `scripts\engine-up.ps1`, then `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Live` (it reserves the GPU and frees it afterwards, D-030).
+  Owner-run: not on an NPCSystem night. Add `TICK_AUTOPILOT_ENABLED=false` to `..\npc-engine-release\.env` (ISSUE-008), run `scripts\engine-up.ps1`, then `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Full -Live` (it reserves the GPU and frees it afterwards, D-030).
   Spec: the live side of G2.3 (the subtitle on arrival), G4.1 (Mira replies), G4.2 (the meter after a friendly exchange) and G4.4 (a pending line). Also read `GET /v1/graph/edges/HEARD_ACCOUNT?src_id=player_demo` after an NPC tells the player a rumor.
   Done when: the live tests pass; `docs/LIVE_PASS.md` records the tag, the date, the results and whether the player holds a `HEARD_ACCOUNT` edge.
 
@@ -154,7 +154,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 - [ ] **G6.2** Gossip-chain acceptance: 5 runs out of 5
   Files: `Assets/Game/Tests/PlayMode/GossipChainLiveTests.cs`, `docs/GREYBOX_GATE.md`
   Deps: G6.1
-  Owner-run: on a freshly seeded release stack: `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Live` (D-030).
+  Owner-run: on a freshly seeded release stack: `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Full -Live` (D-030).
   Spec: act at the barracks (Sorn) → travel → Mira → Henryk retells it distorted (`docs/GAME_DESIGN.md` §6). A `[Explicit, Category("Live")]` test plays it 5 times on a freshly seeded stack.
   RED anchor: the live test, run before any tuning.
   Done when: 5/5 recorded in `docs/GREYBOX_GATE.md` with the engine tag. Below 5/5 → an NPCSystem ISSUE, not a game workaround. (Art no longer waits for this gate: D-016.)

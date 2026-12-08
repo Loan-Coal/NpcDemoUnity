@@ -57,7 +57,7 @@ class RunLoopTests(unittest.TestCase):
         _git(self.repo, "add", "-A")
         _git(self.repo, "commit", "-qm", "roadmap")
         self.gate = self.tmp / "gate.ps1"
-        self.gate.write_text("exit [int]$env:FAKE_GATE_RC\n")
+        self.gate.write_text("param([switch]$Full)\nif (-not $Full) { exit 99 }\nexit [int]$env:FAKE_GATE_RC\n")
         self.claude = self.tmp / "claude.cmd"
         self.claude.write_text(f'@py -3.12 "{HERE / "fake_claude.py"}" %*\n')
 
@@ -341,7 +341,8 @@ $verdict = Invoke-Gates ($WithLab -eq '1')
                 "            f.write('lab:%s:%s\\n' % (os.environ.get('AL_REQUIRE_BLENDER'), os.environ.get('AL_REQUIRE_GPU')))\n"
                 "        self.assertFalse(os.environ.get('LAB_FAILS'))\n", encoding="utf-8")
             gate = tmp_dir / "gate.ps1"
-            gate.write_text("Add-Content $env:ENV_LOG \"gate:${env:AL_REQUIRE_BLENDER}:${env:AL_REQUIRE_GPU}\"\nexit 0\n")
+            gate.write_text("param([switch]$Full)\n"
+                            "Add-Content $env:ENV_LOG \"gate:${env:AL_REQUIRE_BLENDER}:${env:AL_REQUIRE_GPU}:full=$Full\"\nexit 0\n")
             harness = tmp_dir / "harness.ps1"
             harness.write_text(self.HARNESS, encoding="utf-8")
             env = {**os.environ, "ENV_LOG": str(log), "LAB_FAILS": "1" if lab_fails else ""}
@@ -355,17 +356,59 @@ $verdict = Invoke-Gates ($WithLab -eq '1')
 
     def test_the_assetlab_suite_alone_requires_blender_and_gpu_and_the_env_is_put_back(self) -> None:
         result, seen = self._invoke(lab_fails=False)
-        self.assertEqual(seen, ["gate:keep:", "lab:1:1"])
+        self.assertEqual(seen, ["gate:keep::full=True", "lab:1:1"])
         self.assertEqual(result, "green|keep|")
 
     def test_the_env_is_put_back_when_the_suite_fails(self) -> None:
         result, seen = self._invoke(lab_fails=True)
-        self.assertEqual(seen, ["gate:keep:", "lab:1:1"])
+        self.assertEqual(seen, ["gate:keep::full=True", "lab:1:1"])
         self.assertEqual(result, "RED (AssetLab)|keep|")
 
     def test_without_an_assetlab_change_its_suite_does_not_run(self) -> None:
         result, seen = self._invoke(lab_fails=True, with_lab=False)
-        self.assertEqual((result, seen), ("green|keep|", ["gate:keep:"]))
+        self.assertEqual((result, seen), ("green|keep|", ["gate:keep::full=True"]))
+
+
+class GateModeTests(unittest.TestCase):
+    """Which test modes check.ps1 runs, with fake `py` and `unity` commands (D-031)."""
+
+    def _modes(self, *args: str) -> tuple[list[str], str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, bin_dir, log = Path(tmp) / "repo", Path(tmp) / "bin", Path(tmp) / "unity.log"
+            for folder in (repo / "scripts", bin_dir):
+                folder.mkdir(parents=True)
+            shutil.copy(HERE / "check.ps1", repo / "scripts")
+            _git(repo, "init", "-q")
+            (bin_dir / "py.cmd").write_text("@exit /b 0\n")
+            (bin_dir / "unity.cmd").write_text(f'@echo %*>> "{log}"\n@exit /b 0\n')
+            done = subprocess.run(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(repo / "scripts" / "check.ps1"), *args],
+                env={**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"},
+                capture_output=True, text=True, timeout=120)
+            self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+            return [ln.split("--mode ")[1].split()[0] for ln in log.read_text().splitlines()], done.stdout
+
+    def test_the_default_run_is_editmode_only_and_says_so(self) -> None:
+        for args in ((), ("-Fast",)):
+            with self.subTest(args=args):
+                modes, out = self._modes(*args)
+                self.assertEqual(modes, ["EditMode"])
+                self.assertIn("a commit needs -Full", out)
+
+    def test_full_runs_both_modes(self) -> None:
+        for args in (("-Full",), ("-Full", "-Fast")):
+            with self.subTest(args=args):
+                modes, out = self._modes(*args)
+                self.assertEqual(modes, ["EditMode", "PlayMode"])
+                self.assertNotIn("a commit needs -Full", out)
+
+    def test_whoever_proves_a_commit_asks_for_the_full_gate(self) -> None:
+        root = HERE.parent
+        self.assertIn("scripts/check.ps1 -Full", (HERE / "loop_prompt.md").read_text(encoding="utf-8"))
+        self.assertIn('check.ps1" -Full', (HERE / "engine-upgrade.ps1").read_text(encoding="utf-8"))
+        self.assertIn("scripts/check.ps1 -Full", (root / "CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertIn("scripts\\check.ps1 -Full", (root / ".claude" / "commands" / "demo-next.md").read_text(encoding="utf-8"))
+
 
 class GateRenderTests(unittest.TestCase):
     """check.ps1 with fake `py` and `unity` commands: the fake `unity` re-renders every review image."""

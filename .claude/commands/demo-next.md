@@ -35,7 +35,7 @@ Files to create or edit; the RED test; any file that will pass 400 lines (split 
 3. **Scene work** goes through the builders in `Assets/Game/Editor/SceneBuild/` (D-003). Never hand-edit
    `.unity` / `.prefab` YAML. Verify visually with the sequence in `docs/AGENT_PLAYBOOK.md` (Play → `script eval`
    → screenshot → console), one screenshot per visual change.
-4. **Gate** — `scripts\check.ps1` (add `-Live` when the task touches engine calls and the stack is up). Green or
+4. **Gate** — `scripts\check.ps1` while iterating (EditMode only), `scripts\check.ps1 -Full` before the commit (add `-Live` when the task touches engine calls and the stack is up). Green or
    no commit. On red, fix the cause; never weaken a test to pass.
 5. **Review the diff** — layer order, magic values, methods > 40 lines, nesting > 3, swallowed exceptions,
    `Debug.Log` instead of `GameLog`, every new `.cs` committed with its `.meta`.
@@ -47,7 +47,7 @@ Files to create or edit; the RED test; any file that will pass 400 lines (split 
 3. Final message: what changed, the gate result, the pre-merge checklist below, and the next ready task.
 
 ### Pre-merge checklist
-- [ ] Gate green (`scripts\check.ps1`); live tests run if engine calls changed
+- [ ] Gate green (`scripts\check.ps1 -Full`); live tests run if engine calls changed
 - [ ] No file over 400 lines; no layer reference added against the order
 - [ ] Every new public type has an XML doc summary
 - [ ] No hand-edited scene/prefab YAML; builders regenerate cleanly

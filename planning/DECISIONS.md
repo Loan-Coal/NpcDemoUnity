@@ -297,3 +297,10 @@ Every GPU user in this repo, interactive ones included, starts through `scripts\
 - It never unloads a model or removes a lock while another live process holds the GPU.
 - The release stack's `.env` sets `OLLAMA_KEEP_ALIVE=2m` (the 0.1.0 default is 30m), so a model loaded outside gpu-run also goes away soon.
 - The gate without `-Live` uses no model and needs no lock.
+
+## D-031: The gate is quick by default; a commit needs `-Full`
+**Date:** 2026-12-08 · **Status:** ✅ ACCEPTED (owner)
+A full gate took 5 to 10 minutes on 2026-12-08, and every inner-loop run paid for PlayMode.
+- `check.ps1` runs EditMode only. `-Full` adds PlayMode. `-Fast` is still accepted and changes nothing.
+- Whoever proves a commit passes `-Full`: the loop session, the runner's own gates, `/demo-next`, `engine-upgrade.ps1`.
+- `scripts\new-worktree.ps1` makes worktrees with a copy of `Library`, so their first Unity run skips the full reimport.

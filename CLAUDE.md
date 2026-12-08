@@ -36,8 +36,9 @@ Scenes and prefabs are produced by Editor builders (`Assets/Game/Editor/SceneBui
 Hand-editing scene YAML is forbidden; editor clicks are only for art inspection.
 
 ## The gate
-`scripts/check.ps1` = compile + EditMode tests + PlayMode tests + `scripts/check_roadmap.py`. It must be green
-before every commit. `-Live` adds the live smoke test against the running release stack.
+`scripts/check.ps1` = compile + EditMode tests + `scripts/check_roadmap.py`: the quick run for the inner loop (`-Fast` is its
+old name). `scripts/check.ps1 -Full` adds the PlayMode tests and must be green before every commit (D-031).
+`-Live` adds the live smoke test against the running release stack.
 The loop runner's tests (minutes) run only when a loop script has uncommitted changes; `-LoopTests` forces them (D-020).
 
 ## Rules
@@ -47,7 +48,7 @@ The loop runner's tests (minutes) run only when a loop script has uncommitted ch
 - Network enums parse with a fallback value, never throw on an unknown value.
 - No magic values: constants or `Config/engine.local.json` (gitignored; template `Config/engine.example.json`).
 - Single-task focus: notice Y, log Y in ISSUES, continue X.
-- Commit only with a green gate; conventional commits.
+- Commit only with a green `-Full` gate; conventional commits.
 - Ask before: a new package, touching `ProjectSettings/` beyond the task, deleting non-temporary files.
 
 ## Tooling

@@ -23,8 +23,9 @@ task at the end of this message; its deps are done. Do that task only. `CLAUDE.m
    the missing behaviour, not a compile error.
 2. **GREEN:** the least code that passes. Scenes and prefabs come from the builders in
    `Assets/Game/Editor/SceneBuild/`; never hand-edit their YAML.
-3. **Gate:** `powershell -NoProfile -File scripts/check.ps1`, tool timeout 600000 ms. Reports and Unity logs are in
-   `Logs/gate/`. Never weaken a test to pass.
+3. **Gate:** while you iterate, `powershell -NoProfile -File scripts/check.ps1` (quick, EditMode only). Before the commit,
+   `powershell -NoProfile -File scripts/check.ps1 -Full` (adds PlayMode). Tool timeout 600000 ms for both. Reports and Unity
+   logs are in `Logs/gate/`. Never weaken a test to pass.
 4. **Review your diff:** layer order, magic values, methods over 40 lines, files over 400, nesting over 3, swallowed
    exceptions, an XML summary on each public type, every new `.cs` with its `.meta`, every new asset with a row in
    `docs/ASSET_MANIFEST.md`.
@@ -54,7 +55,7 @@ task at the end of this message; its deps are done. Do that task only. `CLAUDE.m
 
 ## Finish
 1. `py -3.12 scripts/roadmap_task.py --tick <id> --summary "<one sentence>"` ticks the box and adds the log row.
-2. Commit with a green gate: `<type>(<id>): <description>`. Stage the task's files by name. Both trees must be clean.
+2. Commit with a green `-Full` gate: `<type>(<id>): <description>`. Stage the task's files by name. Both trees must be clean.
    `planning/LOOP_LOG.md` is the runner's and stays untracked: never stage it.
 3. Final message: what changed and the gate result, in a few lines. Its **last line** is exactly one of these, plain
    text, with nothing after it:

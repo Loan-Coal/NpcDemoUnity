@@ -12,6 +12,11 @@ sequence for every visual change.
 - No open scene has unsaved changes: builders refuse rather than discard work.
 - Always pass `--project-path`; put Pipeline flags after a `--` fence (the CLI owns `--timeout`).
 
+## A worktree for parallel work
+`scripts\new-worktree.ps1 <name> <branch>` adds `..\NpcDemoUnity-<name>` and copies the main checkout's `Library` into it, so
+the first Unity run there skips the full reimport. Always make worktrees this way. Close the Editor on the main checkout
+first. When the work has landed, run `git worktree remove ..\NpcDemoUnity-<name>`: no leftover folders.
+
 ## The sequence (PowerShell)
 Run from the repo root. Each step must exit 0; the checks after the block say what to read.
 

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  The gate (this repo's `make check`): roadmap lint, then compile + EditMode + PlayMode tests.
+  The gate (this repo's `make check`): roadmap lint, then compile + EditMode tests; -Full adds the PlayMode tests.
 .DESCRIPTION
   Project closed  -> `unity test` starts its own batch Editor per mode (a compile error fails the run, exit 6).
   Project open    -> `unity recompile` against the open Editor, then the tests run inside it through the
@@ -8,13 +8,14 @@
   Reports and Unity logs go to Logs/gate/ (gitignored) so a headless session can read why a run failed;
   a batch failure also prints the failing tests.
   -Live adds the live smoke tests (category "Live") against the running release stack.
-  -Fast runs EditMode only (inner loop); a commit needs the full gate.
+  The default is the quick inner-loop run, EditMode only (-Fast is its old name and changes nothing).
+  -Full adds PlayMode. A commit needs a green -Full gate (D-031).
   The loop runner's own tests take minutes, so they run only when a loop script has uncommitted changes (D-020), and
-  gpu-run's only when it has; -LoopTests forces both.
+  gpu-run's and new-worktree's only when they have; -LoopTests forces all three.
   Render tests rewrite their PNGs in docs/review on every run. A committed one that was unchanged before the gate is put
   back afterwards (D-021).
 #>
-param([switch]$Live, [switch]$Fast, [switch]$LoopTests)
+param([switch]$Full, [switch]$Live, [switch]$Fast, [switch]$LoopTests)
 $ErrorActionPreference = 'Stop'
 $Root    = Split-Path $PSScriptRoot -Parent
 $Reports = Join-Path $Root 'Logs/gate'
@@ -49,9 +50,12 @@ if ($LoopTests -or (Test-ScriptsChanged $LoopScripts)) {
 if ($LoopTests -or (Test-ScriptsChanged 'scripts/gpu-run.ps1', 'scripts/test_gpu_run.py')) {
     Invoke-Step 'gpu-run tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_gpu_run.py' }
 }
+if ($LoopTests -or (Test-ScriptsChanged 'scripts/new-worktree.ps1', 'scripts/test_new_worktree.py')) {
+    Invoke-Step 'new-worktree tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_new_worktree.py' }
+}
 
 $editorOpen = Test-Path (Join-Path $Root 'Temp\UnityLockfile')
-$modes = if ($Fast) { @('EditMode') } else { @('EditMode', 'PlayMode') }
+$modes = if ($Full) { @('EditMode', 'PlayMode') } else { @('EditMode') }
 # Live smoke tests are [Explicit, Category("Live")]: a plain run skips them; -Live adds a run selecting them.
 
 function Invoke-OpenEditorTests([string]$mode) {
@@ -111,4 +115,4 @@ if ($failures.Count -gt 0) {
     Write-Host "Reports: $Reports"
     exit 1
 }
-Write-Host 'GATE GREEN' -ForegroundColor Green
+Write-Host $(if ($Full) { 'GATE GREEN' } else { 'GATE GREEN (quick, EditMode only; a commit needs -Full)' }) -ForegroundColor Green

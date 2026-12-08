@@ -116,7 +116,7 @@ function Invoke-AssetLabSuite {
 }
 
 function Invoke-Gates([bool]$withAssetLab) {
-    powershell -NoProfile -File $Gate *>&1 | Out-Host
+    powershell -NoProfile -File $Gate -Full *>&1 | Out-Host
     if ($LASTEXITCODE -ne 0) { return 'RED' }
     if ($withAssetLab -and (Test-Path (Join-Path $AssetLab '.git'))) {
         if ((Invoke-AssetLabSuite) -ne 0) { return 'RED (AssetLab)' }
