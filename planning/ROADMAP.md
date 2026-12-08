@@ -22,12 +22,12 @@ Two tracks run in parallel in *your* time: track G in sessions, track A overnigh
 <!-- LOOP:QUEUE start -->
 
 ### Phase G0 — Engine link (design phase 0)
-- [ ] **G0.1** Cut the first engine release and bring the demo stack up
+- [x] **G0.1** Cut the first engine release and bring the demo stack up
   Files: `ENGINE_VERSION`, `scripts/engine-up.ps1`
   Deps: none
   Owner-run: in NPCSystem, on a commit where `make check` is green: `git tag engine-v0.1.0 <sha>`. Then here: `scripts\engine-up.ps1`.
   Done when: `/health` reports the tag's short sha; `docker volume ls` shows `npc-engine-release_*` volumes separate from `npcsystem_*`; seed ran without error.
-- [ ] **G0.2** Generate the DTOs from the tagged spec
+- [x] **G0.2** Generate the DTOs from the tagged spec
   Files: `scripts/gen-api.ps1`, `Assets/Game/EngineApi/Generated/`, `Assets/Game/EngineApi/NpcDemo.EngineApi.asmdef`
   Deps: G0.1
   Spec: run `scripts\gen-api.ps1`. Add the Newtonsoft reference to the EngineApi asmdef (`overrideReferences` + `Newtonsoft.Json.dll`). If the generated models need generator support files (`AbstractOpenAPISchema`, `ClientUtils`), keep only those; delete the generated client/API classes.
@@ -471,3 +471,5 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-07 | A7.4 | night pipeline: skip-on-failure, resume, run-lock PID race fix, Blender orphan kill (ISSUE-A005), superseded manual attempt seal (ISSUE-A003), per-step timeout_s |
 | 2026-12-07 | A8.2b | Add 00_cutout step (SAM ViT-H box/point prompts, local passthrough when no params) before 01_prep in char_from_2d; run_cutout.py handles skip and SAM apply; GPU test on poledance0.png. |
 | 2026-12-07 | A8.2 | fit_body step: MPFB macro fitting (least-squares, arm-free measurements with x_half_frac filter) + BVHTree world-space conform (FromPolygons to avoid OBJ importer rotation); all 4 tests green |
+| 2026-12-08 | G0.1 | engine-v0.1.0 (7d8940f1) up via engine-up.ps1; /health and /readiness ok; seeded 301 objects |
+| 2026-12-08 | G0.2 | DTOs generated from engine-v0.1.0 with their two support classes; the recorded dialogue payload deserializes in GeneratedDtoTests |
