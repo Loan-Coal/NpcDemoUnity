@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -21,6 +22,33 @@ namespace NpcDemo.Editor.SceneBuild
         public string source;
         public string route;
         public string licence;
+
+        /// <summary>Optional RGB multiplier (0..1 each) for a ground tile's albedo; absent means white.</summary>
+        public float[] tint;
+
+        /// <summary>Optional material smoothness (0..1) for a ground tile; negative means "not specified".</summary>
+        public float smoothness = -1f;
+
+        public bool HasSmoothness => smoothness >= 0f;
+
+        /// <summary>The albedo tint; white when none is given. Throws on a malformed tint.</summary>
+        public Color TintColor()
+        {
+            if (tint == null)
+                return Color.white;
+            if (tint.Length != 3 || tint.Any(c => float.IsNaN(c) || c < 0f || c > 1f))
+                throw new InvalidOperationException(
+                    $"GalleryEntry '{id}': tint must be 3 numbers between 0 and 1, got [{string.Join(", ", tint)}]");
+            return new Color(tint[0], tint[1], tint[2], 1f);
+        }
+
+        /// <summary>Throws <see cref="InvalidOperationException"/> naming the entry when its optional material data is invalid.</summary>
+        public void ValidateMaterialData()
+        {
+            TintColor();
+            if (smoothness > 1f || float.IsNaN(smoothness))
+                throw new InvalidOperationException($"GalleryEntry '{id}': smoothness must be between 0 and 1, got {smoothness}");
+        }
     }
 
     /// <summary>Gallery data read from <c>art_gallery.json</c>.</summary>
@@ -39,6 +67,8 @@ namespace NpcDemo.Editor.SceneBuild
             var data = JsonUtility.FromJson<GalleryData>(File.ReadAllText(path));
             if (data?.entries == null || data.entries.Count == 0)
                 throw new InvalidOperationException($"GalleryData: '{path}' declares no entries");
+            foreach (var entry in data.entries)
+                entry.ValidateMaterialData();
             return data;
         }
     }

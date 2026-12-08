@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -41,6 +42,45 @@ namespace NpcDemo.Editor.SceneBuild
             Build();
         }
 
+        /// <summary>Applies the entry's tint and smoothness to <paramref name="mat"/>.</summary>
+        public static void ApplyMaterialSettings(Material mat, GalleryEntry entry)
+        {
+            var tint = entry.TintColor();
+            mat.SetColor("_BaseColor", tint);
+            mat.SetColor("_Color", tint);
+            if (entry.HasSmoothness)
+                mat.SetFloat("_Smoothness", entry.smoothness);
+        }
+
+        /// <summary>Re-applies the entry's data to its existing material asset, keeping the asset and its GUID.</summary>
+        public static void RebuildMaterial(GalleryEntry entry)
+        {
+            var matPath = MaterialPath(entry);
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath)
+                      ?? throw new FileNotFoundException($"GroundSurfacePrefabBuilder: no material for '{entry.id}' at '{matPath}'");
+            ApplyMaterialSettings(mat, entry);
+            EditorUtility.SetDirty(mat);
+            AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>
+        /// Called by the Unity CLI: <c>-executeMethod NpcDemo.Editor.SceneBuild.GroundSurfacePrefabBuilder.RebuildMaterialCli -groundId leafy_grass</c>.
+        /// Rebuilds only that tile's material from the gallery data.
+        /// </summary>
+        public static void RebuildMaterialCli()
+        {
+            var args = Environment.GetCommandLineArgs();
+            var at = Array.IndexOf(args, "-groundId");
+            if (at < 0 || at + 1 >= args.Length)
+                throw new ArgumentException("RebuildMaterialCli: pass -groundId <id>");
+            var id = args[at + 1];
+            var entry = GalleryData.Load(GalleryData.GalleryDataPath).entries
+                .FirstOrDefault(e => e.id == id && string.Equals(e.kind, "ground", StringComparison.OrdinalIgnoreCase))
+                ?? throw new ArgumentException($"RebuildMaterialCli: no ground entry '{id}' in the gallery data");
+            RebuildMaterial(entry);
+            Debug.Log($"[GroundSurfacePrefabBuilder] rebuilt the material of '{id}'.");
+        }
+
         // --- private ---
 
         static void BuildOne(GalleryEntry entry)
@@ -63,6 +103,9 @@ namespace NpcDemo.Editor.SceneBuild
             UnityEngine.Object.DestroyImmediate(plane);
         }
 
+        static string MaterialPath(GalleryEntry entry) =>
+            Path.Combine(Path.GetDirectoryName(entry.path), $"{entry.id}_mat.asset").Replace('\\', '/');
+
         static Material CreateMaterial(GalleryEntry entry)
         {
             var shader = Shader.Find("Universal Render Pipeline/Lit");
@@ -82,6 +125,7 @@ namespace NpcDemo.Editor.SceneBuild
                 mat.EnableKeyword("_NORMALMAP");
             }
 
+            ApplyMaterialSettings(mat, entry);
             return mat;
         }
 

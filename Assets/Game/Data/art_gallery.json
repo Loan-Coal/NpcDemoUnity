@@ -141,7 +141,9 @@
       "source": "Poly Haven — leafy_grass",
       "route": "cc0",
       "licence": "CC0",
-      "redistributable": true
+      "redistributable": true,
+      "tint": [0.8, 0.95, 0.65],
+      "smoothness": 0.1
     },
     {
       "id": "quiver_tree_01",
