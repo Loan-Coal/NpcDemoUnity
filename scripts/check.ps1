@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  The gate (this repo's `make check`): roadmap lint, then compile + EditMode tests; -Full adds the PlayMode tests.
+  The gate (this repo's `make check`): roadmap lint, then compile + EditMode tests; -Full adds PlayMode and the Slow tests.
 .DESCRIPTION
   Project closed  -> `unity test` starts its own batch Editor per mode (a compile error fails the run, exit 6).
   Project open    -> `unity recompile` against the open Editor, then the tests run inside it through the
@@ -10,7 +10,9 @@
   -Live adds the live tests (category "Live") of both modes against the running release stack, with or without -Full.
   No live test in a mode is not a failure; the run prints how many it found.
   The default is the quick inner-loop run, EditMode only (-Fast is its old name and changes nothing).
-  -Full adds PlayMode. A commit needs a green -Full gate (D-031).
+  -Full adds PlayMode and the slow EditMode tests (category "Slow", e.g. the asset builders' rebuild checks), which the
+  quick run leaves out. A commit needs a green -Full gate (D-031). -Full fails if it finds no Slow test, so they cannot
+  silently stop running.
   The loop runner's own tests take minutes, so they run only when a loop script has uncommitted changes (D-020), and
   gpu-run's and new-worktree's only when they have; -LoopTests forces all three.
   Render tests rewrite their PNGs in docs/review on every run. A committed one that was unchanged before the gate is put
@@ -59,6 +61,9 @@ $editorOpen = Test-Path (Join-Path $Root 'Temp\UnityLockfile')
 $modes = if ($Full) { @('EditMode', 'PlayMode') } else { @('EditMode') }
 # Live tests are [Explicit, Category("Live")]: a plain run skips them; -Live adds a run per mode selecting them.
 $LiveReports = [ordered]@{ EditMode = 'live.xml'; PlayMode = 'live_playmode.xml' }
+# Slow tests are [Explicit, Category("Slow")] EditMode tests: the quick run skips them; -Full adds a run selecting them.
+$SlowReport = 'slow.xml'
+$MissingTestsExit = 15
 
 function Invoke-OpenEditorTests([string]$mode) {
     # EditMode runs synchronously (non-zero exit on a failure). PlayMode must run async: start, then poll.
@@ -70,8 +75,8 @@ function Invoke-OpenEditorTests([string]$mode) {
     Invoke-AsyncTests $mode @('--include-explicit', 'false')
 }
 
-function Invoke-AsyncTests([string]$mode, [string[]]$selection) {
-    # Unlike a synchronous run, an async one that selects no test succeeds.
+function Invoke-AsyncTests([string]$mode, [string[]]$selection, [int]$minTotal = 0) {
+    # Unlike a synchronous run, an async one that selects no test succeeds, unless $minTotal asks for at least that many.
     $ErrorActionPreference = 'Continue'
     $cliMode = if ($mode -eq 'EditMode') { 'editor' } else { 'playmode' }
     unity command test run --mode $cliMode --async-tests true @selection --project-path $Root | Out-Null
@@ -85,6 +90,7 @@ function Invoke-AsyncTests([string]$mode, [string[]]$selection) {
     $s.results | ForEach-Object { Write-Host "FAIL $($_.fullName): $($_.message)" }
     Write-Host "${mode}: $($s.summary.passed) passed, $($s.summary.failed) failed of $($s.summary.total)"
     $global:LASTEXITCODE = if ($s.summary.failed -gt 0) { 8 } else { 0 }   # total 0 = no such tests yet
+    if ($s.summary.total -lt $minTotal) { Write-Host "$mode ran $($s.summary.total) test(s), expected at least $minTotal"; $global:LASTEXITCODE = $MissingTestsExit }
 }
 
 function Show-Failures([string]$xml) {
@@ -93,19 +99,26 @@ function Show-Failures([string]$xml) {
         ForEach-Object { Write-Host "FAIL $($_.fullname): $($_.failure.message.'#cdata-section')" }
 }
 
-function Invoke-BatchLiveTests([string]$mode) {
-    $xml = Join-Path $Reports $LiveReports[$mode]
+function Invoke-BatchCategoryTests([string]$mode, [string]$category, [string]$report, [int]$minTotal = 0) {
+    $xml = Join-Path $Reports $report
     Remove-Item -LiteralPath $xml -ErrorAction SilentlyContinue   # never count a previous run's tests
-    unity test $Root --mode $mode --timeout $TestTimeoutSec --output $xml -- -testCategory Live
+    unity test $Root --mode $mode --timeout $TestTimeoutSec --output $xml -- -testCategory $category
     $code = $LASTEXITCODE
     Show-Failures $xml
-    if (Test-Path $xml) { Write-Host "Live ${mode}: $(([xml](Get-Content $xml -Raw)).'test-run'.total) test(s) ran" }
+    $total = if (Test-Path $xml) { [int]([xml](Get-Content $xml -Raw)).'test-run'.total } else { 0 }
+    Write-Host "$category ${mode}: $total test(s) ran"
+    if ($code -eq 0 -and $total -lt $minTotal) { Write-Host "expected at least $minTotal"; $code = $MissingTestsExit }
     $global:LASTEXITCODE = $code
 }
 
 if ($editorOpen) {
     Invoke-Step 'compile (open Editor)' { unity recompile --project-path $Root --strict }
     foreach ($m in $modes) { Invoke-Step "$m tests (open Editor)" { Invoke-OpenEditorTests $m } }
+    if ($Full) {
+        Invoke-Step 'Slow EditMode tests (open Editor)' {
+            Invoke-AsyncTests 'EditMode' @('--filter', 'Slow', '--filter-type', 'Category', '--include-explicit', 'true') 1
+        }
+    }
     if ($Live) {
         foreach ($m in $LiveReports.Keys) {
             Invoke-Step "Live $m tests (open Editor)" {
@@ -122,8 +135,9 @@ if ($editorOpen) {
             $global:LASTEXITCODE = $code
         }
     }
+    if ($Full) { Invoke-Step 'Slow EditMode tests (batch)' { Invoke-BatchCategoryTests 'EditMode' 'Slow' $SlowReport 1 } }
     if ($Live) {
-        foreach ($m in $LiveReports.Keys) { Invoke-Step "Live $m tests (batch)" { Invoke-BatchLiveTests $m } }
+        foreach ($m in $LiveReports.Keys) { Invoke-Step "Live $m tests (batch)" { Invoke-BatchCategoryTests $m 'Live' $LiveReports[$m] } }
     }
 }
 

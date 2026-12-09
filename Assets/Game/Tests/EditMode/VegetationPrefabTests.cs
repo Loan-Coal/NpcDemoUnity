@@ -197,7 +197,7 @@ namespace NpcDemo.Tests.EditMode
             }
         }
 
-        [Test]
+        [Test, Explicit("slow: runs only in check.ps1 -Full"), Category("Slow")]
         public void Rebuild_Overwrites_Existing_Assets()
         {
             var mat = AssetDatabase.LoadAssetAtPath<Material>($"{Folder("shrub_01")}/shrub_01.mat");
@@ -211,7 +211,7 @@ namespace NpcDemo.Tests.EditMode
                 Is.EqualTo(cutoff), "Build() must rebuild existing assets, not skip them");
         }
 
-        [Test]
+        [Test, Explicit("slow: runs only in check.ps1 -Full"), Category("Slow")]
         public void Rebuild_Keeps_Guids_And_Content()
         {
             var before = Snapshot();

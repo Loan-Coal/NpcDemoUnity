@@ -124,7 +124,7 @@ namespace NpcDemo.Tests.EditMode
             Object.DestroyImmediate(mat);
         }
 
-        [Test]
+        [Test, Explicit("slow: runs only in check.ps1 -Full"), Category("Slow")]
         public void A_Second_Build_Leaves_Every_File_Unchanged()
         {
             AssetMaterialBuilder.Build();

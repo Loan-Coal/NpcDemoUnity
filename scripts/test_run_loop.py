@@ -948,20 +948,28 @@ class GateModeTests(unittest.TestCase):
     """Which test modes check.ps1 runs, with fake `py` and `unity` commands (D-031)."""
 
     EMPTY_RUN = '{"status":"completed","summary":{"total":0,"passed":0,"failed":0},"results":[]}'
+    GREEN_RUN = '{"status":"completed","summary":{"total":3,"passed":3,"failed":0},"results":[]}'
     FAILED_RUN = ('{"status":"completed","summary":{"total":1,"passed":0,"failed":1},'
                   '"results":[{"fullName":"Live.Probe","message":"no reply"}]}')
 
     def _modes(self, *args: str) -> tuple[list[str], str]:
+        """The modes of the plain (no category) test runs."""
         code, calls, out = self._gate(*args)
         self.assertEqual(code, 0, out)
-        return [self._mode(call) for call in calls], out
+        return [self._mode(call) for call in calls if not self._category(call)], out
 
     @staticmethod
     def _mode(call: str) -> str:
         return call.split("--mode ")[1].split()[0]
 
-    def _gate(self, *args: str, open_editor_status: str = "", unity_rc: int = 0) -> tuple[int, list[str], str]:
-        """The gate's exit code, its `unity` test calls and its output. A status JSON means the Editor is open."""
+    @staticmethod
+    def _category(call: str) -> bool:
+        return "-testCategory" in call or "--filter-type Category" in call
+
+    def _gate(self, *args: str, open_editor_status: str = "", unity_rc: int = 0,
+              slow_total: int = 3) -> tuple[int, list[str], str]:
+        """The gate's exit code, its `unity` test calls and its output. A status JSON means the Editor is open.
+        A batch run selecting the Slow category writes a report holding `slow_total` tests."""
         with tempfile.TemporaryDirectory() as tmp:
             repo, bin_dir, log = Path(tmp) / "repo", Path(tmp) / "bin", Path(tmp) / "unity.log"
             for folder in (repo / "scripts", bin_dir):
@@ -970,7 +978,10 @@ class GateModeTests(unittest.TestCase):
             _git(repo, "init", "-q")
             (bin_dir / "py.cmd").write_text("@exit /b 0\n")
             (bin_dir / "unity.cmd").write_text(f'@echo %*>> "{log}"\n@if "%3"=="status" echo {open_editor_status}\n'
-                                               f'@if "%3"=="status" exit /b 0\n@if "%1"=="recompile" exit /b 0\n@exit /b {unity_rc}\n')
+                                               f'@if "%3"=="status" exit /b 0\n@if "%1"=="recompile" exit /b 0\n'
+                                               f'@echo %* | findstr /c:"-testCategory Slow" >nul && '
+                                               f'echo ^<test-run total="{slow_total}" /^> > "{repo / "Logs" / "gate" / "slow.xml"}"\n'
+                                               f'@exit /b {unity_rc}\n')
             if open_editor_status:
                 (repo / "Temp").mkdir()
                 (repo / "Temp" / "UnityLockfile").write_text("")
@@ -1002,10 +1013,37 @@ class GateModeTests(unittest.TestCase):
                 code, calls, out = self._gate(*args)
                 self.assertEqual(code, 0, out)
                 live = [call for call in calls if "-testCategory Live" in call]
-                self.assertEqual([self._mode(call) for call in calls if call not in live], suites)
+                self.assertEqual([self._mode(call) for call in calls if not self._category(call)], suites)
                 self.assertEqual([self._mode(call) for call in live], ["EditMode", "PlayMode"])
                 self.assertIn("live.xml", live[0])
                 self.assertIn("live_playmode.xml", live[1])
+
+    def test_full_adds_the_slow_editmode_tests_and_the_default_run_leaves_them_out(self) -> None:
+        for args, expected in (((), []), (("-Full",), ["EditMode"])):
+            with self.subTest(args=args):
+                code, calls, out = self._gate(*args)
+                self.assertEqual(code, 0, out)
+                slow = [call for call in calls if "-testCategory Slow" in call]
+                self.assertEqual([self._mode(call) for call in slow], expected)
+                if slow:
+                    self.assertIn("slow.xml", slow[0])
+                    self.assertIn("Slow EditMode: 3 test(s) ran", out)
+
+    def test_full_is_red_when_no_slow_test_runs(self) -> None:
+        # The Slow tests run only under -Full: if they all vanished (category renamed, tests deleted), the gate says so.
+        code, _, out = self._gate("-Full", slow_total=0)
+        self.assertEqual(code, 1, out)
+        self.assertIn("Slow EditMode tests (batch) (exit 15)", out)
+
+    def test_full_in_an_open_editor_runs_the_slow_category_and_needs_at_least_one(self) -> None:
+        code, calls, out = self._gate("-Full", open_editor_status=self.GREEN_RUN)
+        self.assertEqual(code, 0, out)
+        slow = [call for call in calls if "--filter Slow --filter-type Category" in call]
+        self.assertEqual([self._mode(call) for call in slow], ["editor"])
+        self.assertIn("--include-explicit true", slow[0])
+        code, _, out = self._gate("-Full", open_editor_status=self.EMPTY_RUN)
+        self.assertEqual(code, 1, out)
+        self.assertIn("Slow EditMode tests (open Editor) (exit 15)", out)
 
     def test_a_failing_batch_live_run_is_red(self) -> None:
         code, _, out = self._gate("-Live", unity_rc=8)
