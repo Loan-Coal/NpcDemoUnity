@@ -66,6 +66,23 @@ class CheckRoadmapTests(unittest.TestCase):
         self.assertEqual(_lint(cites_open.replace("- [ ] **A0.1**", "- [x] **A0.1**")), [])
         self.assertEqual(_lint(GOOD.replace(spec, spec + "  Spec: after A0.1\n")), [])
 
+    def test_a_gpu_line_marks_the_task(self) -> None:
+        text = GOOD.replace("  Deps: none\n  Files: `scripts/engine-up.ps1`\n",
+                            "  Deps: none\n  Files: `scripts/engine-up.ps1`\n  GPU: yes\n")
+        got = {t.id: t.gpu for t in parse_tasks(fenced_lines(text) or [])}
+        self.assertEqual(got, {"G0.1": True, "A0.1": False, "G7.1": False})
+        self.assertEqual(_lint(text), [])
+
+    def test_a_gpu_no_line_does_not_mark_the_task(self) -> None:
+        text = GOOD.replace("  Files: `scripts/engine-up.ps1`\n", "  Files: `scripts/engine-up.ps1`\n  GPU: no\n")
+        self.assertFalse(parse_tasks(fenced_lines(text) or [])[0].gpu)
+
+    def test_the_files_line_lists_every_backticked_path(self) -> None:
+        text = GOOD.replace("  Files: `scripts/engine-up.ps1`", "  Files: `scripts/engine-up.ps1`, `../AssetLab/x.py` and `y/z.md`")
+        got = {t.id: t.files for t in parse_tasks(fenced_lines(text) or [])}
+        self.assertEqual(got["G0.1"], ("scripts/engine-up.ps1", "../AssetLab/x.py", "y/z.md"))
+        self.assertEqual(got["A0.1"], ("../AssetLab/compose.yaml",))
+
     def test_done_tasks_are_not_linted(self) -> None:
         text = GOOD.replace("- [ ] **G0.1** engine up\n  Deps: none\n", "- [x] **G0.1** engine up\n")
         self.assertEqual(_lint(text), [])

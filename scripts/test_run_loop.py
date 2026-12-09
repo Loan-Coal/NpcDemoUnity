@@ -4,16 +4,20 @@ Run: py -3.12 -m unittest scripts/test_run_loop.py   (scripts/check.ps1 runs it 
 """
 from __future__ import annotations
 
+import datetime
 import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 RUNNER = HERE / "run-loop.ps1"
+ROADMAP_FILE = "planning/ROADMAP.md"
 ROADMAP = """# Roadmap
 <!-- LOOP:QUEUE start -->
 ### Phase G1 — test
@@ -58,25 +62,36 @@ class RunLoopTests(unittest.TestCase):
         _git(self.repo, "commit", "-qm", "roadmap")
         self.gate = self.tmp / "gate.ps1"
         self.gate.write_text("param([switch]$Full)\nif (-not $Full) { exit 99 }\nexit [int]$env:FAKE_GATE_RC\n")
+        self.roadmap_file = ROADMAP_FILE
         self.claude = self.tmp / "claude.cmd"
         self.claude.write_text(f'@py -3.12 "{HERE / "fake_claude.py"}" %*\n')
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
-    def _run(self, actions: list[str], *extra: str, gate_rc: int = 0, claude: str | None = "fixture",
-             path_first: Path | None = None) -> tuple[int, str]:
+    def _runner_cmd(self, claude: str | None, extra: tuple[str, ...], configured: bool) -> list[str]:
+        """The runner's command line. A configured run leaves -Gate and -AssetLab to the repo's loop.config.json."""
+        claude_arg = str(self.claude) if claude == "fixture" else claude
+        plain = [] if configured else ["-AssetLab", str(self.tmp / "no-assetlab"), "-Gate", str(self.gate)]
+        return ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(RUNNER), "-Root", str(self.repo),
+                *plain, *(["-Claude", claude_arg] if claude_arg else []), "-StopAt", "23:59:59", *extra]
+
+    def _env(self, actions: list[str], gate_rc: int = 0, path_first: Path | None = None) -> dict[str, str]:
         (self.tmp / "script.txt").write_text("\n".join(actions))
         env = {**os.environ, "FAKE_SCRIPT": str(self.tmp / "script.txt"), "FAKE_COUNTER": str(self.tmp / "n.txt"),
-               "FAKE_GATE_RC": str(gate_rc), "LOCALAPPDATA": str(self.tmp / "local")}
+               "FAKE_GATE_RC": str(gate_rc), "LOCALAPPDATA": str(self.tmp / "local"),
+               "GPU_LOCK_DIR": str(self.tmp / "gpu.lock"), "GATE_LOG": str(self.tmp / "gate.log"),
+               "FAKE_OTHER_REPO": str(self.tmp / "other"), "FAKE_ROADMAP": str(self.repo / self.roadmap_file)}
         if path_first:
             env["PATH"] = f"{path_first}{os.pathsep}{env['PATH']}"
-        claude_arg = str(self.claude) if claude == "fixture" else claude
-        done = subprocess.run(
-            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(RUNNER),
-             "-Root", str(self.repo), "-AssetLab", str(self.tmp / "no-assetlab"), "-Gate", str(self.gate),
-             *(["-Claude", claude_arg] if claude_arg else []), "-StopAt", "23:59:59", *extra],
-            env=env, capture_output=True, text=True, timeout=240)
+        return env
+
+    def _run(self, actions: list[str], *extra: str, gate_rc: int = 0, claude: str | None = "fixture",
+             path_first: Path | None = None, configured: bool = False, env_extra: dict[str, str] | None = None
+             ) -> tuple[int, str]:
+        env = {**self._env(actions, gate_rc, path_first), **(env_extra or {})}
+        done = subprocess.run(self._runner_cmd(claude, extra, configured), env=env, capture_output=True, text=True,
+                              timeout=240)
         log = self.repo / "planning" / "LOOP_LOG.md"
         return done.returncode, (log.read_text(encoding="utf-8-sig") if log.exists() else "") + done.stdout
 
@@ -86,8 +101,8 @@ class RunLoopTests(unittest.TestCase):
     def _prompts(self) -> list[str]:
         return (self.tmp / "n.txt.stdin").read_bytes().decode("utf-8").split("\n=====\n")[:-1]
 
-    def _state(self, name: str) -> Path:
-        return self.tmp / "local" / "NpcDemoUnity" / "loop" / name
+    def _state(self, name: str, folder: str = "NpcDemoUnity") -> Path:
+        return self.tmp / "local" / folder / "loop" / name
 
     def test_the_runner_picks_each_task_until_the_queue_is_empty(self) -> None:
         rc, out = self._run(["complete:G1.1", "complete:G1.2", "complete:G1.3"])
@@ -310,6 +325,566 @@ class RunLoopTests(unittest.TestCase):
         rc, out = self._run(["selfapprove:G1.1"], "-MaxFailures", "1")
         self.assertEqual(rc, 1, out)
         self.assertIn("ticked a REVIEW.md line", out)
+
+
+    # ------------------------------------------------------------ per-repo config and borrowing (L0.4)
+    OWN_GATE = 'param([switch]$Full, [switch]$Gpu)\nAdd-Content $env:GATE_LOG "own full=$Full gpu=$Gpu"\nexit [int]$env:FAKE_GATE_RC\n'
+    OTHER_GATE = 'param([switch]$Full)\nAdd-Content $env:GATE_LOG "other full=$Full"\nexit [int]$env:FAKE_OTHER_RC\n'
+    GPU_ROADMAP = ROADMAP.replace("- [ ] **G1.1** one \u2014 first\n", "- [ ] **G1.1** one \u2014 first\n  GPU: yes\n")
+    BORROW_ROADMAP = ROADMAP.replace("- [ ] **G1.1** one \u2014 first\n",
+                                     "- [ ] **G1.1** one \u2014 first\n  Files: `a`, `../other/other.txt`\n  Deps: none\n")
+
+    def _configure(self, other_config: dict | None = None, roadmap: str | None = None, **over: object) -> dict:
+        """Make this repo a configured one (name OtherLab, roadmap planning/PLAN.md) beside a second repo `other`."""
+        other = self.tmp / "other"
+        (other / "scripts").mkdir(parents=True)
+        (other / "scripts" / "gate.ps1").write_text(self.OTHER_GATE)
+        if other_config is not None:
+            (other / "scripts" / "loop.config.json").write_text(json.dumps(other_config))
+        _git(other, "init", "-q")
+        _git(other, "config", "user.name", "t")
+        _git(other, "config", "user.email", "t@t")
+        _git(other, "add", "-A")
+        _git(other, "commit", "-qm", "init")
+        (self.repo / "planning" / "ROADMAP.md").rename(self.repo / "planning" / "PLAN.md")
+        if roadmap is not None:
+            (self.repo / "planning" / "PLAN.md").write_text(roadmap, encoding="utf-8")
+        self.roadmap_file = "planning/PLAN.md"
+        (self.repo / "scripts" / "gate.ps1").write_text(self.OWN_GATE)
+        (self.repo / "scripts" / "p.md").write_text("CONFIG-PROMPT AUTO_STATUS\n")
+        config = {"name": "OtherLab", "roadmap": "planning/PLAN.md", "prompt": "scripts/p.md", "protected": ["^nothing/"],
+                  "gate": "scripts/gate.ps1", "otherRepo": "../other", "otherGate": "scripts/gate.ps1", **over}
+        (self.repo / "scripts" / "loop.config.json").write_text(json.dumps(config))
+        _git(self.repo, "add", "-A")
+        _git(self.repo, "commit", "-qm", "config")
+        return config
+
+    def _gate_log(self) -> list[str]:
+        log = self.tmp / "gate.log"
+        return log.read_text().splitlines() if log.exists() else []
+
+    def _holder(self, repo: Path, kind: str, seconds: int) -> subprocess.Popen:
+        proc = hold_mutex(repo, kind, seconds)
+        self.addCleanup(lambda: (proc.kill(), proc.wait()))
+        return proc
+
+    def test_a_config_sets_the_state_folder_the_prompt_the_roadmap_and_this_repos_gate(self) -> None:
+        self._configure()
+        rc, out = self._run(["complete:G1.1"], "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| TASK_COMPLETE | G1.1", out)
+        self.assertIn("CONFIG-PROMPT", self._prompts()[0])
+        self.assertIn("**G1.1**", self._prompts()[0])
+        self.assertIn("G1.1", self._state("usage.csv", "OtherLab").read_text())
+        self.assertFalse((self.tmp / "local" / "NpcDemoUnity").exists())
+        self.assertNotIn("--add-dir", self._calls()[0], "a task that does not write the other repo is not given it")
+        self.assertEqual(self._gate_log(), ["own full=True gpu=False", "own full=True gpu=False"])
+
+    def test_an_explicit_gate_still_wins_over_the_config(self) -> None:
+        self._configure()
+        rc, out = self._run(["complete:G1.1"], "-MaxTasks", "1", "-Gate", str(self.gate), configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("own full=True gpu=False", self._gate_log())
+
+    def test_a_borrowing_task_gets_the_other_repo_gated_before_and_after_and_may_write_it(self) -> None:
+        self._configure(roadmap=self.BORROW_ROADMAP)
+        rc, out = self._run(["othercommit:G1.1"], "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| TASK_COMPLETE | G1.1", out)
+        self.assertIn(f"--add-dir {self.tmp / 'other'}", self._calls()[0])
+        self.assertEqual(self._gate_log(), ["own full=True gpu=False", "other full=True", "own full=True gpu=False", "other full=True"])
+        self.assertIn("feat(G1.1)", _git(self.tmp / "other", "log", "-1", "--format=%s"))
+        self._holder(self.tmp / "other", "tree", 1)   # raises when the runner still holds the other repo
+
+    def test_a_borrow_is_refused_while_the_other_loop_runs_and_nothing_is_halted(self) -> None:
+        self._configure(roadmap=self.BORROW_ROADMAP)
+        self._holder(self.tmp / "other", "tree", 120)
+        rc, out = self._run(["complete:G1.2"], "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("skipping G1.1: other is in use by its own loop", out)
+        self.assertIn("**G1.2**", self._prompts()[0])
+        self.assertFalse(self._state("halted.json", "OtherLab").exists())
+        self.assertNotIn("other full=True", self._gate_log(), "the other repo is not even gated")
+
+    def _skipped_for_the_night(self, why: str, env: dict[str, str]) -> None:
+        rc, out = self._run(["complete:G1.2"], "-MaxTasks", "1", configured=True, env_extra=env)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(out.count("| SKIP |"), 1, out)
+        self.assertIn(why, out)
+        self.assertIn("| TASK_COMPLETE | G1.2", out)
+        self.assertIn("**G1.2**", self._prompts()[0])
+        self.assertFalse(self._state("halted.json", "OtherLab").exists())
+
+    def test_a_red_gate_in_the_other_repo_skips_its_tasks_but_not_the_night(self) -> None:
+        self._configure(roadmap=self.BORROW_ROADMAP)
+        self._skipped_for_the_night("its gate is red", {"FAKE_OTHER_RC": "1"})
+
+    def test_a_dirty_tree_in_the_other_repo_skips_its_tasks_but_not_the_night(self) -> None:
+        self._configure(roadmap=self.BORROW_ROADMAP)
+        (self.tmp / "other" / "mine.txt").write_text("their work")
+        self._skipped_for_the_night("its working tree is dirty", {})
+        self.assertTrue((self.tmp / "other" / "mine.txt").exists())
+        self.assertEqual(_git(self.tmp / "other", "stash", "list"), "")
+
+    def test_without_a_borrow_the_other_repos_tree_head_and_gate_do_not_matter(self) -> None:
+        self._configure()
+        other = self.tmp / "other"
+        (other / "mine.txt").write_text("their work in progress")
+        (other / "scripts" / "mine2.txt").write_text("more")
+        _git(other, "add", "scripts/mine2.txt")
+        _git(other, "commit", "-qm", "their commit")
+        rc, out = self._run(["halt:G1.1", "complete:G1.2"], "-MaxTasks", "1", configured=True, env_extra={"FAKE_OTHER_RC": "1"})
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| HALT | G1.1", out)
+        self.assertIn("| TASK_COMPLETE | G1.2", out)
+        self.assertEqual(_git(other, "stash", "list"), "", "the other repo must never be stashed")
+        self.assertTrue((other / "mine.txt").exists())
+        self.assertNotIn("other full=True", self._gate_log())
+
+    def test_a_configs_protected_list_replaces_the_built_in_one(self) -> None:
+        self._configure(protected=["^scripts/check\\.ps1$"])
+        rc, out = self._run(["protected:G1.1"], "-MaxFailures", "1", configured=True)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("protected file: scripts/check.ps1", out)
+        self.assertIn("loop-failed/G1.1-protected", _git(self.repo, "branch", "--list", "loop-failed/*"))
+
+    def test_a_file_outside_the_configs_protected_list_is_free_to_change(self) -> None:
+        self._configure()
+        rc, out = self._run(["protected:G1.1"], "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| TASK_COMPLETE | G1.1", out)
+
+    def test_a_commit_to_a_protected_file_of_the_borrowed_repo_fails_the_task(self) -> None:
+        self._configure(other_config={"protected": ["^scripts/check\\.ps1$"]}, roadmap=self.BORROW_ROADMAP)
+        rc, out = self._run(["otherprotected:G1.1"], "-MaxFailures", "1", configured=True)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("| FAIL | G1.1 protected file in other: scripts/check.ps1", out)
+        self.assertIn("its other commits kept on loop-failed/G1.1-protected", out)
+        self.assertIn("feat(G1.1)", _git(self.tmp / "other", "log", "-1", "--format=%s", "loop-failed/G1.1-protected"))
+        self.assertNotIn("AssetLab", out)
+
+    def test_a_borrowed_repo_without_a_config_is_guarded_by_the_unity_list(self) -> None:
+        self._configure(roadmap=self.BORROW_ROADMAP)
+        rc, out = self._run(["otherprotected:G1.1"], "-MaxFailures", "1", configured=True)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("protected file in other: scripts/check.ps1", out)
+
+    def test_an_ordinary_commit_to_the_borrowed_repo_passes(self) -> None:
+        self._configure(other_config={"protected": ["^scripts/check\\.ps1$"]}, roadmap=self.BORROW_ROADMAP)
+        rc, out = self._run(["othercommit:G1.1"], "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| TASK_COMPLETE | G1.1", out)
+
+    def test_a_bad_config_stops_before_any_session_and_changes_nothing(self) -> None:
+        good = self._configure()
+        cases = {"malformed": "{not json", "empty list": json.dumps({**good, "protected": []}),
+                 "bad regex": json.dumps({**good, "protected": ["("]}), "list as text": json.dumps({**good, "protected": "x"}),
+                 "path as name": json.dumps({**good, "name": "a/b"}), "dots as name": json.dumps({**good, "name": ".."}),
+                 "no prompt file": json.dumps({**good, "prompt": "scripts/none.md"}),
+                 "no gate file": json.dumps({**good, "gate": "scripts/none.ps1"}),
+                 "no other gate": json.dumps({**good, "otherGate": "scripts/none.ps1"}),
+                 "no other repo": json.dumps({**good, "otherRepo": "../missing"}),
+                 "no roadmap file": json.dumps({**good, "roadmap": "planning/none.md"}),
+                 **{f"no {key}": json.dumps({k: v for k, v in good.items() if k != key}) for key in good}}
+        for label, text in cases.items():
+            with self.subTest(label):
+                (self.repo / "scripts" / "loop.config.json").write_text(text)
+                rc, out = self._run(["complete:G1.1"], configured=True)
+                self.assertEqual(rc, 2, out)
+                self.assertIn("loop.config.json", out)
+                self.assertFalse((self.tmp / "n.txt").exists(), "no session may start")
+                self.assertFalse((self.tmp / "local").exists(), "nothing is created before the config is proven")
+                self.assertFalse((self.tmp / "gate.log").exists(), "no gate may run")
+
+    def _gpu_setup(self, holder_pid: int | None) -> None:
+        self._configure()
+        plan = self.repo / "planning" / "PLAN.md"
+        plan.write_text(self.GPU_ROADMAP, encoding="utf-8")
+        _git(self.repo, "commit", "-qam", "gpu roadmap")
+        if holder_pid is not None:
+            lock = self.tmp / "gpu.lock"
+            lock.mkdir()
+            (lock / "pid").write_text(f"{holder_pid}\n")
+            (lock / "owner").write_text("NPCSystem ollama\n")
+
+    def test_a_gpu_task_is_passed_over_while_the_lock_is_held_and_never_halted(self) -> None:
+        self._gpu_setup(os.getpid())
+        rc, out = self._run(["complete:G1.2"], "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("skipping G1.1: GPU busy: NPCSystem ollama", out)
+        self.assertIn("**G1.2**", self._prompts()[0])
+        self.assertFalse(self._state("halted.json", "OtherLab").exists())
+        self.assertTrue((self.tmp / "gpu.lock" / "pid").exists(), "the picker never touches the lock")
+
+    def test_a_dead_holder_frees_the_gpu_task(self) -> None:
+        done = subprocess.Popen([sys.executable, "-c", "pass"])
+        done.wait()
+        self._gpu_setup(done.pid)
+        rc, out = self._run(["complete:G1.1"], "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("**G1.1**", self._prompts()[0])
+
+    def test_only_a_gpu_task_gets_the_gpu_gate(self) -> None:
+        self._gpu_setup(None)
+        rc, out = self._run(["complete:G1.1", "complete:G1.2"], "-MaxTasks", "2", configured=True)
+        self.assertEqual(rc, 0, out)
+        own = [line for line in self._gate_log() if line.startswith("own")]
+        self.assertEqual(own, ["own full=True gpu=False", "own full=True gpu=True", "own full=True gpu=False"])
+
+    def test_the_gpu_gate_survives_a_resume(self) -> None:
+        self._gpu_setup(None)
+        rc, out = self._run(["limit", "complete:G1.1"], "-MaxUsageSleepSec", "1", "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual([line for line in self._gate_log() if line.startswith("own")][-1], "own full=True gpu=True")
+
+    def test_a_gpu_task_survives_a_second_launch_resume(self) -> None:
+        self._gpu_setup(None)
+        self._run(["limit"], "-MaxUsageSleepSec", "90000", "-ResetMarginSec", "86400", configured=True)
+        self.assertTrue(self._state("resume.json", "OtherLab").exists())
+        rc, out = self._run(["x", "complete:G1.1"], "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self._gate_log()[-1], "own full=True gpu=True")
+
+    def test_a_timeout_on_a_gpu_task_is_not_remembered_but_counts_as_a_failure(self) -> None:
+        self._gpu_setup(None)
+        rc, out = self._run(["hang:G1.1", "complete:G1.1"], "-SessionMinutes", "0.15", "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| TIMEOUT | G1.1", out)
+        self.assertIn("| TASK_COMPLETE | G1.1", out)
+        self.assertFalse(self._state("halted.json", "OtherLab").exists(), "the timeout was probably a wait for the GPU lock")
+        (self.tmp / "n.txt").unlink()
+        _git(self.repo, "reset", "-q", "--hard", "HEAD~1")
+        rc, out = self._run(["hang:G1.1", "hang:G1.1"], "-SessionMinutes", "0.15", "-MaxFailures", "2", configured=True)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("2 failed sessions in a row", out)
+
+    def test_a_timeout_on_an_ordinary_task_is_still_remembered(self) -> None:
+        rc, out = self._run(["hang:G1.1"], "-SessionMinutes", "0.15", "-MaxFailures", "1")
+        self.assertEqual(rc, 1, out)
+        self.assertTrue(self._state("halted.json").exists())
+
+    def test_without_a_config_no_gate_ever_gets_gpu(self) -> None:
+        self._use_roadmap(self.GPU_ROADMAP)
+        rc, out = self._run(["complete:G1.1"], "-MaxTasks", "1")   # the fake gate rejects a parameter it does not know
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| TASK_COMPLETE | G1.1", out)
+
+    def test_a_second_launch_on_the_same_root_is_refused_and_changes_nothing(self) -> None:
+        first = subprocess.Popen(self._runner_cmd("fixture", ("-SessionMinutes", "5"), False), env=self._env(["hang:G1.1"]),
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            wait_for_file(self.tmp / "n.txt")
+            (self.repo / "dirty.txt").write_text("someone's work")
+            rc, out = self._run(["complete:G1.1"])
+            self.assertEqual(rc, 2, out)
+            self.assertIn("already runs", out)
+            self.assertEqual(_git(self.repo, "stash", "list"), "", "the live tree must not be stashed")
+            self.assertTrue((self.repo / "dirty.txt").exists())
+            self.assertEqual(len(self._calls()), 1)
+        finally:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(first.pid)], capture_output=True)
+            first.wait()
+
+    def test_a_runner_waits_at_start_up_while_its_checkout_is_borrowed(self) -> None:
+        self._holder(self.repo, "tree", 12)
+        began = time.time()
+        rc, out = self._run(["complete:G1.1"], "-MaxTasks", "1")
+        self.assertEqual(rc, 0, out)
+        self.assertIn("is borrowed by another loop for one task; waiting", out)
+        self.assertGreaterEqual(time.time() - began, 8)
+
+    def test_a_runner_that_is_still_waiting_at_the_stop_time_leaves_without_a_trace(self) -> None:
+        self._holder(self.repo, "tree", 60)
+        stop = (datetime.datetime.now() + datetime.timedelta(seconds=6)).strftime("%H:%M:%S")
+        env = self._env(["complete:G1.1"])
+        cmd = self._runner_cmd("fixture", (), False)
+        cmd[cmd.index("23:59:59")] = stop
+        done = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=120)
+        self.assertEqual(done.returncode, 2, done.stdout)
+        self.assertFalse((self.tmp / "local").exists())
+        self.assertFalse((self.tmp / "n.txt").exists())
+
+    def _other(self, *args: str) -> str:
+        return _git(self.tmp / "other", *args)
+
+    def _assert_other_restored(self, before: str, out: str) -> None:
+        """The other repo is back on its old HEAD with a clean tree, and its tree mutex is free."""
+        self.assertEqual(self._other("rev-parse", "HEAD"), before, out)
+        self.assertEqual(self._other("status", "--porcelain"), "", out)
+        self._holder(self.tmp / "other", "tree", 1)
+
+    def test_a_failed_borrowing_task_is_undone_in_both_repos_and_remembered(self) -> None:
+        self._configure(roadmap=self.BORROW_ROADMAP)
+        before = self._other("rev-parse", "HEAD")
+        rc, out = self._run(["otherfail:G1.1"], "-MaxFailures", "1", configured=True)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("its other commits kept on loop-failed/G1.1", out)
+        self._assert_other_restored(before, out)
+        self.assertIn("feat(G1.1)", self._other("log", "-1", "--format=%s", "loop-failed/G1.1"))
+        stash = self._other("stash", "list")
+        self.assertIn("OtherLab", stash)
+        self.assertIn("G1.1", stash)
+        self.assertIn("G1.1", self._state("halted.json", "OtherLab").read_text(encoding="utf-8-sig"))
+
+    def test_a_completed_task_leaves_the_other_repo_clean_and_keeps_its_green_commits(self) -> None:
+        self._configure(roadmap=self.BORROW_ROADMAP)
+        rc, out = self._run(["otherdirty:G1.1"], "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("feat(G1.1)", self._other("log", "-1", "--format=%s"))
+        self.assertEqual(self._other("status", "--porcelain"), "", out)
+        self.assertIn("G1.1", self._other("stash", "list"))
+        self._holder(self.tmp / "other", "tree", 1)
+
+    def test_a_red_gate_after_a_borrowed_task_fails_it_and_the_night_goes_on(self) -> None:
+        self.OTHER_GATE = ('param([switch]$Full)\nAdd-Content $env:GATE_LOG "other full=$Full"\n'
+                           'if (Test-Path "$PSScriptRoot\\..\\other.txt") { exit 1 }\nexit 0\n')
+        self._configure(roadmap=self.BORROW_ROADMAP)
+        before = self._other("rev-parse", "HEAD")
+        rc, out = self._run(["othercommit:G1.1", "complete:G1.2"], "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| FAIL | G1.1", out)
+        self.assertIn("| TASK_COMPLETE | G1.2", out)
+        self._assert_other_restored(before, out)
+        self.assertEqual(_git(self.repo, "log", "--format=%s", "-3").count("feat(G1.1)"), 0)
+        self.assertIn("feat(G1.1)", _git(self.repo, "log", "-1", "--format=%s", "loop-failed/G1.1"))
+        self.assertIn("G1.1", self._state("halted.json", "OtherLab").read_text(encoding="utf-8-sig"))
+
+    def test_a_limit_that_ends_the_run_undoes_a_borrowed_task_and_leaves_no_resume_file(self) -> None:
+        self._configure(roadmap=self.BORROW_ROADMAP)
+        before = self._other("rev-parse", "HEAD")
+        rc, out = self._run(["otherlimit:G1.1"], "-MaxUsageSleepSec", "90000", "-ResetMarginSec", "86400", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("| USAGE | G1.1", out)
+        self.assertIn("borrowed task undone", out)
+        self._assert_other_restored(before, out)
+        self.assertFalse(self._state("resume.json", "OtherLab").exists())
+        self.assertFalse(self._state("halted.json", "OtherLab").exists())
+        self.assertEqual(_git(self.repo, "status", "--porcelain", "--", ".", ":!planning/LOOP_LOG.md"), "")
+
+    def test_a_borrowed_task_keeps_its_borrow_through_a_wait_inside_the_run(self) -> None:
+        self._configure(roadmap=self.BORROW_ROADMAP)
+        rc, out = self._run(["limit", "othercommit:G1.1"], "-MaxUsageSleepSec", "1", "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("--resume", self._calls()[1])
+        self.assertIn("--add-dir", self._calls()[1])
+        self.assertFalse(self._state("resume.json", "OtherLab").exists())
+
+    def test_a_resume_file_of_a_borrowing_or_old_format_task_is_discarded_untouched(self) -> None:
+        self._configure(roadmap=self.BORROW_ROADMAP)
+        head = _git(self.repo, "rev-parse", "HEAD").strip()
+        (self.tmp / "other" / "mine.txt").write_text("their work")
+        saved = self._state("resume.json", "OtherLab")
+        saved.parent.mkdir(parents=True)
+        for extra in ({"Borrow": True}, {}):
+            saved.write_text(json.dumps({"Id": "G1.1", "Hash": "x", "Session": "s", "Before": head, "Head": head, **extra}))
+            rc, out = self._run(["complete:G1.2"], "-MaxTasks", "1", configured=True, env_extra={"FAKE_OTHER_RC": "1"})
+            self.assertEqual(rc, 0, out)
+            self.assertIn("Discarding the resume file of G1.1", out)
+            self.assertFalse(saved.exists())
+            self.assertTrue((self.tmp / "other" / "mine.txt").exists())
+            self.assertEqual(self._other("stash", "list"), "")
+            (self.tmp / "n.txt").unlink()
+            _git(self.repo, "reset", "-q", "--hard", head)
+
+    def test_an_other_repo_whose_head_was_rewritten_is_left_untouched_and_the_night_stops(self) -> None:
+        self._configure(roadmap=self.BORROW_ROADMAP)
+        rc, out = self._run(["otherrewrite:G1.1", "complete:G1.2"], "-MaxTasks", "1", configured=True)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("UNTOUCHED", out)
+        self.assertEqual(out.count("UNTOUCHED"), 1, out.replace("\n", " / "))
+        self.assertTrue((self.tmp / "other" / "leftover.txt").exists())
+        self.assertEqual(self._other("stash", "list"), "")
+        self.assertEqual(self._other("branch", "--list", "loop-failed/*"), "")
+        self.assertIn("rewritten", self._other("log", "-1", "--format=%s"))
+
+
+def wait_for_file(path: Path, seconds: int = 120) -> None:
+    for _ in range(seconds * 2):
+        if path.exists():
+            return
+        time.sleep(0.5)
+    raise AssertionError(f"{path} never appeared")
+
+
+FN_HARNESS = r'''
+$ast = [Management.Automation.Language.Parser]::ParseFile($env:T_RUNNER, [ref]$null, [ref]$null)
+foreach ($fn in $ast.FindAll({ param($n) $n -is [Management.Automation.Language.FunctionDefinitionAst] }, $false)) {
+    . ([scriptblock]::Create($fn.Extent.Text))
+}
+'''
+
+
+def _harness(body: str, **env: str) -> str:
+    """Run `body` in a PowerShell process where run-loop.ps1's functions are loaded; its stdout."""
+    with tempfile.TemporaryDirectory() as tmp:
+        script = Path(tmp) / "h.ps1"
+        script.write_text(FN_HARNESS + body, encoding="utf-8")
+        done = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
+                              env={**os.environ, "T_RUNNER": str(RUNNER), **env}, capture_output=True, text=True, timeout=120)
+        return done.stdout.strip() + done.stderr
+
+
+def hold_mutex(repo: Path, kind: str, seconds: int) -> subprocess.Popen:
+    """A process that holds the `kind` mutex of `repo` for `seconds` (what another loop does); returns once it holds it."""
+    tmp = tempfile.mkdtemp()
+    script = Path(tmp) / "hold.ps1"
+    script.write_text(FN_HARNESS + f'$ok = Enter-Mutex (Get-RepoMutexName $env:T_REPO $env:T_KIND)\n"HELD=$ok"\n'
+                      f"Start-Sleep -Seconds {seconds}\n", encoding="utf-8")
+    proc = subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)],
+                            env={**os.environ, "T_RUNNER": str(RUNNER), "T_REPO": str(repo), "T_KIND": kind},
+                            stdout=subprocess.PIPE, text=True)
+    if (proc.stdout.readline() or "").strip() != "HELD=True":
+        proc.kill()
+        raise AssertionError("the holder could not take the mutex")
+    return proc
+
+
+class MutexAndEditorTests(unittest.TestCase):
+    """The per-repo mutexes and which Unity process counts as open on a repo."""
+
+    def test_a_mutex_name_ignores_case_slashes_and_a_trailing_slash_and_differs_by_repo_and_kind(self) -> None:
+        out = _harness(r'''
+$a = Get-RepoMutexName 'C:\Games\NpcDemoUnity' 'tree'
+$b = Get-RepoMutexName 'c:/games/npcdemounity/' 'tree'
+"$($a -eq $b) $($a -eq (Get-RepoMutexName 'C:\Games\NpcDemoUnity' 'loop')) $($a -eq (Get-RepoMutexName 'C:\Games\NpcDemoUnity2' 'tree'))"
+''')
+        self.assertEqual(out, "True False False")
+
+    def test_a_held_mutex_is_refused_a_dead_holders_is_taken_and_one_held_here_answers_at_once(self) -> None:
+        body = '$ok = Enter-Mutex (Get-RepoMutexName $env:T_REPO "tree"); "ENTER=$ok"\n'
+        repo = r"C:\mutex-test\one"
+        holder = hold_mutex(Path(repo), "tree", 60)
+        try:
+            self.assertEqual(_harness(body, T_REPO=repo), "ENTER=False")
+            self.assertEqual(_harness(body, T_REPO=repo.upper() + "\\"), "ENTER=False", "spelled differently, the same repo")
+            self.assertEqual(_harness(body, T_REPO=r"C:\mutex-test\two"), "ENTER=True")
+        finally:
+            holder.kill()
+            holder.wait()
+        self.assertEqual(_harness(body, T_REPO=repo), "ENTER=True", "a killed holder leaves an abandoned mutex: acquired")
+        twice = _harness('$n = Get-RepoMutexName $env:T_REPO "tree"; $a = Enter-Mutex $n; $b = Enter-Mutex $n; Exit-Mutex $n; '
+                         '"$a $b $(Enter-Mutex $n)"', T_REPO=repo)
+        self.assertEqual(twice, "True True True")
+
+    def test_only_a_unity_started_on_exactly_this_project_is_selected(self) -> None:
+        # The AssetLab loop must never pick the Unity loop's batch process by a look-alike path.
+        out = _harness(r'''
+function Fake($id, $line) { [pscustomobject]@{ ProcessId = $id; CommandLine = $line } }
+$procs = @(
+    (Fake 1 'Unity.exe -batchmode -projectPath "C:\Games\NpcDemoUnity" -runTests'),
+    (Fake 2 'Unity.exe -batchmode -projectPath C:\Games\NpcDemoUnity2 -runTests'),
+    (Fake 3 'Unity.exe -batchmode -projectPath "C:\Games\NpcDemoUnity\loop-per-repo"'),
+    (Fake 4 'Unity.exe -projectpath C:/GAMES/npcdemounity/ -silent-crashes'),
+    (Fake 5 'Unity.exe -batchmode -quit -logFile C:\Games\NpcDemoUnity\Logs\x.log'),
+    (Fake 6 'Unity.exe --project-path "C:\Games\NpcDemoUnity"'),
+    (Fake 7 $null))
+"ids=" + ((Select-EditorsOn $procs 'C:\Games\NpcDemoUnity' | ForEach-Object { $_.ProcessId }) -join ',')
+''')
+        self.assertEqual(out, "ids=1,4,6")
+
+
+    def test_an_open_editor_stops_the_night_on_the_own_repo_and_on_a_borrowed_one_only(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root, other, bin_dir = Path(tmp) / "root", Path(tmp) / "other", Path(tmp) / "bin"
+            for folder in (root, other, bin_dir):
+                folder.mkdir()
+            exe = bin_dir / "Unity.exe"   # a copy of powershell.exe whose command line names the project
+            shutil.copy(Path(os.environ["SystemRoot"]) / "System32" / "WindowsPowerShell" / "v1.0" / "powershell.exe", exe)
+            sleeper = Path(tmp) / "sleeper.ps1"
+            sleeper.write_text("param($projectPath)\nStart-Sleep 60\n")
+            body = "$Root = $env:T_A; $AssetLab = $env:T_B; $Borrowed = ($env:T_BORROWED -eq '1')" + chr(10) + '"CLEAR=$(Clear-StaleLocks)"' + chr(10)
+            for project, borrowed, clear in ((root, "0", "False"), (other, "0", "True"), (other, "1", "False")):
+                editor = subprocess.Popen([str(exe), "-NoProfile", "-File", str(sleeper), "-projectPath", str(project)])
+                try:
+                    time.sleep(2)
+                    out = _harness(body, T_A=str(root), T_B=str(other), T_BORROWED=borrowed)
+                    self.assertEqual(out.splitlines()[-1], f"CLEAR={clear}", f"{project.name} borrowed={borrowed}: {out}")
+                finally:
+                    editor.kill()
+                    editor.wait()
+
+
+class TwoLoopTests(unittest.TestCase):
+    """Two real runner processes on two temp repos at once, each configured with the other as its other repo."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.tmp = Path(self._tmp.name)
+        self.roots = {name: self._make_repo(name, other, tasks) for name, other, tasks in
+                      (("alpha", "beta", ("A1.1", "A1.2")), ("beta", "alpha", ("B1.1", "B1.2", "B1.3")))}
+        self.procs: list[subprocess.Popen] = []
+        self.addCleanup(self._kill_all)
+
+    def _kill_all(self) -> None:
+        for proc in self.procs:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+            proc.wait()
+
+    def _make_repo(self, name: str, other: str, tasks: tuple[str, ...]) -> Path:
+        repo = self.tmp / name
+        (repo / "planning").mkdir(parents=True)
+        (repo / "scripts").mkdir()
+        lines = "".join(f"- [ ] **{t}** task {t}\n  Files: `a`\n  Deps: none\n" for t in tasks)
+        phase = tasks[0][0]
+        (repo / "planning" / "ROADMAP.md").write_text(
+            f"# Roadmap\n<!-- LOOP:QUEUE start -->\n### Phase {phase}1 - test\n{lines}<!-- LOOP:QUEUE end -->\n", encoding="utf-8")
+        (repo / "scripts" / "loop.settings.json").write_text("{}")
+        (repo / "scripts" / "p.md").write_text("PROMPT AUTO_STATUS\n")
+        (repo / "scripts" / "gate.ps1").write_text(
+            'param([switch]$Full, [switch]$Gpu)\nAdd-Content $env:GATE_LOG "gate full=$Full"\nexit 0\n')
+        (repo / "scripts" / "loop.config.json").write_text(json.dumps({
+            "name": f"Loop-{name}", "roadmap": "planning/ROADMAP.md", "prompt": "scripts/p.md", "protected": ["^nothing/"],
+            "gate": "scripts/gate.ps1", "otherRepo": f"../{other}", "otherGate": "scripts/gate.ps1"}))
+        _git(repo, "init", "-q")
+        _git(repo, "config", "user.name", "t")
+        _git(repo, "config", "user.email", "t@t")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "init")
+        return repo
+
+    def _start(self, name: str, actions: list[str], *extra: str, **env: str) -> subprocess.Popen:
+        claude = self.tmp / f"claude-{name}.cmd"
+        claude.write_text(f'@py -3.12 "{HERE / "fake_claude.py"}" %*\n')
+        script = self.tmp / f"script-{name}.txt"
+        script.write_text("\n".join(actions))
+        full_env = {**os.environ, "FAKE_SCRIPT": str(script), "FAKE_COUNTER": str(self.tmp / f"n-{name}.txt"),
+                    "LOCALAPPDATA": str(self.tmp / "local"), "GPU_LOCK_DIR": str(self.tmp / "gpu.lock"),
+                    "GATE_LOG": str(self.tmp / f"gate-{name}.log"), "FAKE_GATE_RC": "0", **env}
+        proc = subprocess.Popen(
+            ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(RUNNER), "-Root", str(self.roots[name]),
+             "-Claude", str(claude), "-StopAt", "23:59:59", *extra], env=full_env, stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT, text=True)
+        self.procs.append(proc)
+        return proc
+
+    def test_both_loops_finish_their_own_tasks_while_the_others_tree_is_dirty_and_its_head_moves(self) -> None:
+        dirty, moved = self.tmp / "alpha.dirty", self.tmp / "beta.signal"
+        alpha = self._start("alpha", ["slowwait:A1.1", "complete:A1.2"], FAKE_SIGNAL=str(dirty), FAKE_WAIT_FOR=str(moved))
+        beta = self._start("beta", ["complete:B1.1", "touch:B1.2", "complete:B1.3"], FAKE_SIGNAL=str(moved), FAKE_WAIT_FOR=str(dirty))
+        out_a, out_b = alpha.communicate(timeout=400)[0], beta.communicate(timeout=400)[0]
+        self.assertEqual((alpha.returncode, beta.returncode), (0, 0), out_a + out_b)
+        for name, count in (("alpha", 2), ("beta", 3)):
+            repo = self.roots[name]
+            self.assertEqual(_git(repo, "stash", "list"), "", f"{name} must not have been stashed")
+            log = (repo / "planning" / "LOOP_LOG.md").read_text(encoding="utf-8-sig")
+            self.assertEqual(log.count("| TASK_COMPLETE |"), count, log)
+        self.assertIn("wip.txt", _git(self.roots["alpha"], "ls-files"), "alpha's half-done file was its own to commit")
+
+    def test_a_borrow_is_refused_while_the_other_loop_runs(self) -> None:
+        (self.roots["alpha"] / "planning" / "ROADMAP.md").write_text(
+            "# Roadmap\n<!-- LOOP:QUEUE start -->\n### Phase A1 - test\n"
+            "- [ ] **A1.1** writes beta\n  Files: `../beta/x.txt`\n  Deps: none\n"
+            "- [ ] **A1.2** own work\n  Files: `a`\n  Deps: none\n<!-- LOOP:QUEUE end -->\n", encoding="utf-8")
+        _git(self.roots["alpha"], "commit", "-qam", "borrowing roadmap")
+        beta = self._start("beta", ["hang:B1.1"], "-SessionMinutes", "5")
+        wait_for_file(self.tmp / "n-beta.txt")
+        alpha = self._start("alpha", ["complete:A1.2"], "-MaxTasks", "1")
+        out = alpha.communicate(timeout=300)[0]
+        self.assertEqual(alpha.returncode, 0, out)
+        self.assertIn("skipping A1.1: beta is in use by its own loop", out)
+        self.assertEqual(_git(self.roots["beta"], "stash", "list"), "")
+        self.assertIsNone(beta.poll(), "beta's loop must not have been disturbed")
 
 
 class GateEnvTests(unittest.TestCase):

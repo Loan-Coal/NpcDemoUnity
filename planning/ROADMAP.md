@@ -218,9 +218,15 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Deps: none
   Spec: theme (USS), serif subtitle font, panel frames, portrait-card template rendered from the bodies in `Assets/Art/Characters/`; a UI gallery screen shows every element.
   Done when: a PlayMode test reaches every element of the UI gallery by keyboard; a render in `docs/review/G9.1a/`.
+- [ ] **G9.1c** The UI style is changed in one place
+  Files: `Assets/Game/Presentation/UI/Resources/UiKit.uss`, `Assets/Game/Presentation/UI/UiKit.cs`, `Assets/Game/Presentation/UI/GalleryContent.cs`, `Assets/Game/Tests/`
+  Deps: G9.1a
+  Spec: the owner approved the G9.1a look as a first draft and wants to refine it later (2026-12-08). Today each colour and size is written in `UiKit.cs` and again in every rule of `UiKit.uss`. Put each one once, as a named variable (`--npc-…`) in a `:root` block at the top of `UiKit.uss`; every rule uses `var(--npc-…)`. Remove the colour and size constants from `UiKit.cs` (the class names and resource paths stay) and the inline colours and sizes from `GalleryContent.cs`, which loads the stylesheet. The values do not change.
+  RED anchor: `UiKitStyleSheetTests.Colours_And_Sizes_Are_Only_In_The_Root_Block`.
+  Done when: that test passes; a PlayMode test reads the resolved background, text, accent and frame colours of the UI gallery and they equal today's values.
 - [ ] **G9.1b** UI pass on the 7 screens
   Files: `Assets/Game/Presentation/UI/`
-  Deps: G9.1a, G6.1
+  Deps: G9.1a, G9.1c, G6.1
   Spec: the 7 screens styled with the kit; portrait cards from the real characters.
   Done when: a PlayMode test reaches every screen by keyboard; renders in `docs/review/G9.1b/`.
 - [ ] **G9.2** Audio
@@ -296,6 +302,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 - [ ] **A4.1** Run the bake-off
   Files: `docs/BAKEOFF.md`, `../AssetLab/queue/bakeoff/`
   Deps: A3.1, A0.3
+  Owner-run: dropped in AssetLab's roadmap (L7.8 and L11 replace it); this loop does not run it.
   Spec: subjects and routes: Mira (extracted mesh if A1 found one, vs the D-006 hybrid: MPFB2 body + Hunyuan 2.1 clothing/hair from the sheet); Henryk (MPFB2 alone vs the D-006 hybrid); one modular wall (Blender MCP + Poly Haven/ambientCG tileables vs a Hy3D 3.6 façade); one hero prop (Hunyuan 2.1 local vs Hy3D 3.6 hosted, owner-run, own concept sheet only). Same post-chain for all: remesh/decimate → re-unwrap → re-bake → metres/orientation → rig (MPFB2 game rig vs Rigify, D-008; clothing weights via Blender Data Transfer) → Unity Humanoid → URP import in a test room.
   Scorecard columns: wall time, peak VRAM, tris before/after, UV/seam defects, deformation (Quaternius UAL walk + talk), blendshapes y/n, screenshot, owner score 1–5.
   Done when: the table is complete.
@@ -365,6 +372,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
 - [ ] **A6.7** Recipe C `prop_regen` (AI)
   Files: `../AssetLab/recipes/prop_regen.json`, `../AssetLab/blender/steps/turntable.py`, `../AssetLab/blender/steps/fit_to_source.py`
   Deps: A6.5, A6.2, A0.2b, A7.4
+  Owner-run: dropped in AssetLab's roadmap (AL-DEC-003); this loop does not run it.
   Spec: turntable render of the low-poly prop → ComfyUI img2img (realistic) → Hunyuan3D-2.1 shape + paint → decimate to budget, re-unwrap, bake → fit to the original's bbox and pivot → export.
   Done when: 5 MegaKit props, run with `night` (A7.4) and promoted, pass G8.0's check, each beside its Poly Haven CC0 equivalent in the gallery; renders in `planning/REVIEW.md`.
 - [x] **A6.8a** Recipe D `ground_vegetation`: cobble, mud and dirt
@@ -443,11 +451,13 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 - [ ] **A8.3** Route A: AniGen's rig to a Unity Humanoid
   Files: `../AssetLab/blender/steps/anigen_humanoid.py`, `../AssetLab/tests/test_anigen_humanoid.py`
   Deps: A8.1, A0.2b, G7.1
+  Owner-run: moved to AssetLab's roadmap as L7.7; its own loop runs it, so this one does not.
   Spec: map AniGen's generated skeleton onto Unity's Humanoid bones (by chain topology and position, not names), keep its skin weights, export with the locked FBX settings. No face shapes (background NPCs and animals only).
   Done when: Rino's AniGen GLB from the A0.2b smoke passes G7.1's Humanoid check and plays the UAL clips, or the test reports which required bones cannot be mapped and the task records that in `docs/BAKEOFF.md`.
 - [ ] **A8.4** The body bake-off on Rino
   Files: `../AssetLab/recipes/char_from_2d.json`, `docs/BAKEOFF.md`, `planning/REVIEW.md`
   Deps: A8.2, A8.3, A6.5, A7.3
+  Owner-run: moved to AssetLab's roadmap as L7.2 and L7.8; its own loop runs it, so this one does not.
   Spec: route B = a `gpu` StdGEN step → `fit_body` → recipe A 02–07; route A = AniGen → A8.3. Both on Rino's drawing, beside her approved hand-shaped body (the baseline). Each gets a BAKEOFF row: G7.1 pass, deformation at the ROM markers, wall time, peak VRAM, hand-work minutes (0 expected), an empty owner-score column.
   Done when: both rows filled; stills (drawing | baseline | route B | route A, front and side, plus ROM frames) in `docs/review/A8.4/`; a REVIEW.md line asks for the scores.
 - [ ] **A8.5** Pick the body route

@@ -16,8 +16,17 @@ FAKE_SCRIPT holds one action per line; FAKE_COUNTER counts calls. Actions:
   errorcommit:<id>  like complete, but the result is an API error with no status line
   reviewline:<id> like complete, and the commit adds the unticked line `- [ ] <id>: look` to planning/REVIEW.md
   selfapprove:<id>  like complete, and the commit ticks <id>'s line in planning/REVIEW.md (adds it ticked if absent)
+  othercommit:<id>  like complete, and a commit in the other repo (FAKE_OTHER_REPO) adds other.txt
+  otherprotected:<id>  like othercommit, but the other repo's commit edits scripts/check.ps1
+  otherdirty:<id>   like othercommit, and an uncommitted file is left in the other repo
+  otherfail:<id>    a commit and an uncommitted file in the other repo, then HALT (the task did not complete)
+  otherlimit:<id>   a commit and an uncommitted file in the other repo, then the session-limit message
+  otherrewrite:<id> rewrites the other repo's HEAD (amend), leaves an uncommitted file there, then HALT
 Each call appends its arguments to FAKE_COUNTER.args, its stdin to FAKE_COUNTER.stdin and its auto-memory switch to
 FAKE_COUNTER.memory.
+  slowwait:<id>   leave a dirty file, create FAKE_SIGNAL, wait for the file FAKE_WAIT_FOR, then like complete
+  touch:<id>      wait for the file FAKE_WAIT_FOR (when set), like complete, then create FAKE_SIGNAL
+FAKE_ROADMAP names another roadmap file to tick; FAKE_OTHER_REPO is the other repo of the othercommit actions.
 """
 from __future__ import annotations
 
@@ -34,8 +43,9 @@ def _result(text: str) -> None:
                       "permission_denials": []}), flush=True)
 
 
+OTHER_ONLY = ("otherfail", "otherlimit", "otherrewrite")
 COMMITTING = ("complete", "protected", "partial", "nostatus", "protectednostatus", "errorcommit", "reviewline",
-              "selfapprove")
+              "selfapprove", "othercommit", "otherprotected", "otherdirty", "slowwait", "touch")
 REVIEW = Path("planning/REVIEW.md")
 
 
@@ -48,6 +58,32 @@ def _edit_review(kind: str, task: str) -> None:
     else:
         text = text.replace(unticked, ticked) if unticked in text else f"{text}{ticked}\n"
     REVIEW.write_text(text, encoding="utf-8", newline="\n")
+
+
+def _commit_other(kind: str, task: str) -> None:
+    """A commit in the other repo, the way a session working in both trees makes one."""
+    repo = Path(os.environ["FAKE_OTHER_REPO"])
+    name = "scripts/check.ps1" if kind == "otherprotected" else "other.txt"
+    (repo / name).parent.mkdir(parents=True, exist_ok=True)
+    (repo / name).write_text("changed", encoding="utf-8")
+    subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(repo), "commit", "-qm", f"feat({task}): other repo"], check=True)
+
+
+def _dirty_other() -> None:
+    (Path(os.environ["FAKE_OTHER_REPO"]) / "leftover.txt").write_text("half done", encoding="utf-8")
+
+
+def _wait_for(name: str) -> None:
+    path = os.environ.get(name)
+    deadline = time.time() + 120
+    while path and not Path(path).exists() and time.time() < deadline:
+        time.sleep(0.3)
+
+
+def _signal() -> None:
+    if os.environ.get("FAKE_SIGNAL"):
+        Path(os.environ["FAKE_SIGNAL"]).write_text("go")
 
 
 def _finish(kind: str) -> None:
@@ -84,11 +120,32 @@ def main() -> int:
             Path("scripts/check.ps1").write_text("exit 0")
         if kind in ("reviewline", "selfapprove"):
             _edit_review(kind, task)
-        roadmap = Path("planning/ROADMAP.md")
+        if kind in ("othercommit", "otherprotected", "otherdirty"):
+            _commit_other(kind, task)
+        if kind == "otherdirty":
+            _dirty_other()
+        if kind == "slowwait":
+            Path("wip.txt").write_text("half done")
+            _signal()
+            _wait_for("FAKE_WAIT_FOR")
+        if kind == "touch":
+            _wait_for("FAKE_WAIT_FOR")
+        roadmap = Path(os.environ.get("FAKE_ROADMAP", "planning/ROADMAP.md"))
         roadmap.write_text(roadmap.read_text(encoding="utf-8").replace(f"- [ ] **{task}**", f"- [x] **{task}**"), encoding="utf-8")
         subprocess.run(["git", "add", "-A", "--", ".", ":!planning/LOOP_LOG.md"], check=True)
         subprocess.run(["git", "commit", "-qm", f"feat({task}): done"], check=True)
         _finish(kind)
+        if kind == "touch":
+            _signal()
+    elif kind in OTHER_ONLY:
+        if kind == "otherrewrite":
+            subprocess.run(["git", "-C", os.environ["FAKE_OTHER_REPO"], "commit", "--amend", "--allow-empty", "-qm", "rewritten"], check=True)
+        else:
+            _commit_other("othercommit", task)
+        _dirty_other()
+        Path("wip.txt").write_text("half done")
+        _result("AUTO_STATUS: HALT gave up" if kind != "otherlimit"
+                else "You've hit your session limit · resets 11:59pm (Europe/Budapest)")
     elif kind == "silentlie":
         _result("Done.")
     elif kind == "lie":

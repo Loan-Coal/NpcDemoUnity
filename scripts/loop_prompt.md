@@ -41,13 +41,16 @@ task at the end of this message; its deps are done. Do that task only. `CLAUDE.m
    aside a session whose commits do.
    The gate puts back committed PNGs that its tests rewrite; to change one on purpose, run only its test after the gate.
 
-**AssetLab** (`../AssetLab`, its own repo): run it with `python ../AssetLab/al.py …`; its gate is
-`python -m unittest discover -s ../AssetLab -t ../AssetLab` (timeout 600000 ms). Commit there first
-(`git -C ../AssetLab add <files>`, then `commit`), then here.
+**AssetLab** (`../AssetLab`, its own repo, with its own loop that may be running): you may change it only when this task's
+`Files:` line names a `../AssetLab` path; the runner then lends you the checkout for this task. Otherwise AssetLab is read-only:
+read it, but write no file there (`al.py` writes its runs there, so do not run it) and make no git change there. When you
+may change it, run it with `python ../AssetLab/al.py …`; its gate is `python -m unittest discover -s ../AssetLab -t ../AssetLab` (timeout
+600000 ms). Commit there first (`git -C ../AssetLab add <files>`, then `commit`), then here.
 
 ## Limits
 - Never ask a question. If a person must decide, halt.
-- Never change anything in a sibling folder except `../AssetLab`, and never `../AssetLab/config/pipeline.json`.
+- Never change anything in a sibling folder except `../AssetLab` when this task's `Files:` names a `../AssetLab` path, and never
+  `../AssetLab/config/pipeline.json`.
 - Protected here: `.claude/`, the loop, gate and roadmap scripts, `docs/FREE_ASSET_CANDIDATES.md`, `ProjectSettings/`,
   `Packages/`, `Assets/Game/EngineApi/Generated/`. The runner throws away a commit that touches one, however it was
   edited. If the task needs one, halt.

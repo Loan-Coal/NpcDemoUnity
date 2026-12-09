@@ -26,6 +26,7 @@ DEPS_RE = re.compile(r"^\s+Deps:\s*(?P<deps>.+)$")
 FILES_RE = re.compile(r"^\s+Files:\s*(?P<files>.+)$")
 NEEDS_RE = re.compile(r"^\s+Needs:\s*(?P<needs>.+)$")
 OWNER_RE = re.compile(r"^\s+Owner-run:")
+GPU_RE = re.compile(r"^\s+GPU:\s*yes\b", re.IGNORECASE)
 CITES_RE = re.compile(r"^\s+(?:Spec|Done when):")
 TASK_ID_RE = re.compile(r"\b[AG]\d+\.\d+[a-z]?\b")
 BACKTICKED_RE = re.compile(r"`([^`]+)`")
@@ -46,6 +47,8 @@ class Task:
     owner_run: bool = False
     cites: frozenset[str] = frozenset()
     block: str = ""
+    gpu: bool = False
+    files: tuple[str, ...] = ()
 
 
 @dataclass
@@ -56,13 +59,14 @@ class _Builder:
     deps: tuple[str, ...] | None = None
     has_files: bool = False
     needs: tuple[str, ...] = ()
+    files: tuple[str, ...] = ()
     lines: list[str] = field(default_factory=list)
 
     def freeze(self) -> Task:
         cites = {i for line in self.lines if CITES_RE.match(line) for i in TASK_ID_RE.findall(line)}
         return Task(self.id, self.phase, self.done, self.deps, self.has_files, self.needs,
                     any(OWNER_RE.match(line) for line in self.lines), frozenset(cites - {self.id}),
-                    "\n".join(self.lines).rstrip())
+                    "\n".join(self.lines).rstrip(), any(GPU_RE.match(line) for line in self.lines), self.files)
 
 
 def fenced_lines(text: str) -> list[str] | None:
@@ -93,6 +97,7 @@ def parse_tasks(lines: list[str]) -> list[Task]:
             tasks[-1].deps = deps
         elif m := FILES_RE.match(line):
             tasks[-1].has_files = "`" in m["files"]
+            tasks[-1].files = tuple(BACKTICKED_RE.findall(m["files"]))
         elif m := NEEDS_RE.match(line):
             tasks[-1].needs = tuple(BACKTICKED_RE.findall(m["needs"]))
     return [t.freeze() for t in tasks]
