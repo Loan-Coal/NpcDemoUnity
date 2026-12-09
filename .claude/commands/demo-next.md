@@ -1,20 +1,21 @@
 ---
-description: Implement exactly ONE open task from planning/ROADMAP.md (Unity demo) with strict TDD, scripts/check.ps1 as the gate, one commit, tick the box. Stops at Owner-run tasks and prints the owner's instructions.
+description: Implement exactly ONE spec from planning/specs/ (Unity demo) with strict TDD, scripts/check.ps1 as the gate, one commit, mark it done. Stops at owner_run specs and prints the owner's instructions.
 ---
 
 # /demo-next (NpcDemoUnity)
 
-One task per session. The task block in `planning/ROADMAP.md` is the spec; this command holds no task knowledge.
-`$ARGUMENTS` may name a task id (`G1.2`) or a track (`A`); default: the first ready task in track G.
-Interactive only: the overnight loop (`scripts/run-loop.ps1`) sends `scripts/loop_prompt.md` instead (D-018).
+One task per session. The spec file `planning/specs/<id>.md` is the task (schema: `../Orchestrator/docs/SPEC_SCHEMA.md`);
+this command holds no task knowledge. `planning/ROADMAP.md` is retired: never pick from it or tick it.
+`$ARGUMENTS` names a spec id (`G1.2`); without one, list the ready specs from `planning/specs/BACKLOG.md` and ask.
+Interactive only: overnight, `../Orchestrator` runs the ready specs itself.
 
 ## 1. Pick and orient
-1. Read `CLAUDE.md`, then the LOOP:QUEUE fence of `planning/ROADMAP.md`. A task is **ready** when it is `[ ]`
-   and every `Deps:` id (task or whole phase) is `[x]`. Pick per `$ARGUMENTS`, else the first ready G task.
-2. Read the task's `Spec`, `RED anchor`, `Done when`, and every file in `Files:` that exists. Skim
+1. Read `CLAUDE.md`, then `planning/specs/<id>.md`. It can start when `done` is false and every `depends_on`
+   spec is done (an id prefixed `npcsystem:` or `assetlab:` lives in that repo's `planning/specs/`).
+2. Read the spec's body, `acceptance`, `contracts`, and every file in `touches` that exists. Skim
    `planning/DECISIONS.md` and `planning/ISSUES.md` for anything touching it.
 3. **Stop and report in one line** (write no code) if:
-   - the task has `Owner-run:` → print the owner's steps verbatim, then what the agent will verify afterwards;
+   - the spec has `owner_run` → print the owner's steps verbatim, then what the agent will verify afterwards;
    - it needs a new package, a `ProjectSettings/` change beyond the task, or an asmdef reference that breaks
      the layer order (`EngineApi ← Game ← Presentation ← Editor`) → write a `D-NNN` proposal instead;
    - it needs an engine change → log an ISSUE in `..\NPCSystem\planning\ISSUES.md` (next free id across
@@ -41,7 +42,7 @@ Files to create or edit; the RED test; any file that will pass 400 lines (split 
    `Debug.Log` instead of `GameLog`, every new `.cs` committed with its `.meta`.
 
 ## 4. Finish
-1. Tick `[x]` on the task in `ROADMAP.md`; add a Session-log row (date, task, one sentence).
+1. Set `done: true` in the spec's frontmatter.
 2. One commit per repo touched (AssetLab first): `<type>(<task id>): <description>`. Stage the task's files
    explicitly, `.meta` included.
 3. Final message: what changed, the gate result, the pre-merge checklist below, and the next ready task.

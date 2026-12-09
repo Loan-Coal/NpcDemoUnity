@@ -6,7 +6,8 @@ assets (personal use) and CC0 sources.
 
 | For | Read |
 |---|---|
-| Current task, both tracks | `planning/ROADMAP.md` (LOOP:QUEUE fence) |
+| Tasks, both tracks | `planning/specs/<id>.md`, one per task (index `planning/specs/BACKLOG.md`, schema `../Orchestrator/docs/SPEC_SCHEMA.md`); `planning/ROADMAP.md` is retired (history only) |
+| New ideas and bugs for the owner | `../TICKETS.md`, turned into specs with the `spec-builder` skill |
 | Decisions / open issues | `planning/DECISIONS.md`, `planning/ISSUES.md` |
 | Game design (the source of mechanics) | `docs/GAME_DESIGN.md` |
 | Engine API | `contracts/openapi_v1.json` **at the pinned tag**, in `..\_work\NPCSystem\npc-engine-release` |
@@ -36,7 +37,7 @@ Scenes and prefabs are produced by Editor builders (`Assets/Game/Editor/SceneBui
 Hand-editing scene YAML is forbidden; editor clicks are only for art inspection.
 
 ## The gate
-`scripts/check.ps1` = compile + EditMode tests + `scripts/check_roadmap.py`: the quick run for the inner loop (`-Fast` is its
+`scripts/check.ps1` = compile + EditMode tests: the quick run for the inner loop (`-Fast` is its
 old name). `scripts/check.ps1 -Full` adds the PlayMode tests and the `Category("Slow")` EditMode tests (the
 asset builders' rebuild checks, ~2 min) and must be green before every commit (D-031).
 `-Live` adds the `Category("Live")` tests of both modes against the running release stack, with or without `-Full`.
@@ -59,4 +60,5 @@ The loop runner's tests (minutes) run only when a loop script has uncommitted ch
   one lock (`%LOCALAPPDATA%\hackathons\gpu.lock`, NPCSystem DEC-376): NPCSystem's Ollama and AssetLab's GPU
   steps take turns; start GPU work here with `scripts\gpu-run.ps1 <program>`, which frees the GPU afterwards (D-030);
   the demo loop (CPU) runs beside either. The demo engine stack never runs on an NPCSystem night.
-- One task per session: `/demo-next`; overnight, `scripts/run-loop.ps1` (its contract: `scripts/loop_prompt.md`).
+- Overnight, `../Orchestrator` runs the ready specs with `scripts/check.ps1` as the gate. By hand, one spec per
+  session: `/demo-next <id>`. `scripts/run-loop.ps1` is the old ROADMAP loop and no longer has a queue.

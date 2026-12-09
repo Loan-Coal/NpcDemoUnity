@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  The gate (this repo's `make check`): roadmap lint, then compile + EditMode tests; -Full adds PlayMode and the Slow tests.
+  The gate (this repo's `make check`): the helper scripts' tests, then compile + EditMode tests; -Full adds PlayMode and the Slow tests.
 .DESCRIPTION
   Project closed  -> `unity test` starts its own batch Editor per mode (a compile error fails the run, exit 6).
   Project open    -> `unity recompile` against the open Editor, then the tests run inside it through the
@@ -43,8 +43,7 @@ function Test-ScriptsChanged([string[]]$paths) {
 function Get-ChangedRenders { @(git -C $Root -c core.quotepath=off diff --name-only -- docs/review) }
 $rendersBefore = Get-ChangedRenders
 
-Invoke-Step 'roadmap lint' { py -3.14 (Join-Path $PSScriptRoot 'check_roadmap.py') }
-Invoke-Step 'roadmap lint tests' { py -3.14 -m unittest discover -q -s $PSScriptRoot -p 'test_*roadmap*.py' }
+# The roadmap lint (check_roadmap.py) left the gate on 2026-12-09: planning/ROADMAP.md is retired; tasks are specs.
 Invoke-Step 'loop hook tests' { py -3.14 -m unittest discover -q -s $PSScriptRoot -p 'test_loop_stop_hook.py' }
 Invoke-Step 'review hold tests' { py -3.14 -m unittest discover -q -s $PSScriptRoot -p 'test_review_hold.py' }
 if ($LoopTests -or (Test-ScriptsChanged $LoopScripts)) {
