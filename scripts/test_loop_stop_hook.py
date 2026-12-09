@@ -1,6 +1,6 @@
 """Tests for loop_stop_hook.py: the Stop hook that keeps a loop session from ending without its AUTO_STATUS line (D-023).
 
-Run: py -3.12 -m unittest scripts/test_loop_stop_hook.py   (scripts/check.ps1 runs it on every gate; it takes < 2 s)
+Run: py -3.14 -m unittest scripts/test_loop_stop_hook.py   (scripts/check.ps1 runs it on every gate; it takes < 2 s)
 """
 from __future__ import annotations
 

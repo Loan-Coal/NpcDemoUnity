@@ -1,6 +1,6 @@
 """Tests for new-worktree.ps1 in a throwaway git repo with a fake Library.
 
-Run: py -3.12 -m unittest scripts/test_new_worktree.py   (scripts/check.ps1 runs it when the script changed)
+Run: py -3.14 -m unittest scripts/test_new_worktree.py   (scripts/check.ps1 runs it when the script changed)
 """
 from __future__ import annotations
 

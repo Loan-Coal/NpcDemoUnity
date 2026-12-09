@@ -5,7 +5,7 @@ task at the end of this message; its deps are done. Do that task only. `CLAUDE.m
 
 ## Reading
 - The task block below is the spec. **Never open `planning/ROADMAP.md`**: if your task cites another one, run
-  `py -3.12 scripts/roadmap_task.py --brief <id>`.
+  `py -3.14 scripts/roadmap_task.py --brief <id>`.
 - Read the files in `Files:` that exist. Grep `planning/DECISIONS.md` and `planning/ISSUES.md` for your task id and
   topic; do not read them whole.
 - Search `../AssetLab` with its **absolute** path: `../` patterns find nothing in Glob and Grep.
@@ -62,7 +62,7 @@ may change it, run it with `python ../AssetLab/al.py …`; its gate is `python -
   leave it uncommitted, and halt with `decision needed: D-NNN`.
 
 ## Finish
-1. `py -3.12 scripts/roadmap_task.py --tick <id> --summary "<one sentence>"` ticks the box and adds the log row.
+1. `py -3.14 scripts/roadmap_task.py --tick <id> --summary "<one sentence>"` ticks the box and adds the log row.
 2. Commit with a green `-Full` gate: `<type>(<id>): <description>`. Stage the task's files by name. Both trees must be clean.
    `planning/LOOP_LOG.md` is the runner's and stays untracked: never stage it.
 3. Final message: what changed and the gate result, in a few lines. Its **last line** is exactly one of these, plain

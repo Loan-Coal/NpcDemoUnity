@@ -339,7 +339,7 @@ function Invoke-Session([string]$transcript, [hashtable]$task, [bool]$resuming) 
     $promptFile = "$transcript.prompt.md"
     if ($resuming) { Write-Utf8 $promptFile $ResumePrompt; $sessionArgs = @('--resume', $task.Session) }
     else {
-        py -3.12 $RoadmapTool --roadmap $Roadmap --brief $task.Id --contract $Prompt --out $promptFile | Out-Host
+        py -3.14 $RoadmapTool --roadmap $Roadmap --brief $task.Id --contract $Prompt --out $promptFile | Out-Host
         if ($LASTEXITCODE -ne 0) { return @{ TimedOut = $false; LaunchError = "no brief for $($task.Id)" } }
         $sessionArgs = @('--session-id', $task.Session)
     }
@@ -355,7 +355,7 @@ function Invoke-Session([string]$transcript, [hashtable]$task, [bool]$resuming) 
     } catch { return @{ TimedOut = $false; LaunchError = "$($_.Exception.Message)" } }
     $timedOut = -not $p.WaitForExit([int]($SessionMinutes * 60000))
     if ($timedOut) { taskkill /T /F /PID $p.Id | Out-Null }
-    py -3.12 (Join-Path $PSScriptRoot 'loop_usage.py') $transcript $task.Id (Join-Path $Transcripts 'usage.csv') | Out-Host
+    py -3.14 (Join-Path $PSScriptRoot 'loop_usage.py') $transcript $task.Id (Join-Path $Transcripts 'usage.csv') | Out-Host
     return @{ TimedOut = $timedOut }
 }
 
@@ -445,7 +445,7 @@ function Save-Halted([hashtable]$map) { Write-Utf8 $HaltedFile ($map | ConvertTo
 function Get-ReviewHolds {
     # Tasks that wait for the owner's review (D-023) go to `--next` as a temporary copy of halted.json; the real one is
     # never written. `review` lists every task whose Done-when names docs/review/.
-    $holds = py -3.12 $ReviewTool --roadmap $Roadmap --halted $HaltedFile --out $HeldFile | ConvertFrom-Json
+    $holds = py -3.14 $ReviewTool --roadmap $Roadmap --halted $HaltedFile --out $HeldFile | ConvertFrom-Json
     if (-not $holds) { Write-Host 'review_hold.py failed; stopping.'; exit 1 }
     foreach ($h in @($holds.held | Where-Object { $_ })) { Write-Host "   holding $($h.id): $($h.why)" }
     return $holds
@@ -454,7 +454,7 @@ function Get-ReviewHolds {
 function Invoke-Pick([string]$excludeOther) {
     $pickArgs = @('--roadmap', $Roadmap, '--next', '--halted', $HeldFile, '--other-repo', $OtherRel)
     if ($excludeOther) { $pickArgs += @('--exclude-other', $excludeOther) }
-    $next = py -3.12 $RoadmapTool @pickArgs | ConvertFrom-Json
+    $next = py -3.14 $RoadmapTool @pickArgs | ConvertFrom-Json
     if (-not $next) { Write-Host 'roadmap_task.py --next failed; stopping.'; exit 1 }
     return $next
 }

@@ -1,6 +1,6 @@
 """Tests for run-loop.ps1 with a fake `claude` (fake_claude.py) and a fake gate, in a throwaway git repo.
 
-Run: py -3.12 -m unittest scripts/test_run_loop.py   (scripts/check.ps1 runs it when a loop script changed, D-020)
+Run: py -3.14 -m unittest scripts/test_run_loop.py   (scripts/check.ps1 runs it when a loop script changed, D-020)
 """
 from __future__ import annotations
 
@@ -64,7 +64,7 @@ class RunLoopTests(unittest.TestCase):
         self.gate.write_text("param([switch]$Full)\nif (-not $Full) { exit 99 }\nexit [int]$env:FAKE_GATE_RC\n")
         self.roadmap_file = ROADMAP_FILE
         self.claude = self.tmp / "claude.cmd"
-        self.claude.write_text(f'@py -3.12 "{HERE / "fake_claude.py"}" %*\n')
+        self.claude.write_text(f'@py -3.14 "{HERE / "fake_claude.py"}" %*\n')
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
@@ -845,7 +845,7 @@ class TwoLoopTests(unittest.TestCase):
 
     def _start(self, name: str, actions: list[str], *extra: str, **env: str) -> subprocess.Popen:
         claude = self.tmp / f"claude-{name}.cmd"
-        claude.write_text(f'@py -3.12 "{HERE / "fake_claude.py"}" %*\n')
+        claude.write_text(f'@py -3.14 "{HERE / "fake_claude.py"}" %*\n')
         script = self.tmp / f"script-{name}.txt"
         script.write_text("\n".join(actions))
         full_env = {**os.environ, "FAKE_SCRIPT": str(script), "FAKE_COUNTER": str(self.tmp / f"n-{name}.txt"),

@@ -9,7 +9,7 @@
           {
             "type": "command",
             "command": "py",
-            "args": ["-3.12", "${CLAUDE_PROJECT_DIR}/scripts/loop_stop_hook.py"],
+            "args": ["-3.14", "${CLAUDE_PROJECT_DIR}/scripts/loop_stop_hook.py"],
             "timeout": 30
           }
         ]

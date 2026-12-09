@@ -1,6 +1,6 @@
 """Tests for review_hold.py: tasks held until the owner ticks their REVIEW.md line (D-023).
 
-Run: py -3.12 -m unittest scripts/test_review_hold.py   (scripts/check.ps1 runs it on every gate)
+Run: py -3.14 -m unittest scripts/test_review_hold.py   (scripts/check.ps1 runs it on every gate)
 """
 from __future__ import annotations
 

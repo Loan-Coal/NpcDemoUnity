@@ -41,18 +41,18 @@ function Test-ScriptsChanged([string[]]$paths) {
 function Get-ChangedRenders { @(git -C $Root -c core.quotepath=off diff --name-only -- docs/review) }
 $rendersBefore = Get-ChangedRenders
 
-Invoke-Step 'roadmap lint' { py -3.12 (Join-Path $PSScriptRoot 'check_roadmap.py') }
-Invoke-Step 'roadmap lint tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_*roadmap*.py' }
-Invoke-Step 'loop hook tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_loop_stop_hook.py' }
-Invoke-Step 'review hold tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_review_hold.py' }
+Invoke-Step 'roadmap lint' { py -3.14 (Join-Path $PSScriptRoot 'check_roadmap.py') }
+Invoke-Step 'roadmap lint tests' { py -3.14 -m unittest discover -q -s $PSScriptRoot -p 'test_*roadmap*.py' }
+Invoke-Step 'loop hook tests' { py -3.14 -m unittest discover -q -s $PSScriptRoot -p 'test_loop_stop_hook.py' }
+Invoke-Step 'review hold tests' { py -3.14 -m unittest discover -q -s $PSScriptRoot -p 'test_review_hold.py' }
 if ($LoopTests -or (Test-ScriptsChanged $LoopScripts)) {
-    Invoke-Step 'loop runner tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_run_loop.py' }
+    Invoke-Step 'loop runner tests' { py -3.14 -m unittest discover -q -s $PSScriptRoot -p 'test_run_loop.py' }
 }
 if ($LoopTests -or (Test-ScriptsChanged 'scripts/gpu-run.ps1', 'scripts/test_gpu_run.py')) {
-    Invoke-Step 'gpu-run tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_gpu_run.py' }
+    Invoke-Step 'gpu-run tests' { py -3.14 -m unittest discover -q -s $PSScriptRoot -p 'test_gpu_run.py' }
 }
 if ($LoopTests -or (Test-ScriptsChanged 'scripts/new-worktree.ps1', 'scripts/test_new_worktree.py')) {
-    Invoke-Step 'new-worktree tests' { py -3.12 -m unittest discover -q -s $PSScriptRoot -p 'test_new_worktree.py' }
+    Invoke-Step 'new-worktree tests' { py -3.14 -m unittest discover -q -s $PSScriptRoot -p 'test_new_worktree.py' }
 }
 
 $editorOpen = Test-Path (Join-Path $Root 'Temp\UnityLockfile')

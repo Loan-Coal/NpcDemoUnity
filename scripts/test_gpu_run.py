@@ -1,6 +1,6 @@
 """Tests for gpu-run.ps1 with a throwaway lock folder and a fake Ollama; the real lock and the GPU are never touched.
 
-Run: py -3.12 -m unittest scripts/test_gpu_run.py   (scripts/check.ps1 runs it)
+Run: py -3.14 -m unittest scripts/test_gpu_run.py   (scripts/check.ps1 runs it)
 """
 from __future__ import annotations
 
