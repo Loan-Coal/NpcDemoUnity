@@ -52,7 +52,19 @@ namespace NpcDemo.Tests.EditMode
             }
 
             var placedCount = map.Entries.Count(e => e.IsPlaced);
-            Assert.That(placedCount, Is.EqualTo(5), "five NPCs have bodies in this phase");
+            Assert.That(placedCount, Is.EqualTo(1), "only lira_fence has a promoted body in the MVP");
+        }
+
+        [Test]
+        public void Every_Placed_Npc_Has_A_Promoted_Body()
+        {
+            var map = NpcBodyMap.Load();
+            foreach (var entry in map.Entries.Where(e => e.IsPlaced))
+            {
+                var path = $"Assets/Art/Characters/{entry.NpcId}/character.fbx";
+                Assert.That(File.Exists(path), Is.True,
+                    $"{entry.NpcId}: placed but has no promoted body at {path}; it must be OffScreen");
+            }
         }
 
         // -------------------------------------------------------------------------
