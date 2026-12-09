@@ -29,8 +29,8 @@ Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 - [ ] lira_fence: character review stills (68 images) → docs/review/lira_fence/
 - [ ] A6.3: lira_fence outfit renders — hooded jacket, cargo trousers, leather boots; check silhouette fits a street fence; idle and walk pose → docs/review/A6.3/
 - [ ] A6.3: propose deleting `../AssetLab/scratch/UnityHumanoidCheck` — superseded by G7.1's CharacterImportCheck in this repo; run_check.py now targets NpcDemoUnity
-- [ ] G8.0: gallery scene with WoodenChair_01 placeholder (actual FBX not yet imported) — check the grid layout, label format and camera framing → docs/review/G8.0/
-- [ ] G9.1a: the UI style kit (subtitle, body, panel frame, portrait card, two buttons, badge, focus outline) — check the look and colours; subtitle font is sans until a serif is added (ISSUE-004) → docs/review/G9.1a/
+- [x] G8.0: gallery scene with WoodenChair_01 placeholder (actual FBX not yet imported) — check the grid layout, label format and camera framing → docs/review/G8.0/ → owner 2026-12-08: good; the grey cube is the planned stand-in
+- [x] G9.1a: the UI style kit (subtitle, body, panel frame, portrait card, two buttons, badge, focus outline) — check the look and colours; subtitle font is sans until a serif is added (ISSUE-004) → docs/review/G9.1a/ → owner 2026-12-08: looks alright, approved as a first draft; must stay easy to restyle later (G9.1c)
 - [ ] G10.1: the 9 authored notice-board texts (3 boards × 3 rumor tiers) — read them for voice, the Thornfield name, and that tier 2 reads as a recognisable distortion of the watch's (Sorn's) tier-1 truth → `Assets/Game/Data/notice_boards.json`
 
   **board_tavern — The Broken Flagon notice board** (`loc_tavern`)
