@@ -24,10 +24,11 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 
 - **MVP: the player walks up to one NPC and talks to it, live.** It runs on engine 1.0 (`engine-v0.1.0`) and the one
   promoted body, `lira_fence`. Done: G2.2 (move), G4.1 (dialogue panel), G7.2a (animation), G7.3a and G7.3b (camera,
-  emotion). Left: G4.3 (the live pass), and a body map that places Lira without capsules (G7.2b as written waits for
-  all five bodies).
-- **v2: a house and three NPCs.** **OPEN (owner):** which house and which three NPCs. Their bodies come from
-  AssetLab's MVP pipeline.
+  emotion). Left: G7.2c (Lira alone in the body map), G7.5 (the playable scene: nothing wires the player, the bodies
+  and the dialogue panel together yet), G4.3 (the live pass) and G7.6 (your MVP sign-off).
+- **v2: a house and three NPCs** (any house and NPCs, owner 2026-12-09): the tavern with Mira, Sera and Lira. G7.2d
+  and G7.4; Mira's and Sera's bodies come from AssetLab's MVP pipeline.
+- Track A here is superseded by `../AssetLab/planning/ROADMAP.md`: its open tasks are `Owner-run` pointers.
 - **Beyond v2:** the village, the quest fork, the gossip chain, the five heroes and G8 to G10.
 
 <!-- LOOP:QUEUE start -->
@@ -187,6 +188,23 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Spec: of the 14 seed NPCs, the 5 of `docs/GAME_DESIGN.md` §3 (and later more) map to promoted bodies; the other 9 stay `OffScreen`.
   Done when: a test places every mapped body in its location; a render per NPC in `docs/review/G7.2b/`.
   Reopened 2026-12-09: the owner rejected the first run, 4 of 5 NPCs rendered as capsules because only lira_fence had a body. Wait for real promoted bodies (no stand-ins); never render a capsule in place of a mapped body.
+- [ ] **G7.2c** MVP body map: Lira alone, no capsules
+  Files: `Assets/Game/Data/npc_bodies.json`, `Assets/Game/Tests/EditMode/NpcBodyMapTests.cs`
+  Deps: G7.2a, G3.1
+  Spec: in `npc_bodies.json`, `mira_innkeeper`, `aldric_merchant`, `captain_sorn` and `old_henryk` become `OffScreen` (bodyId `OffScreen`, locationId `""`, position zero) until their bodies are promoted. `lira_fence` keeps `body_lira_fence` at `loc_tavern_backroom`. Add a test that every placed entry has a promoted body at `Assets/Art/Characters/<npcId>/character.fbx`.
+  RED anchor: `NpcBodyMapTests.Every_Placed_Npc_Has_A_Promoted_Body` (fails today for the four).
+  Done when: that test and `NpcBodyMapTests.Body_Npcs_Are_Placed_At_Their_Location` pass; the gate is green.
+- [ ] **G7.2d** v2 body map: the tavern trio
+  Files: `Assets/Game/Data/npc_bodies.json`, `Assets/Game/Tests/EditMode/NpcBodyMapTests.cs`, `docs/review/G7.2d/`
+  Deps: G7.2c
+  Needs: `Assets/Art/Characters/mira_innkeeper/character.fbx`, `Assets/Art/Characters/sera_barmaid/character.fbx`
+  Spec: v2 is the tavern (`loc_tavern`) with Mira, Sera and Lira; the seed puts all three there. Map `mira_innkeeper` to `body_mira_innkeeper` at `loc_tavern` (x 0, y 0, z 2.5) and `sera_barmaid` to `body_sera_barmaid` at `loc_tavern` (x -3, y 0, z 1). Their bodies come from AssetLab's hero-body task.
+  Done when: `NpcBodyMapTests.Every_Placed_Npc_Has_A_Promoted_Body` and `Body_Npcs_Are_Placed_At_Their_Location` pass with three placed NPCs; a still per NPC is in `docs/review/G7.2d/`, listed in `planning/REVIEW.md`.
+- [ ] **G7.4** v2 acceptance: the tavern with three NPCs, live
+  Files: `docs/ACCEPTANCE.md`
+  Deps: G7.6, G7.2d
+  Owner-run: as G7.6, and talk to Mira, Sera and Lira in turn.
+  Done when: you sign the v2 section of `docs/ACCEPTANCE.md`.
 - [x] **G7.3a** Dialogue camera (engine-free)
   Files: `Assets/Game/Presentation/DialogueCamera.cs`
   Deps: G7.2a
@@ -200,6 +218,17 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Done when: tested with the fake transport: `emotion_ok.json` sets the badge, a reply with an emotion changes it, `dialogue_ok.json` (emotion null) does not. A `[Explicit, Category("Live")]` test, `EmotionBadgeLiveTests.Badge_Shows_The_Engine_Emotion`, opens the panel and sees the badge show the emotion the engine returns against the release stack (written, not run by the loop).
   Live: checked in G10.2.
 
+- [ ] **G7.5** The playable scene: walk to an NPC and talk
+  Files: `Assets/Game/Editor/SceneBuild/WorldSceneBuilder.cs`, `Assets/Game/Presentation/NpcMarker.cs`, `Assets/Game/Presentation/`, `Assets/Game/Tests/PlayMode/`, `docs/review/G7.5/`
+  Deps: G2.1, G2.2, G4.1, G7.2a, G7.2c
+  Spec: today each part is tested alone. Nothing in `Assets/Scenes/Thornfield.unity` spawns an NPC body, and nothing subscribes to `Interactor.InteractRequested`. Wire them in the builder. Place the player (`PlayerController` + `Interactor`) at `loc_tavern`'s `spawn` in `layout.json`. For each placed entry of `npc_bodies.json`, place `Assets/Art/Characters/<npcId>/character.fbx` at its position, with `NpcBody`, the G7.2a animator and an `NpcMarker` that carries its `npcId` (add that field). Pressing E in range opens G4.1's dialogue panel for that `npcId` through the engine client.
+  RED anchor: PlayMode `PlayableSceneTests.Walking_To_Lira_And_Pressing_E_Opens_Her_Dialogue` (fake transport; the panel shows the fake reply).
+  Done when: that test passes on the built Thornfield scene; a still of the player facing Lira is in `docs/review/G7.5/` and listed in `planning/REVIEW.md`.
+- [ ] **G7.6** MVP acceptance: walk to Lira and talk, live
+  Files: `docs/ACCEPTANCE.md`
+  Deps: G4.3, G7.5
+  Owner-run: with the engine-v0.1.0 stack up (`scripts\engine-up.ps1`), open `Assets/Scenes/Thornfield.unity`, press Play, walk into the back room, press E at Lira and talk for three turns.
+  Done when: you sign the MVP section of `docs/ACCEPTANCE.md` (date, tag, what worked, defects).
 ### Phase G8 — Environment (`docs/GAME_DESIGN.md` §7 and §8)
 - [x] **G8.0** Environment import check and the gallery scene
   Files: `Assets/Game/Editor/Import/EnvironmentImportCheck.cs`, `Assets/Game/Tests/EditMode/EnvironmentImportCheckTests.cs`, `Assets/Game/Data/art_gallery.json`, `Assets/Game/Editor/SceneBuild/GallerySceneBuilder.cs`
@@ -325,11 +354,13 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 
 ### Phase A5 — Production
 - [ ] **A5.1** The five hero NPCs
+  Owner-run: hero bodies now come from AssetLab's roadmap (hero-body task, Milestones); this loop does not run it.
   Files: `../AssetLab/queue/production/`, `docs/ASSET_MANIFEST.md`, `Assets/Art/Characters/`
   Deps: A4.2, A6.10
   Spec: Mira, Lira (female route), Sorn, Aldric, Henryk (male route), through the winning chain. Morning review: you flag defects in `../AssetLab/review.md`; the next session writes corrective jobs.
   Done when: all 5 pass `demo-asset-checks` and you accept them; manifest rows have provenance.
 - [ ] **A5.2** Kit and props for the four sets and the village
+  Owner-run: kit and props now come from AssetLab's roadmap (L4 to L6); this loop does not run it.
   Files: `Assets/Art/Modular/`, `Assets/Art/Props/`, `docs/ASSET_MANIFEST.md`
   Deps: A4.2, A6.10
   Spec: CC0 first (Poly Haven models, HDRIs and textures; ambientCG tileables), then free Asset Store, then Blender MCP modular kit, then generation (Hy3D 3.6 for hero props and façades, Hunyuan 2.1 for bulk). Tileable materials on large surfaces; generated textures only on single objects (D-010). Candidates: `docs/FREE_ASSET_CANDIDATES.md` (read-only here). Props by room as listed in design phase 8.
@@ -359,6 +390,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Owner-run: drop the drawing as `ArtSource/inbox/characters/<npc_id>.png` (the file name is the npc_id) and commit it.
   Done when: the file is committed.
 - [ ] **A6.4b** Every inbox drawing through recipe A, unattended
+  Owner-run: moved to AssetLab's roadmap (hero-body task); this loop does not run it.
   Files: `../AssetLab/recipes/char_from_2d.json`, `Assets/Art/Characters/`, `docs/ASSET_MANIFEST.md`, `docs/BAKEOFF.md`
   Deps: A6.4a, A6.2, A7.2, A7.3, G7.1, A8.5
   Spec: each drawing in `ArtSource/inbox/characters/` without a run gets `new` + `run` (body by the route ART-DEC-003 accepted; recipe presets if it was rejected; auto-gates) and is promoted under its npc_id.
@@ -398,6 +430,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Spec: none of these are local. Download them from **polyhaven.com only** (its API and file hosts `api.polyhaven.com`, `dl.polyhaven.org`; CC0) into `ArtSource/raw/cc0/polyhaven/<asset>/`, 2k maps: one grass ground tile, 1–2 trees, 1–2 bushes. Trees and bushes get LODs and a wind-ready material. G8.0's check gets the `vegetation` budget. If the site has nothing that fits, halt; do not use another site.
   Done when: the assets pass G8.0's check in the gallery; a render in `docs/review/A6.8b/`; each download has a manifest row with its page URL and licence.
 - [ ] **A6.9** The slice: one village street corner
+  Owner-run: beyond v2; the slice waits until AssetLab's MVP lands. This loop does not run it.
   Files: `Assets/Game/Data/layout.json`, `docs/BAKEOFF.md`
   Deps: A6.3, A6.4b, A6.6b, A6.7, A6.8a, A6.8b, G2.4, G7.2a, G8.0
   Spec: the house (B), the 5 props (C), the street, verge and trees (D) and both NPCs (A) placed by the builder at `village_slice`. `docs/BAKEOFF.md` gets a row per asset: wall time, peak VRAM, tris, **hand-work minutes**, an empty owner-score column.
@@ -455,6 +488,7 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
   Spec: a drawing with props in contact with the body (a pole, a platform) gets them removed before StdGEN. Optional run params `cutout: {"remove": [{"box": [x0,y0,x1,y1]} | {"points": [[x,y],…]}]}`; when present, a `gpu` step in the StdGEN image (it ships SAM ViT-H) masks each prompt, subtracts it from the figure mask, and writes the RGBA the next step reads; absent params skip the step (`auto: pass`). The one-off `../AssetLab/scratch/cutout_poledance.py` is the reference: read it, do not import it.
   Done when: unit tests cover the param parsing and the skip; a GPU test (skipped when no GPU) cuts `in/poledance0.png`'s source with the prompts the one-off used and reaches mask IoU ≥ 0.95 against `in/poledance0.png`.
 - [ ] **A8.2c** Route B on the owner's drawing
+  Owner-run: moved to AssetLab's roadmap as L7.1; its own loop runs it, so this one does not.
   Files: `../AssetLab/recipes/char_from_2d.json`, `docs/review/A8.2c/`, `planning/REVIEW.md`
   Deps: A8.2, A8.2b, A6.5, A7.3, G7.1
   Spec: `python ../AssetLab/al.py new` on the poledance0 drawing (with the A8.2b cutout prompts), then `run`: StdGEN `gpu` step → `fit_body` (macros + conform at strength 1) → recipe A 03–07, every step auto-gated. Not promoted (no npc_id yet).
