@@ -171,11 +171,12 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Deps: G7.1, A6.3
   Spec: a body from `Assets/Art/Characters/` replaces a capsule; idle, walk, talk and think from the D-009 sources (Quaternius UAL 1+2 first) through Unity Humanoid; Foot IK on locomotion states (Rino's walk dips 3 cm without it); look-at toward the player.
   Done when: PlayMode tests: the body's Animator reaches idle, talk and walk; Foot IK is on for walk; the head turns toward the player within 1 s. Renders of each state in `docs/review/G7.2a/`.
-- [x] **G7.2b** Seed npc_id → body mapping for the bodies
+- [ ] **G7.2b** Seed npc_id → body mapping for the bodies
   Files: `Assets/Game/Data/npc_bodies.json`
-  Deps: G7.2a, G3.1
+  Deps: G7.2a, G3.1, A5.1
   Spec: of the 14 seed NPCs, the 5 of `docs/GAME_DESIGN.md` §3 (and later more) map to promoted bodies; the other 9 stay `OffScreen`.
   Done when: a test places every mapped body in its location; a render per NPC in `docs/review/G7.2b/`.
+  Reopened 2026-12-09: the owner rejected the first run, 4 of 5 NPCs rendered as capsules because only lira_fence had a body. Wait for real promoted bodies (no stand-ins); never render a capsule in place of a mapped body.
 - [x] **G7.3a** Dialogue camera (engine-free)
   Files: `Assets/Game/Presentation/DialogueCamera.cs`
   Deps: G7.2a
