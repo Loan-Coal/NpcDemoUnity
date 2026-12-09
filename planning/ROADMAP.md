@@ -20,6 +20,16 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 `Owner-run:` is kept for what only you can do; it never blocks unrelated tasks.
 **D-018:** the runner picks the task. One that halted is skipped until its text changes or you pass `-Retry <id>`.
 
+## Milestones (owner, 2026-12-09)
+
+- **MVP: the player walks up to one NPC and talks to it, live.** It runs on engine 1.0 (`engine-v0.1.0`) and the one
+  promoted body, `lira_fence`. Done: G2.2 (move), G4.1 (dialogue panel), G7.2a (animation), G7.3a and G7.3b (camera,
+  emotion). Left: G4.3 (the live pass), and a body map that places Lira without capsules (G7.2b as written waits for
+  all five bodies).
+- **v2: a house and three NPCs.** **OPEN (owner):** which house and which three NPCs. Their bodies come from
+  AssetLab's MVP pipeline.
+- **Beyond v2:** the village, the quest fork, the gossip chain, the five heroes and G8 to G10.
+
 <!-- LOOP:QUEUE start -->
 
 ### Phase G0 — Engine link
