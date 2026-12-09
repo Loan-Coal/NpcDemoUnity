@@ -1,5 +1,7 @@
 # NpcDemoUnity — Roadmap (full v1)
 
+> **Retired 2026-12-09.** Tasks live in `planning/specs/` (one file per task; schema in `../Orchestrator/docs/SPEC_SCHEMA.md`), organised by the milestones M1-M7 (each has a `Showcase` spec). Do not add or tick tasks here: this file is kept only for its decisions, milestones and history.
+
 **How to use:** one task per session with `/demo-next`. It picks the first open task whose `Deps:` are all
 ticked, by default from track G. Track A is mostly `Owner-run` (you judge the art) or overnight generation in
 `..\AssetLab`. The detail lives here so a session loads one task, not the whole design.
