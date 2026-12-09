@@ -181,7 +181,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Deps: G7.2a
   Spec: Cinemachine medium shot for every NPC; a close-up only when the body has usable blendshapes.
   Done when: a PlayMode test with a fake dialogue source frames each body (head in the upper third); renders in `docs/review/G7.3a/`.
-- [ ] **G7.3b** Emotion badge
+- [x] **G7.3b** Emotion badge
   Files: `Assets/Game/Presentation/EmotionBadge.cs`, `Assets/Game/Tests/PlayMode/EmotionBadgeTests.cs`, `Assets/Game/Tests/PlayMode/EmotionBadgeLiveTests.cs`
   Deps: G7.3a, G1.1
   Spec: tone is carried by body animation and the badge. It reads `GET /v1/npc/{id}/emotion` when the panel opens, then `DialogueResponse.emotion` after each reply; a null emotion leaves it unchanged; an unknown label shows as neutral.
@@ -504,3 +504,4 @@ Goal: the drawing sets the body, with no slider work. Two routes are scored on R
 | 2026-12-09 | G4.2 | RelationshipMeter MonoBehaviour reads GET /v1/npc/{npc_id}/relationship/{player_id} and exposes trust/fear/affection/standing; tested with both relationship_ok.json (NEUTRAL, all zeros) and relationship_nonzero.json (FRIENDLY, non-zero), including the meter-moves test |
 | 2026-12-09 | G4.4 | ProactiveLines fetches pending NPC intents after each clock tick, fires OnPanelOpen for NPCs in the current location, and buffers others with 20-tick expiry |
 | 2026-12-09 | G7.2b | NpcBodyMap loads npc_bodies.json with location and world position for the 5 body NPCs; test verifies each is inside its layout room; renders written to docs/review/G7.2b/ |
+| 2026-12-09 | G7.3b | EmotionBadge fetches emotion on open and updates from dialogue replies; fake-transport tests green including null and unknown-label cases |
