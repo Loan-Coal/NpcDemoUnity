@@ -198,7 +198,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
   Files: `Assets/Game/Data/npc_bodies.json`, `Assets/Game/Tests/EditMode/NpcBodyMapTests.cs`, `docs/review/G7.2d/`
   Deps: G7.2c
   Needs: `Assets/Art/Characters/mira_innkeeper/character.fbx`, `Assets/Art/Characters/sera_barmaid/character.fbx`
-  Spec: v2 is the tavern (`loc_tavern`) with Mira, Sera and Lira; the seed puts all three there. Map `mira_innkeeper` to `body_mira_innkeeper` at `loc_tavern` (x 0, y 0, z 2.5) and `sera_barmaid` to `body_sera_barmaid` at `loc_tavern` (x -3, y 0, z 1). Their bodies come from AssetLab's hero-body task.
+  Spec: v2 is the tavern (`loc_tavern`) with Mira, Sera and Lira; the seed puts all three there. Map `mira_innkeeper` to `body_mira_innkeeper` at `loc_tavern` (x 0, y 0, z 2.5) and `sera_barmaid` to `body_sera_barmaid` at `loc_tavern` (x -3, y 0, z 1). Their bodies come from AssetLab's L7.10.
   Done when: `NpcBodyMapTests.Every_Placed_Npc_Has_A_Promoted_Body` and `Body_Npcs_Are_Placed_At_Their_Location` pass with three placed NPCs; a still per NPC is in `docs/review/G7.2d/`, listed in `planning/REVIEW.md`.
 - [ ] **G7.4** v2 acceptance: the tavern with three NPCs, live
   Files: `docs/ACCEPTANCE.md`
@@ -354,7 +354,7 @@ engine is `Owner-run:` (G4.3, G6.2, G8.2b, G10.2).
 
 ### Phase A5 — Production
 - [ ] **A5.1** The five hero NPCs
-  Owner-run: hero bodies now come from AssetLab's roadmap (hero-body task, Milestones); this loop does not run it.
+  Owner-run: hero bodies now come from AssetLab's roadmap (L7.10 for Mira and Sera); this loop does not run it.
   Files: `../AssetLab/queue/production/`, `docs/ASSET_MANIFEST.md`, `Assets/Art/Characters/`
   Deps: A4.2, A6.10
   Spec: Mira, Lira (female route), Sorn, Aldric, Henryk (male route), through the winning chain. Morning review: you flag defects in `../AssetLab/review.md`; the next session writes corrective jobs.
@@ -390,7 +390,7 @@ Goal: prove on one street corner that every kind of asset goes through the pipel
   Owner-run: drop the drawing as `ArtSource/inbox/characters/<npc_id>.png` (the file name is the npc_id) and commit it.
   Done when: the file is committed.
 - [ ] **A6.4b** Every inbox drawing through recipe A, unattended
-  Owner-run: moved to AssetLab's roadmap (hero-body task); this loop does not run it.
+  Owner-run: moved to AssetLab's roadmap (L7.10); this loop does not run it.
   Files: `../AssetLab/recipes/char_from_2d.json`, `Assets/Art/Characters/`, `docs/ASSET_MANIFEST.md`, `docs/BAKEOFF.md`
   Deps: A6.4a, A6.2, A7.2, A7.3, G7.1, A8.5
   Spec: each drawing in `ArtSource/inbox/characters/` without a run gets `new` + `run` (body by the route ART-DEC-003 accepted; recipe presets if it was rejected; auto-gates) and is promoted under its npc_id.
