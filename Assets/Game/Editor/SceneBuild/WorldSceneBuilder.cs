@@ -1,5 +1,7 @@
 using System;
 using System.Linq;
+using NpcDemo.Game;
+using NpcDemo.Presentation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -21,6 +23,13 @@ namespace NpcDemo.Editor.SceneBuild
         public const string SpawnName = "Spawn";
         public const string FloorName = "Floor";
 
+        public const string PlayerName = "Player";
+        public const string PanelName = "DialoguePanel";
+        private const string StartLocationId = "loc_tavern";
+        private const string AnimatorControllerPath = "Assets/Game/Presentation/Resources/NpcAnimatorController.controller";
+        private const float PlayerHeight = 1.8f;
+        private const float PlayerRadius = 0.3f;
+        private const float PlayerLift = 0.1f;
         private const float WallThickness = 0.3f;
         private const float FloorThickness = 0.2f;
         private static readonly string[] WallNames = { "Wall_North", "Wall_South", "Wall_East", "Wall_West" };
@@ -68,6 +77,51 @@ namespace NpcDemo.Editor.SceneBuild
             {
                 AddRoom(scene, loc);
             }
+            var panel = AddDialoguePanel(scene);
+            AddPlayer(scene, layout, panel);
+            AddNpcBodies(scene, NpcBodyMap.Load(NpcBodyMap.DataPath));
+        }
+
+        private static DialoguePanel AddDialoguePanel(Scene scene) =>
+            Root(scene, PanelName).AddComponent<DialoguePanel>();
+
+        private static void AddPlayer(Scene scene, WorldLayout layout, DialoguePanel panel)
+        {
+            var start = layout.locations.Single(l => l.id == StartLocationId);
+            var go = Root(scene, PlayerName);
+            go.tag = "Player";
+            go.transform.position = start.spawn + Vector3.up * PlayerLift;
+            var cc = go.AddComponent<CharacterController>();
+            cc.height = PlayerHeight;
+            cc.radius = PlayerRadius;
+            cc.center = new Vector3(0f, PlayerHeight / 2f, 0f);
+            go.AddComponent<PlayerController>();
+            go.AddComponent<Interactor>();
+            go.AddComponent<InteractionDialogue>().Panel = panel;
+        }
+
+        private static void AddNpcBodies(Scene scene, NpcBodyMap map)
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(AnimatorControllerPath);
+            foreach (var entry in map.Entries.Where(e => e.IsPlaced))
+            {
+                var path = $"Assets/Art/Characters/{entry.NpcId}/character.fbx";
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path)
+                    ?? throw new InvalidOperationException($"WorldSceneBuilder: missing body {path}");
+                var body = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+                body.name = entry.NpcId;
+                body.transform.position = entry.Position;
+                var animator = body.GetComponentInChildren<Animator>();
+                animator.runtimeAnimatorController = controller;
+                var host = animator.gameObject;
+                host.AddComponent<NpcBody>();
+                host.AddComponent<NpcMarker>().NpcId = entry.NpcId;
+                var trigger = host.AddComponent<CapsuleCollider>();
+                trigger.isTrigger = true;
+                trigger.height = PlayerHeight;
+                trigger.radius = PlayerRadius;
+                trigger.center = new Vector3(0f, PlayerHeight / 2f, 0f);
+            }
         }
 
         private static GameObject Root(Scene scene, string name)
@@ -82,6 +136,7 @@ namespace NpcDemo.Editor.SceneBuild
             var go = Root(scene, CameraName);
             go.tag = "MainCamera";
             go.AddComponent<Camera>();
+            go.AddComponent<PlayerFollowCamera>();
             go.transform.SetPositionAndRotation(CameraPosition, Quaternion.Euler(CameraEuler));
         }
 
