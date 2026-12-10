@@ -77,7 +77,7 @@ proactive engine only checks NPC/player pairs at the same location (`CYPHER_COLL
 `graph/location/player_location_reader.py`) and returns before logging when there are none, so over 31 clock advances it
 produced no line and no `proactive_tick_done` log. The test's location resolver only fakes co-location on the client side.
 The tag's OpenAPI has no player-move endpoint; the only way to place the player is the generic `POST /v1/graph/edges/LOCATED_AT`.
-**Why deferred:** owner decision 2026-12-10: player location is the engine's job (NPCSystem ISSUE-514), not a
+**Why deferred:** owner decision 2026-12-10: player location is the engine's job (NPCSystem ISSUE-515), not a
 game-side write through the generic edges API. Waits for a new engine tag.
 **To fix:** `../TICKETS.md` items 13 (engine: seed the player, add a move route, new tag) and 14 (game: bump
 `ENGINE_VERSION`, call the route on travel, re-run G4.3; `docs/LIVE_PASS.md` lists the other results, already green).
