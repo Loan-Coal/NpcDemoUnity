@@ -5,6 +5,7 @@ Run: py -3.14 -m unittest scripts/test_run_loop.py   (scripts/check.ps1 runs it 
 from __future__ import annotations
 
 import datetime
+import contextlib
 import json
 import os
 import shutil
@@ -974,7 +975,8 @@ class GateModeTests(unittest.TestCase):
             repo, bin_dir, log = Path(tmp) / "repo", Path(tmp) / "bin", Path(tmp) / "unity.log"
             for folder in (repo / "scripts", bin_dir):
                 folder.mkdir(parents=True)
-            shutil.copy(HERE / "check.ps1", repo / "scripts")
+            for name in ("check.ps1", "unity_lock.ps1"):
+                shutil.copy(HERE / name, repo / "scripts")
             _git(repo, "init", "-q")
             (bin_dir / "py.cmd").write_text("@exit /b 0\n")
             (bin_dir / "unity.cmd").write_text(f'@echo %*>> "{log}"\n@if "%3"=="status" echo {open_editor_status}\n'
@@ -982,13 +984,14 @@ class GateModeTests(unittest.TestCase):
                                                f'@echo %* | findstr /c:"-testCategory Slow" >nul && '
                                                f'echo ^<test-run total="{slow_total}" /^> > "{repo / "Logs" / "gate" / "slow.xml"}"\n'
                                                f'@exit /b {unity_rc}\n')
-            if open_editor_status:
-                (repo / "Temp").mkdir()
-                (repo / "Temp" / "UnityLockfile").write_text("")
-            done = subprocess.run(
-                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(repo / "scripts" / "check.ps1"), *args],
-                env={**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"},
-                capture_output=True, text=True, timeout=120)
+            with contextlib.ExitStack() as editor:
+                if open_editor_status:  # an open Editor holds its lockfile (an unheld one is stale: unity_lock.ps1)
+                    (repo / "Temp").mkdir()
+                    editor.enter_context(open(repo / "Temp" / "UnityLockfile", "w"))
+                done = subprocess.run(
+                    ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(repo / "scripts" / "check.ps1"), *args],
+                    env={**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"},
+                    capture_output=True, text=True, timeout=120)
             calls = [line for line in log.read_text().splitlines() if "--mode " in line]
             return done.returncode, calls, done.stdout + done.stderr
 
@@ -1108,7 +1111,8 @@ class GateRenderTests(unittest.TestCase):
             review = repo / "docs" / "review"
             for folder in (review, repo / "scripts", bin_dir):
                 folder.mkdir(parents=True)
-            shutil.copy(HERE / "check.ps1", repo / "scripts")
+            for name in ("check.ps1", "unity_lock.ps1"):
+                shutil.copy(HERE / name, repo / "scripts")
             (repo / ".gitignore").write_text("Logs/\n")
             for name in ("committed.png", "edited.png"):
                 (review / name).write_bytes(b"old")
