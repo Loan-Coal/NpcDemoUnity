@@ -67,3 +67,17 @@ re-render `docs/review/A6.8a/`, and let the owner re-judge the three tiles.
 there before the neckline fix of the same day.
 **Why deferred:** small, and outside the redos the owner asked for.
 **To fix:** find the cause first (not investigated). It may lie in the hoodie's weights or in the skin cut under it.
+
+## ISSUE-011: The engine never knows where the player is, so proactive lines never fire
+**Found:** 2026-12-10, the G4.3 live pass (`docs/LIVE_PASS.md`)
+**Severity:** P1 (blocks G4.3: `ProactiveLinesLiveTests.Engine_Pending_Line_Opens_The_Panel` cannot pass)
+**Where:** the engine seed at `engine-v0.1.0` and the game's travel code (`WorldClock.EnterLocationAsync` only advances the clock)
+**Description:** `player_demo` has no `LOCATED_AT` edge in the release stack's graph (NPCs all have one). The engine's
+proactive engine only checks NPC/player pairs at the same location (`CYPHER_COLLOCATED_PAIRS` in
+`graph/location/player_location_reader.py`) and returns before logging when there are none, so over 31 clock advances it
+produced no line and no `proactive_tick_done` log. The test's location resolver only fakes co-location on the client side.
+The tag's OpenAPI has no player-move endpoint; the only way to place the player is the generic `POST /v1/graph/edges/LOCATED_AT`.
+**Why deferred:** owner decision 2026-12-10: player location is the engine's job (NPCSystem ISSUE-515), not a
+game-side write through the generic edges API. Waits for a new engine tag.
+**To fix:** `../TICKETS.md` items 13 (engine: seed the player, add a move route, new tag) and 14 (game: bump
+`ENGINE_VERSION`, call the route on travel, re-run G4.3; `docs/LIVE_PASS.md` lists the other results, already green).

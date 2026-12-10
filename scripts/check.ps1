@@ -14,12 +14,13 @@
   quick run leaves out. A commit needs a green -Full gate (D-031). -Full fails if it finds no Slow test, so they cannot
   silently stop running.
   The loop runner's own tests take minutes, so they run only when a loop script has uncommitted changes (D-020), and
-  gpu-run's and new-worktree's only when they have; -LoopTests forces all three.
+  gpu-run's, unity_lock's and new-worktree's only when they have; -LoopTests forces all four.
   Render tests rewrite their PNGs in docs/review on every run. A committed one that was unchanged before the gate is put
   back afterwards (D-021).
 #>
 param([switch]$Full, [switch]$Live, [switch]$Fast, [switch]$LoopTests)
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'unity_lock.ps1')
 $Root    = Split-Path $PSScriptRoot -Parent
 $Reports = Join-Path $Root 'Logs/gate'
 $TestTimeoutSec = 900
@@ -52,11 +53,14 @@ if ($LoopTests -or (Test-ScriptsChanged $LoopScripts)) {
 if ($LoopTests -or (Test-ScriptsChanged 'scripts/gpu-run.ps1', 'scripts/test_gpu_run.py')) {
     Invoke-Step 'gpu-run tests' { py -3.14 -m unittest discover -q -s $PSScriptRoot -p 'test_gpu_run.py' }
 }
+if ($LoopTests -or (Test-ScriptsChanged 'scripts/unity_lock.ps1', 'scripts/test_unity_lock.py')) {
+    Invoke-Step 'unity lock tests' { py -3.14 -m unittest discover -q -s $PSScriptRoot -p 'test_unity_lock.py' }
+}
 if ($LoopTests -or (Test-ScriptsChanged 'scripts/new-worktree.ps1', 'scripts/test_new_worktree.py')) {
     Invoke-Step 'new-worktree tests' { py -3.14 -m unittest discover -q -s $PSScriptRoot -p 'test_new_worktree.py' }
 }
 
-$editorOpen = Test-Path (Join-Path $Root 'Temp\UnityLockfile')
+$editorOpen = Test-UnityProjectOpen -Root $Root   # only a lockfile an Editor holds counts (unity_lock.ps1)
 $modes = if ($Full) { @('EditMode', 'PlayMode') } else { @('EditMode') }
 # Live tests are [Explicit, Category("Live")]: a plain run skips them; -Live adds a run per mode selecting them.
 $LiveReports = [ordered]@{ EditMode = 'live.xml'; PlayMode = 'live_playmode.xml' }
