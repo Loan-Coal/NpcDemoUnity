@@ -15,44 +15,18 @@ namespace NpcDemo.Presentation.UI
         {
             var card = new VisualElement { name = $"card-{npcId}" };
             card.AddToClassList(UiKit.Card);
-            StyleCard(card);
 
             var image = new Image { name = "portrait", scaleMode = ScaleMode.ScaleAndCrop };
             image.AddToClassList(UiKit.CardImage);
-            image.style.flexGrow = 1f;
             var tex = portrait != null ? portrait : TryLoadPortrait(npcId);
             if (tex != null) image.image = tex;
-            else image.style.backgroundColor = UiKit.Placeholder;
             card.Add(image);
 
             var label = new Label(DisplayName(npcId)) { name = "name" };
             label.AddToClassList(UiKit.CardName);
-            label.style.color = UiKit.Text;
-            label.style.unityTextAlign = TextAnchor.MiddleCenter;
-            label.style.paddingTop = 4;
-            label.style.paddingBottom = 4;
             card.Add(label);
 
             return card;
-        }
-
-        static void StyleCard(VisualElement card)
-        {
-            card.style.width = UiKit.CardWidth;
-            card.style.height = UiKit.CardHeight;
-            card.style.overflow = Overflow.Hidden;
-            card.style.marginRight = UiKit.Pad;
-            Border(card, UiKit.Frame, UiKit.FrameWidth, UiKit.Radius);
-        }
-
-        static void Border(VisualElement e, Color colour, int width, int radius)
-        {
-            e.style.borderLeftColor = e.style.borderRightColor =
-                e.style.borderTopColor = e.style.borderBottomColor = colour;
-            e.style.borderLeftWidth = e.style.borderRightWidth =
-                e.style.borderTopWidth = e.style.borderBottomWidth = width;
-            e.style.borderTopLeftRadius = e.style.borderTopRightRadius =
-                e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = radius;
         }
 
         static Texture2D TryLoadPortrait(string npcId)
