@@ -4,12 +4,18 @@ using UnityEngine;
 
 namespace NpcDemo.Presentation
 {
-    /// <summary>Greybox dialogue panel: opens on E near an NPC, reveals the NPC reply word by word,
+    /// <summary>Greybox dialogue panel: opens on E near an NPC, reveals the NPC reply character by character,
     /// and shows the memories badge when the last response recalled any memories.</summary>
     public sealed class DialoguePanel : MonoBehaviour
     {
-        /// <summary>Seconds between each revealed word (20 ms).</summary>
-        public const float SecondsPerWord = 0.02f;
+        /// <summary>Characters revealed per second.</summary>
+        public const float CharsPerSecond = 12f;
+
+        /// <summary>True while a reply is being revealed.</summary>
+        public bool IsRevealing => _revealCoroutine != null;
+
+        /// <summary>The full reply being (or last) revealed.</summary>
+        public string FullReply { get; private set; } = string.Empty;
 
         /// <summary>How long the memories badge stays visible after a reply with recalled memories.</summary>
         public const float BadgeDisplaySeconds = 5f;
@@ -21,7 +27,7 @@ namespace NpcDemo.Presentation
         /// <summary>True while the panel is open.</summary>
         public bool IsOpen { get; private set; }
 
-        /// <summary>Words revealed so far in the current NPC reply, joined by a space.</summary>
+        /// <summary>Revealed prefix of the current NPC reply.</summary>
         public string RevealedText { get; private set; } = string.Empty;
 
         /// <summary>True while the memories badge should be visible.</summary>
@@ -34,7 +40,7 @@ namespace NpcDemo.Presentation
         public bool IsWaiting => _session?.IsWaiting ?? false;
 
         /// <summary>Binds to <paramref name="session"/> and opens the panel. When <paramref name="openingLine"/>
-        /// is provided it is revealed word-by-word as the NPC's first line (proactive intent).</summary>
+        /// is provided it is revealed character by character as the NPC's first line (proactive intent).</summary>
         public void Open(DialogueSession session, string? openingLine = null)
         {
             _session = session;
@@ -44,7 +50,7 @@ namespace NpcDemo.Presentation
             BadgeVisible = false;
             StopReveal();
             if (!string.IsNullOrEmpty(openingLine))
-                _revealCoroutine = StartCoroutine(RevealWords(openingLine!.Split(' ', System.StringSplitOptions.RemoveEmptyEntries)));
+                _revealCoroutine = StartCoroutine(RevealText(openingLine!));
         }
 
         /// <summary>Closes the panel and cancels any active reveal or badge coroutines.</summary>
@@ -79,18 +85,20 @@ namespace NpcDemo.Presentation
             while (!task.IsCompleted) yield return null;
             IsThinking = false;
             if (_session.LastReplyWords.Length > 0)
-                _revealCoroutine = StartCoroutine(RevealWords(_session.LastReplyWords));
+                _revealCoroutine = StartCoroutine(RevealText(string.Join(" ", _session.LastReplyWords)));
             if (_session.MemoriesRecalled.Count > 0)
                 _badgeCoroutine = StartCoroutine(ShowBadge());
         }
 
-        IEnumerator RevealWords(string[] words)
+        IEnumerator RevealText(string text)
         {
+            FullReply = text;
             RevealedText = string.Empty;
-            for (int i = 0; i < words.Length; i++)
+            var step = new WaitForSeconds(1f / CharsPerSecond);
+            for (int i = 1; i <= text.Length; i++)
             {
-                RevealedText = string.Join(" ", words, 0, i + 1);
-                yield return new WaitForSeconds(SecondsPerWord);
+                RevealedText = text.Substring(0, i);
+                yield return step;
             }
             _revealCoroutine = null;
         }

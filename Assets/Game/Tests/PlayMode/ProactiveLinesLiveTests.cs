@@ -72,7 +72,7 @@ namespace NpcDemo.Tests.PlayMode
                 elapsed += Time.deltaTime;
             }
 
-            Assert.That(_panel.RevealedText, Is.Not.Empty, "panel reveals the opening line word by word");
+            Assert.That(_panel.RevealedText, Is.Not.Empty, "panel reveals the opening line character by character");
         }
     }
 }

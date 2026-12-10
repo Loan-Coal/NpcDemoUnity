@@ -3,12 +3,247 @@
     {
       "name": "smile",
       "shapes": [
-        { "shape": "mouthSmileLeft",   "weight": 0.7 },
-        { "shape": "mouthSmileRight",  "weight": 0.7 },
-        { "shape": "cheekSquintLeft",  "weight": 0.55 },
-        { "shape": "cheekSquintRight", "weight": 0.55 },
-        { "shape": "eyeSquintLeft",    "weight": 0.5 },
-        { "shape": "eyeSquintRight",   "weight": 0.5 }
+        {
+          "shape": "mouthSmileLeft",
+          "weight": 0.7
+        },
+        {
+          "shape": "mouthSmileRight",
+          "weight": 0.7
+        },
+        {
+          "shape": "cheekSquintLeft",
+          "weight": 0.55
+        },
+        {
+          "shape": "cheekSquintRight",
+          "weight": 0.55
+        },
+        {
+          "shape": "eyeSquintLeft",
+          "weight": 0.5
+        },
+        {
+          "shape": "eyeSquintRight",
+          "weight": 0.5
+        }
+      ]
+    },
+    {
+      "name": "agitated",
+      "shapes": [
+        {
+          "shape": "browDownLeft",
+          "weight": 0.6
+        },
+        {
+          "shape": "browDownRight",
+          "weight": 0.6
+        },
+        {
+          "shape": "eyeWideLeft",
+          "weight": 0.4
+        },
+        {
+          "shape": "eyeWideRight",
+          "weight": 0.4
+        }
+      ]
+    },
+    {
+      "name": "happy",
+      "shapes": [
+        {
+          "shape": "mouthSmileLeft",
+          "weight": 0.9
+        },
+        {
+          "shape": "mouthSmileRight",
+          "weight": 0.9
+        },
+        {
+          "shape": "cheekSquintLeft",
+          "weight": 0.6
+        },
+        {
+          "shape": "cheekSquintRight",
+          "weight": 0.6
+        }
+      ]
+    },
+    {
+      "name": "sad",
+      "shapes": [
+        {
+          "shape": "mouthFrownLeft",
+          "weight": 0.7
+        },
+        {
+          "shape": "mouthFrownRight",
+          "weight": 0.7
+        },
+        {
+          "shape": "browInnerUp",
+          "weight": 0.7
+        }
+      ]
+    },
+    {
+      "name": "angry",
+      "shapes": [
+        {
+          "shape": "browDownLeft",
+          "weight": 0.9
+        },
+        {
+          "shape": "browDownRight",
+          "weight": 0.9
+        },
+        {
+          "shape": "noseSneerLeft",
+          "weight": 0.5
+        },
+        {
+          "shape": "noseSneerRight",
+          "weight": 0.5
+        },
+        {
+          "shape": "mouthFrownLeft",
+          "weight": 0.4
+        },
+        {
+          "shape": "mouthFrownRight",
+          "weight": 0.4
+        }
+      ]
+    },
+    {
+      "name": "calm",
+      "shapes": [
+        {
+          "shape": "mouthSmileLeft",
+          "weight": 0.2
+        },
+        {
+          "shape": "mouthSmileRight",
+          "weight": 0.2
+        },
+        {
+          "shape": "eyeBlinkLeft",
+          "weight": 0.2
+        },
+        {
+          "shape": "eyeBlinkRight",
+          "weight": 0.2
+        }
+      ]
+    },
+    {
+      "name": "scared",
+      "shapes": [
+        {
+          "shape": "eyeWideLeft",
+          "weight": 0.9
+        },
+        {
+          "shape": "eyeWideRight",
+          "weight": 0.9
+        },
+        {
+          "shape": "browInnerUp",
+          "weight": 0.8
+        },
+        {
+          "shape": "mouthStretchLeft",
+          "weight": 0.4
+        },
+        {
+          "shape": "mouthStretchRight",
+          "weight": 0.4
+        }
+      ]
+    },
+    {
+      "name": "surprised",
+      "shapes": [
+        {
+          "shape": "eyeWideLeft",
+          "weight": 0.8
+        },
+        {
+          "shape": "eyeWideRight",
+          "weight": 0.8
+        },
+        {
+          "shape": "browInnerUp",
+          "weight": 0.8
+        },
+        {
+          "shape": "browOuterUpLeft",
+          "weight": 0.7
+        },
+        {
+          "shape": "browOuterUpRight",
+          "weight": 0.7
+        },
+        {
+          "shape": "jawOpen",
+          "weight": 0.4
+        }
+      ]
+    },
+    {
+      "name": "content",
+      "shapes": [
+        {
+          "shape": "mouthSmileLeft",
+          "weight": 0.4
+        },
+        {
+          "shape": "mouthSmileRight",
+          "weight": 0.4
+        },
+        {
+          "shape": "eyeSquintLeft",
+          "weight": 0.3
+        },
+        {
+          "shape": "eyeSquintRight",
+          "weight": 0.3
+        }
+      ]
+    },
+    {
+      "name": "fearful",
+      "shapes": [
+        {
+          "shape": "eyeWideLeft",
+          "weight": 0.7
+        },
+        {
+          "shape": "eyeWideRight",
+          "weight": 0.7
+        },
+        {
+          "shape": "browInnerUp",
+          "weight": 0.9
+        },
+        {
+          "shape": "mouthFrownLeft",
+          "weight": 0.3
+        },
+        {
+          "shape": "mouthFrownRight",
+          "weight": 0.3
+        },
+        {
+          "shape": "mouthPressLeft",
+          "weight": 0.3
+        },
+        {
+          "shape": "mouthPressRight",
+          "weight": 0.3
+        }
       ]
     }
   ]
