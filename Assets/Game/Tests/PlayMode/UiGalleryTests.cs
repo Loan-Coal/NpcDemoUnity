@@ -100,5 +100,39 @@ namespace NpcDemo.Tests.PlayMode
             Assert.That(new FileInfo(path).Length, Is.GreaterThan(1000),
                 "the render PNG should hold real pixels, not an empty buffer");
         }
+
+        // 3. The stylesheet resolves to today's palette
+
+        static void AssertColour(Color actual, int r, int g, int b, string what)
+        {
+            Assert.That(actual.r, Is.EqualTo(r / 255f).Within(0.004f), what + " r");
+            Assert.That(actual.g, Is.EqualTo(g / 255f).Within(0.004f), what + " g");
+            Assert.That(actual.b, Is.EqualTo(b / 255f).Within(0.004f), what + " b");
+            Assert.That(actual.a, Is.EqualTo(1f).Within(0.004f), what + " a");
+        }
+
+        [UnityTest]
+        public IEnumerator Gallery_Resolves_Background_Text_Accent_And_Frame_Colours()
+        {
+            var gallery = MakeGallery();
+            for (int i = 0; i < 8; i++) yield return null;
+
+            var root = gallery.GetComponent<UIDocument>().rootVisualElement;
+            var subtitle = root.Q<Label>("subtitle");
+            var body = root.Q<Label>("body");
+            var panel = root.Q("panel");
+            var badge = root.Q<Label>("badge");
+            Assert.IsNotNull(subtitle);
+            Assert.IsNotNull(body);
+            Assert.IsNotNull(panel);
+            Assert.IsNotNull(badge);
+
+            AssertColour(root.Q(className: UiKit.Root).resolvedStyle.backgroundColor, 0x1b, 0x17, 0x10, "background");
+            AssertColour(body.resolvedStyle.color, 0xe8, 0xdc, 0xc5, "text");
+            AssertColour(subtitle.resolvedStyle.color, 0xd9, 0xb3, 0x6c, "accent (subtitle)");
+            AssertColour(badge.resolvedStyle.backgroundColor, 0xd9, 0xb3, 0x6c, "accent (badge)");
+            AssertColour(panel.resolvedStyle.borderTopColor, 0x7a, 0x5c, 0x34, "frame");
+            AssertColour(panel.resolvedStyle.backgroundColor, 0x2a, 0x22, 0x19, "panel fill");
+        }
     }
 }

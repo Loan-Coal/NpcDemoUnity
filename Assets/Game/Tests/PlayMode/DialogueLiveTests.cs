@@ -12,6 +12,8 @@ namespace NpcDemo.Tests.PlayMode
     /// <summary>G4.1 live check: Mira replies in the panel against the release stack (G4.3 runs this).</summary>
     public class DialogueLiveTests
     {
+        const float RevealMarginSeconds = 2f;
+
         DialoguePanel? _panel;
 
         [TearDown]
@@ -42,16 +44,17 @@ namespace NpcDemo.Tests.PlayMode
             var fullReply = string.Join(" ", session.LastReplyWords);
             Assert.That(fullReply, Is.Not.Empty, "engine produced a non-empty reply");
 
-            // Wait for the word reveal to complete (20 ms/word, generous 10 s cap).
+            // Wait for the character reveal to complete: reply length / CharsPerSecond plus a margin.
             float elapsed = 0f;
-            while (_panel.RevealedText != fullReply && elapsed < 10f)
+            float maxWait = fullReply.Length / DialoguePanel.CharsPerSecond + RevealMarginSeconds;
+            while (_panel.RevealedText != fullReply && elapsed < maxWait)
             {
                 yield return null;
                 elapsed += Time.deltaTime;
             }
 
             Assert.That(_panel.RevealedText, Is.EqualTo(fullReply),
-                "panel reveals the full reply word by word");
+                "panel reveals the full reply character by character");
         }
     }
 }

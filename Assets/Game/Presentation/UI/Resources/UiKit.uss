@@ -1,83 +1,109 @@
 /*
- * NpcDemo UI style kit (G9.1a). Mirrors NpcDemo.Presentation.UI.UiKit.
- * Colours are hex of the UiKit palette (candle-lit medieval). The subtitle wants a
- * serif font asset (ISSUE-004); until one is dropped in it falls back to the panel font.
+ * NpcDemo UI style kit (G9.1a/c). Mirrors NpcDemo.Presentation.UI.UiKit class names.
+ * Every colour and size lives once in :root; rules only use var(--npc-...).
+ * The subtitle wants a serif font asset (ISSUE-004); until then it falls back to the panel font.
  */
+
+:root {
+    --npc-color-background: rgb(27, 23, 16);
+    --npc-color-panel: rgb(42, 34, 25);
+    --npc-color-frame: rgb(122, 92, 52);
+    --npc-color-text: rgb(232, 220, 197);
+    --npc-color-accent: rgb(217, 179, 108);
+    --npc-color-focus: rgb(255, 215, 122);
+    --npc-color-placeholder: rgb(74, 61, 44);
+    --npc-color-clear: rgba(0, 0, 0, 0);
+
+    --npc-frame-width: 2px;
+    --npc-focus-width: 3px;
+    --npc-radius: 6px;
+    --npc-pad: 12px;
+    --npc-pad-large: 24px;
+    --npc-pad-button-x: 16px;
+    --npc-pad-button-y: 8px;
+    --npc-pad-badge-x: 10px;
+    --npc-pad-small: 4px;
+    --npc-gap: 8px;
+    --npc-subtitle-size: 26px;
+    --npc-body-size: 15px;
+    --npc-card-width: 160px;
+    --npc-card-height: 200px;
+}
 
 .npc-gallery {
     flex-grow: 1;
-    background-color: rgb(27, 23, 16);
-    padding: 24px;
+    background-color: var(--npc-color-background);
+    padding: var(--npc-pad-large);
 }
 
 .npc-subtitle {
-    color: rgb(217, 179, 108);
-    font-size: 26px;
+    color: var(--npc-color-accent);
+    font-size: var(--npc-subtitle-size);
     -unity-font-style: bold;
-    margin-bottom: 8px;
+    margin-bottom: var(--npc-gap);
 }
 
 .npc-body {
-    color: rgb(232, 220, 197);
-    font-size: 15px;
+    color: var(--npc-color-text);
+    font-size: var(--npc-body-size);
     white-space: normal;
-    margin-bottom: 12px;
+    margin-bottom: var(--npc-pad);
 }
 
 .npc-panel {
     flex-direction: row;
     align-items: center;
-    background-color: rgb(42, 34, 25);
-    border-color: rgb(122, 92, 52);
-    border-width: 2px;
-    border-radius: 6px;
-    padding: 12px;
+    background-color: var(--npc-color-panel);
+    border-color: var(--npc-color-frame);
+    border-width: var(--npc-frame-width);
+    border-radius: var(--npc-radius);
+    padding: var(--npc-pad);
 }
 
 .npc-card {
-    width: 160px;
-    height: 200px;
-    border-color: rgb(122, 92, 52);
-    border-width: 2px;
-    border-radius: 6px;
-    margin-right: 12px;
+    width: var(--npc-card-width);
+    height: var(--npc-card-height);
+    border-color: var(--npc-color-frame);
+    border-width: var(--npc-frame-width);
+    border-radius: var(--npc-radius);
+    margin-right: var(--npc-pad);
     overflow: hidden;
 }
 
 .npc-card__image {
     flex-grow: 1;
-    background-color: rgb(74, 61, 44);
+    background-color: var(--npc-color-placeholder);
 }
 
 .npc-card__name {
-    color: rgb(232, 220, 197);
+    color: var(--npc-color-text);
     -unity-text-align: middle-center;
-    padding: 4px;
+    padding: var(--npc-pad-small);
 }
 
 .npc-button {
-    color: rgb(232, 220, 197);
-    background-color: rgb(122, 92, 52);
-    border-color: rgb(122, 92, 52);
-    border-width: 2px;
-    border-radius: 6px;
-    padding: 8px 16px;
-    margin-left: 12px;
+    color: var(--npc-color-text);
+    background-color: var(--npc-color-frame);
+    border-color: var(--npc-color-frame);
+    border-width: var(--npc-frame-width);
+    border-radius: var(--npc-radius);
+    padding: var(--npc-pad-button-y) var(--npc-pad-button-x);
+    margin-left: var(--npc-pad);
 }
 
 .npc-button--alt {
-    background-color: rgba(0, 0, 0, 0);
+    background-color: var(--npc-color-clear);
 }
 
 .npc-badge {
-    color: rgb(27, 23, 16);
-    background-color: rgb(217, 179, 108);
-    border-radius: 6px;
-    padding: 4px 10px;
-    margin-left: 12px;
+    color: var(--npc-color-background);
+    background-color: var(--npc-color-accent);
+    border-radius: var(--npc-radius);
+    padding: var(--npc-pad-small) var(--npc-pad-badge-x);
+    margin-left: var(--npc-pad);
 }
 
 .is-focused {
-    border-color: rgb(255, 215, 122);
-    border-width: 3px;
+    border-color: var(--npc-color-focus);
+    border-width: var(--npc-focus-width);
 }

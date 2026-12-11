@@ -64,8 +64,6 @@ namespace NpcDemo.Presentation.UI
             var theme = Resources.Load<ThemeStyleSheet>(UiKit.ThemeResource);
             if (theme != null) ps.themeStyleSheet = theme;
             ps.scaleMode = PanelScaleMode.ConstantPixelSize;
-            ps.clearColor = true;
-            ps.colorClearValue = UiKit.Background;
             _renderTexture = TryCreateRenderTexture();
             if (_renderTexture != null) ps.targetTexture = _renderTexture;
             return ps;
@@ -105,16 +103,7 @@ namespace NpcDemo.Presentation.UI
             _focused = ((index % _items.Count) + _items.Count) % _items.Count;
             var element = _items[_focused];
             element.AddToClassList(UiKit.Focused);
-            Outline(element, UiKit.FocusOutline, UiKit.FocusWidth);
             element.Focus();
-        }
-
-        static void Outline(VisualElement e, Color colour, int width)
-        {
-            e.style.borderLeftColor = e.style.borderRightColor =
-                e.style.borderTopColor = e.style.borderBottomColor = colour;
-            e.style.borderLeftWidth = e.style.borderRightWidth =
-                e.style.borderTopWidth = e.style.borderBottomWidth = width;
         }
 
         /// <summary>Reads the rendered panel and writes it as a PNG. False (with reason) on failure.</summary>

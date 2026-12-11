@@ -23,6 +23,8 @@ namespace NpcDemo.Presentation
             "scared", "surprised", "content", "fearful"
         };
 
+        public static IReadOnlyCollection<string> KnownLabels => _knownLabels;
+
         /// <summary>Current emotion label; "neutral" before the first successful open.</summary>
         public string Label { get; private set; } = Neutral;
 
