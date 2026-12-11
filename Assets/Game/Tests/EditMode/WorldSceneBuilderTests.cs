@@ -38,6 +38,27 @@ namespace NpcDemo.Tests.EditMode
         }
 
         [Test]
+        public void World_Camera_Has_A_Brain_And_A_Follow_Camera_Targets_The_Player()
+        {
+            var layout = WorldLayout.Load(WorldLayout.LayoutPath);
+
+            WorldSceneBuilder.Populate(FreshScene(), layout);
+            var all = AllObjects(SceneManager.GetActiveScene());
+
+            var cam = all.Single(go => go.name == WorldSceneBuilder.CameraName);
+            Assert.That(cam.CompareTag("MainCamera"), Is.True);
+            Assert.That(cam.GetComponent("CinemachineBrain"), Is.Not.Null, "WorldCamera has a CinemachineBrain");
+            var follow = all.Select(go => go.GetComponent<NpcDemo.Presentation.FollowCamera>())
+                .SingleOrDefault(f => f != null);
+            Assert.That(follow, Is.Not.Null, "the builder adds a FollowCamera");
+            var player = all.Single(go => go.name == WorldSceneBuilder.PlayerName);
+            var cm = follow.GetComponent("CinemachineCamera");
+            Assert.That(cm, Is.Not.Null, "FollowCamera sits on a CinemachineCamera");
+            var target = (Transform)cm.GetType().GetProperty("Follow").GetValue(cm);
+            Assert.That(target, Is.EqualTo(player.transform), "the follow camera targets the player");
+        }
+
+        [Test]
         public void Each_Room_Has_A_Spawn_And_Door_Triggers()
         {
             var layout = WorldLayout.Load(WorldLayout.LayoutPath);

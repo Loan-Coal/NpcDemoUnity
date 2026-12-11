@@ -19,11 +19,13 @@ namespace NpcDemo.Editor.SceneBuild
     {
         public const string ScenePath = "Assets/Scenes/Thornfield.unity";
         public const string CameraName = "WorldCamera";
+        public const string FollowCameraName = "FollowCamera";
         public const string LightName = "WorldLight";
         public const string SpawnName = "Spawn";
         public const string FloorName = "Floor";
 
         public const string PlayerName = "Player";
+        private const string PlayerBodyName = "PlayerBody";
         public const string PanelName = "DialoguePanel";
         private const string StartLocationId = "loc_tavern";
         private const string AnimatorControllerPath = "Assets/Game/Presentation/Resources/NpcAnimatorController.controller";
@@ -78,14 +80,15 @@ namespace NpcDemo.Editor.SceneBuild
                 AddRoom(scene, loc);
             }
             var panel = AddDialoguePanel(scene);
-            AddPlayer(scene, layout, panel);
+            var player = AddPlayer(scene, layout, panel);
+            AddFollowCamera(scene, player, panel);
             AddNpcBodies(scene, NpcBodyMap.Load(NpcBodyMap.DataPath));
         }
 
         private static DialoguePanel AddDialoguePanel(Scene scene) =>
             Root(scene, PanelName).AddComponent<DialoguePanel>();
 
-        private static void AddPlayer(Scene scene, WorldLayout layout, DialoguePanel panel)
+        private static GameObject AddPlayer(Scene scene, WorldLayout layout, DialoguePanel panel)
         {
             var start = layout.locations.Single(l => l.id == StartLocationId);
             var go = Root(scene, PlayerName);
@@ -95,9 +98,28 @@ namespace NpcDemo.Editor.SceneBuild
             cc.height = PlayerHeight;
             cc.radius = PlayerRadius;
             cc.center = new Vector3(0f, PlayerHeight / 2f, 0f);
+            AddPlayerBody(go.transform);
             go.AddComponent<PlayerController>();
             go.AddComponent<Interactor>();
             go.AddComponent<InteractionDialogue>().Panel = panel;
+            return go;
+        }
+
+        private static void AddPlayerBody(Transform player)
+        {
+            var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            body.name = PlayerBodyName;
+            UnityEngine.Object.DestroyImmediate(body.GetComponent<Collider>());
+            body.transform.SetParent(player, false);
+            body.transform.localPosition = new Vector3(0f, PlayerHeight / 2f, 0f);
+            body.transform.localScale = new Vector3(PlayerRadius * 2f, PlayerHeight / 2f, PlayerRadius * 2f);
+        }
+
+        private static void AddFollowCamera(Scene scene, GameObject player, DialoguePanel panel)
+        {
+            var follow = Root(scene, FollowCameraName).AddComponent<FollowCamera>();
+            follow.Target = player.transform;
+            follow.Panel = panel;
         }
 
         private static void AddNpcBodies(Scene scene, NpcBodyMap map)
@@ -136,7 +158,7 @@ namespace NpcDemo.Editor.SceneBuild
             var go = Root(scene, CameraName);
             go.tag = "MainCamera";
             go.AddComponent<Camera>();
-            go.AddComponent<PlayerFollowCamera>();
+            FollowCamera.AddBrain(go);
             go.transform.SetPositionAndRotation(CameraPosition, Quaternion.Euler(CameraEuler));
         }
 
