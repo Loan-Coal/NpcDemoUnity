@@ -29,28 +29,28 @@ This file is generated from the spec files in this folder. Edit the specs, then 
 | G6.2a | Gossip-chain live test (written, not run by the loop) | yes | G6.1 | split from G6.2 so the owner run holds only the live run. |
 | G7.2a | NPC bodies: animation and look-at (engine-free) | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G7.2b | Body map: the three heroes (Sorn, Aldric, Henryk) | yes | G7.2a, G3.1, G7.2d, assetlab:L7.12, assetlab:L7.13 | Bodies: captain_sorn from assetlab:L7.12, aldric_merchant and old_henryk from assetlab:L7.13. Mira, Sera and Lira are placed by G7.2c/G7.2d. Real promoted bodies only, no capsules. |
-| G7.2c | MVP body map: Lira alone, no capsules | yes | G7.2a, G3.1, A6.3 |  |
+| G7.2c | MVP body map: Lira alone, no capsules | yes | G7.2a, G3.1, A6.3 | done |
 | G7.2d | v2 body map: the tavern trio | yes | G7.2c, G7.5, assetlab:L7.10 |  |
 | G7.3b | Emotion badge | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G7.4 | v2 acceptance: the tavern with three NPCs, live | no | G7.6, G7.2d, M2 | ready false: has an Owner-run line, never dispatched. owner run: as G7.6, and talk to Mira, Sera and Lira in turn. |
-| G7.5 | The playable scene: walk to an NPC and talk | yes | G2.1, G2.2, G4.1, G7.2a, G7.2c |  |
+| G7.5 | The playable scene: walk to an NPC and talk | yes | G2.1, G2.2, G4.1, G7.2a, G7.2c | done |
 | G7.6 | MVP acceptance: walk to Lira and talk, live | no | G4.3, G7.5, M1 | ready false: has an Owner-run line, never dispatched. owner run: with the engine-v0.1.0 stack up (`scripts\engine-up.ps1`), open `Assets/Scenes/Thornfield.unity`, press Play, walk into the back room, press E at Lira and talk for three turns. |
-| G7.7 | Face driver: visemes from a 12 chars/s reveal and an expression per emotion | yes | G4.1, G7.3b, A6.3 | Later. Lira's FBX already carries 52 ARKit + 15 Meta viseme shapes, so no AssetLab L8.x dependency. Adding FaceDriver to the scene is out of scope. |
+| G7.7 | Face driver: visemes from a 12 chars/s reveal and an expression per emotion | yes | G4.1, G7.3b, A6.3 | Later. Lira's FBX already carries 52 ARKit + 15 Meta viseme shapes, so no AssetLab L8.x dependency. Adding FaceDriver to the scene is out of scope. done |
 | G7.8 | Third-person follow camera and camera-relative movement | yes | G7.5 | owner approved 2026-12-09 (spec-builder). M2 (in M2's depends_on). |
 | G8.0 | Environment import check and the gallery scene | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
-| G8.1 | Real sets and the village from the kit | yes | G2.4, A6.9, A6.6b, A6.8a, A6.8b, assetlab:L4.3, assetlab:L4.7, assetlab:L5.4, assetlab:L6.4 | M6. Kit from assetlab:L4.7 (non-Prop_ MegaKit), props L4.3, door/chest/wagon L5.4, vegetation L6.4; ground and the first house are done (A6.8a/b, A6.6b). |
+| G8.1 | Real sets and the village from the kit | yes | G2.4, A6.9, A6.6b, A6.8a, A6.8b, assetlab:L4.3, assetlab:L4.7, assetlab:L5.4, assetlab:L5.4b, assetlab:L6.4 | M6. Kit from assetlab:L4.7 (non-Prop_ MegaKit), props L4.3, wagon L5.4, castle door L5.4b, vegetation L6.4; ground and the first house are done (A6.8a/b, A6.6b). |
 | G8.2a | Lighting | yes | G8.1 |  |
 | G8.2b | The VRAM gate with the engine stack up | no | G8.2a, G0.1, G8.3 | ready false: has an Owner-run line, never dispatched. owner run: with the release stack up, start the game with `scripts\gpu-run.ps1 <the built game .exe>` (D-030). Talk to an NPC so the model loads, visit each location and note the peak VRAM. |
 | G8.3 | Windows player build of Thornfield | yes | G7.5 | G8.2b's owner run starts "the built game .exe"; no other task makes one. |
 | G9.1a | UI style kit (engine-free) | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G9.1b | UI pass on the 7 screens | yes | G9.1a, G9.1c, G6.1 |  |
-| G9.1c | The UI style is changed in one place | yes | G9.1a |  |
+| G9.1c | The UI style is changed in one place | yes | G9.1a | done |
 | G9.2 | Audio: location ambience and 4 UI sounds | yes | G2.3, G4.2, G5.1, G5.2, G6.1, G9.2a | Later, no milestone. Runs after the owner files (G9.2a). |
-| G9.2a | Owner: download the 7 CC0 sounds from OpenGameArt | no |  | owner step (stays ready: false; owner-run tasks are never dispatched): set done: true once the files are committed. G9.2 depends on it. owner run: download the 7 CC0 files below from opengameart.org into Assets/Art/Audio/ under the given names (.wav or .ogg), write Assets/Art/Audio/SOURCES.md, and commit them. |
+| G9.2a | Owner: download the 7 CC0 sounds from OpenGameArt | no |  | owner step (stays ready: false; owner-run tasks are never dispatched): set done: true once the files are committed. G9.2 depends on it. owner run: download the 7 CC0 files below from opengameart.org into Assets/Art/Audio/ under the given names (.wav or .ogg), write Assets/Art/Audio/SOURCES.md, and commit them. done |
 | G10.1 | Notice boards and authored text | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G10.2 | v1 acceptance run | no | G6.2, G7.2b, G7.3b, G8.2b, G9.1b, G9.2, G10.1 | ready false: has an Owner-run line, never dispatched. owner run: play the full scenario start to finish on a freshly seeded stack; record defects. Before that, `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Full -Live` (D-030). |
 | G10.3 | Stretch: bodies for the eight `OffScreen` seed NPCs | no | G10.2, G7.2b | Not ready: parked (owner, 2026-12-09): no task makes these bodies yet. Before it can be ready: the owner adds 8 drawings to `ArtSource/raw/` (named `<npc_id>.png`), an AssetLab spec runs each through the L7.12 route (`al ingest inbox/humanoid/<npc_id>.png --promote`), and this spec gains that dependency and the 8 `character.fbx` contracts. sera_barmaid is placed by G7.2d, so 8 remain. |
-| M1 | Showcase M1: Talk to Lira | yes | G7.5 | showcase task. Its depends_on chain is the milestone; the sign-off is separate. |
+| M1 | Showcase M1: Talk to Lira | yes | G7.5 | showcase task. Its depends_on chain is the milestone; the sign-off is separate. done |
 | M2 | Showcase M2: The tavern | yes | G7.2d, G7.8 | showcase task. Its depends_on chain is the milestone; the sign-off is separate. |
 | M4 | Showcase M4: NPCs that act | yes | G5.2 | showcase task. Its depends_on chain is the milestone; the sign-off is separate. |
 | M4.signoff | Sign off M4: NPCs that act | no | M4 | owner sign-off; nothing depends on it, so the loop never waits for it. owner run: read docs/milestones/M4.md, try it by hand, and add a "Signed off" line (date, what worked, defects). |
