@@ -37,6 +37,7 @@ This file is generated from the spec files in this folder. Edit the specs, then 
 | G7.6 | MVP acceptance: walk to Lira and talk, live | no | G4.3, G7.5, M1 | ready false: has an Owner-run line, never dispatched. owner run: with the engine-v0.1.0 stack up (`scripts\engine-up.ps1`), open `Assets/Scenes/Thornfield.unity`, press Play, walk into the back room, press E at Lira and talk for three turns. |
 | G7.7 | Face driver: visemes from a 12 chars/s reveal and an expression per emotion | yes | G4.1, G7.3b, A6.3 | Later. Lira's FBX already carries 52 ARKit + 15 Meta viseme shapes, so no AssetLab L8.x dependency. Adding FaceDriver to the scene is out of scope. done |
 | G7.8 | Third-person follow camera and camera-relative movement | yes | G7.5 | owner approved 2026-12-09 (spec-builder). M2 (in M2's depends_on). |
+| G7.9 | Dialogue view: cut to the NPC's face and bust | yes | G7.8 | owner approved 2026-12-12 (spec-builder). M2 (in M2's depends_on). Owner choice 2026-12-12: face and bust. |
 | G8.0 | Environment import check and the gallery scene | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G8.1 | Real sets and the village from the kit | yes | G2.4, A6.9, A6.6b, A6.8a, A6.8b, assetlab:L4.3, assetlab:L4.7, assetlab:L5.4, assetlab:L5.4b, assetlab:L6.4 | M6. Kit from assetlab:L4.7 (non-Prop_ MegaKit), props L4.3, wagon L5.4, castle door L5.4b, vegetation L6.4; ground and the first house are done (A6.8a/b, A6.6b). |
 | G8.2a | Lighting | yes | G8.1 |  |
@@ -51,7 +52,7 @@ This file is generated from the spec files in this folder. Edit the specs, then 
 | G10.2 | v1 acceptance run | no | G6.2, G7.2b, G7.3b, G8.2b, G9.1b, G9.2, G10.1 | ready false: has an Owner-run line, never dispatched. owner run: play the full scenario start to finish on a freshly seeded stack; record defects. Before that, `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Full -Live` (D-030). |
 | G10.3 | Stretch: bodies for the eight `OffScreen` seed NPCs | no | G10.2, G7.2b | Not ready: parked (owner, 2026-12-09): no task makes these bodies yet. Before it can be ready: the owner adds 8 drawings to `ArtSource/raw/` (named `<npc_id>.png`), an AssetLab spec runs each through the L7.12 route (`al ingest inbox/humanoid/<npc_id>.png --promote`), and this spec gains that dependency and the 8 `character.fbx` contracts. sera_barmaid is placed by G7.2d, so 8 remain. |
 | M1 | Showcase M1: Talk to Lira | yes | G7.5 | showcase task. Its depends_on chain is the milestone; the sign-off is separate. done |
-| M2 | Showcase M2: The tavern | yes | G7.2d, G7.8 | showcase task. Its depends_on chain is the milestone; the sign-off is separate. |
+| M2 | Showcase M2: The tavern | yes | G7.2d, G7.8, G7.9 | showcase task. Its depends_on chain is the milestone; the sign-off is separate. |
 | M4 | Showcase M4: NPCs that act | yes | G5.2 | showcase task. Its depends_on chain is the milestone; the sign-off is separate. |
 | M4.signoff | Sign off M4: NPCs that act | no | M4 | owner sign-off; nothing depends on it, so the loop never waits for it. owner run: read docs/milestones/M4.md, try it by hand, and add a "Signed off" line (date, what worked, defects). |
 | M5 | Showcase M5: Gossip and journal | yes | G6.1, G6.2a | showcase task. Its depends_on chain is the milestone; the sign-off is separate. |
