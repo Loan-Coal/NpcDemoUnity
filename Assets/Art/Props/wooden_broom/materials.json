@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "slots": {
+    "wooden_broom": {
+      "maps": {
+        "base": "Textures/wooden_broom_diff_2k.jpg",
+        "normal": "Textures/wooden_broom_nor_gl_2k.exr",
+        "roughness": "Textures/wooden_broom_rough_2k.png",
+        "metallic": "Textures/wooden_broom_metal_2k.exr"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.20000000298023224,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "wooden_broom_bristles": {
+      "maps": {
+        "base": "Textures/wooden_broom_bristles_diff_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

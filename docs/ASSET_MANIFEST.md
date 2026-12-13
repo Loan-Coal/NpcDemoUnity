@@ -8,7 +8,6 @@ Every asset in `Assets/Art/` has exactly one row. `demo-asset-checks` fails an a
 | UAL1_Standard.fbx | Assets/Art/Animation/UAL1_Standard.fbx | cc0 | Quaternius UAL Standard Pack v1 | CC0 | yes | 65+ Humanoid animation clips; UAL1 bones |
 | UAL2_Standard.fbx | Assets/Art/Animation/UAL2_Standard.fbx | cc0 | Quaternius UAL Standard Pack v2 | CC0 | yes | 70+ Humanoid animation clips; UAL2 bones |
 | Mannequin_F.fbx | Assets/Art/Animation/Mannequin_F.fbx | cc0 | Quaternius UAL2 Standard — Female Mannequin | CC0 | yes | Reference rig for CharacterImportCheck tests; not in-game |
-| WoodenChair_01.fbx | Assets/Art/Props/WoodenChair_01/WoodenChair_01.fbx | cc0 | Poly Haven — WoodenChair_01 | CC0 | yes | G8.0 gallery sample asset; not yet imported |
 | lira_fence | Assets/Art/Characters/lira_fence/character.fbx | generated | Rino_S_Swim.png | personal-use | no | — |
 | mkv_wall_plaster_straight | Assets/Art/Modular/mkv_wall_plaster_straight/realified.fbx | generated | Wall_Plaster_Straight.fbx | personal-use | no | — |
 | mkv_wall_plaster_straight_base | Assets/Art/Modular/mkv_wall_plaster_straight_base/realified.fbx | generated | Wall_Plaster_Straight_Base.fbx | personal-use | no | — |
@@ -32,3 +31,11 @@ Every asset in `Assets/Art/` has exactly one row. `demo-asset-checks` fails an a
 | mira_innkeeper | Assets/Art/Characters/mira_innkeeper/character.fbx | generated | Rosa_S_Reddress.png | personal-use | no | — |
 | sera_barmaid | Assets/Art/Characters/sera_barmaid/character.fbx | generated | Aika_S_Shirt.png | personal-use | no | — |
 | prop_wagon | Assets/Art/Vehicles/prop_wagon/prop_wagon.fbx | generated | Prop_Wagon.fbx | personal-use | no | — |
+| round_wooden_table_02 | Assets/Art/Props/round_wooden_table_02/restyled.fbx | generated | round_wooden_table_02_2k.fbx | personal-use | no | — |
+| wooden_bucket_01 | Assets/Art/Props/wooden_bucket_01/restyled.fbx | generated | wooden_bucket_01_2k.fbx | personal-use | no | — |
+| wooden_stool_01 | Assets/Art/Props/wooden_stool_01/restyled.fbx | generated | wooden_stool_01_2k.fbx | personal-use | no | — |
+| wooden_broom | Assets/Art/Props/wooden_broom/restyled.fbx | generated | wooden_broom_2k.fbx | personal-use | no | — |
+| wooden_lantern_01 | Assets/Art/Props/wooden_lantern_01/restyled.fbx | generated | wooden_lantern_01_2k.fbx | personal-use | no | — |
+| kite_shield | Assets/Art/Props/kite_shield/restyled.fbx | generated | kite_shield_2k.fbx | personal-use | no | — |
+| wine_barrel_01 | Assets/Art/Props/wine_barrel_01/restyled.fbx | generated | wine_barrel_01_2k.fbx | personal-use | no | — |
+| wooden_crate_01 | Assets/Art/Props/wooden_crate_01/restyled.fbx | generated | wooden_crate_01_2k.fbx | personal-use | no | — |

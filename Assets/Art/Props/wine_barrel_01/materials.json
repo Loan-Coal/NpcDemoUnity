@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "slots": {
+    "wine_barrel_01": {
+      "maps": {
+        "base": "Textures/wine_barrel_01_diff_2k.jpg",
+        "normal": "Textures/wine_barrel_01_nor_gl_2k.exr",
+        "roughness": "Textures/wine_barrel_01_rough_2k.jpg",
+        "metallic": "Textures/wine_barrel_01_metal_2k.exr"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

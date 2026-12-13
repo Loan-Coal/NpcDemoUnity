@@ -1,14 +1,6 @@
 {
   "entries": [
     {
-      "id": "WoodenChair_01",
-      "kind": "prop",
-      "path": "Assets/Art/Props/WoodenChair_01/WoodenChair_01.fbx",
-      "source": "Poly Haven",
-      "route": "cc0",
-      "licence": "CC0"
-    },
-    {
       "id": "lira_fence",
       "kind": "character",
       "path": "Assets/Art/Characters/lira_fence/character.fbx",
@@ -209,6 +201,78 @@
       "path": "Assets/Art/Vehicles/prop_wagon/prop_wagon.fbx",
       "route": "generated",
       "source": "Prop_Wagon.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "round_wooden_table_02",
+      "kind": "prop",
+      "path": "Assets/Art/Props/round_wooden_table_02/restyled.fbx",
+      "route": "generated",
+      "source": "round_wooden_table_02_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_bucket_01",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_bucket_01/restyled.fbx",
+      "route": "generated",
+      "source": "wooden_bucket_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_stool_01",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_stool_01/restyled.fbx",
+      "route": "generated",
+      "source": "wooden_stool_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_broom",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_broom/restyled.fbx",
+      "route": "generated",
+      "source": "wooden_broom_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_lantern_01",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_lantern_01/restyled.fbx",
+      "route": "generated",
+      "source": "wooden_lantern_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "kite_shield",
+      "kind": "prop",
+      "path": "Assets/Art/Props/kite_shield/restyled.fbx",
+      "route": "generated",
+      "source": "kite_shield_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wine_barrel_01",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wine_barrel_01/restyled.fbx",
+      "route": "generated",
+      "source": "wine_barrel_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_crate_01",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_crate_01/restyled.fbx",
+      "route": "generated",
+      "source": "wooden_crate_01_2k.fbx",
       "licence": "personal-use",
       "redistributable": false
     }

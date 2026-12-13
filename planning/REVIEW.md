@@ -7,6 +7,14 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
+- [ ] kite_shield: prop review stills (0 images) → docs/review/kite_shield/
+- [ ] wooden_broom: prop review stills (0 images) → docs/review/wooden_broom/
+- [ ] wooden_lantern_01: prop review stills (0 images) → docs/review/wooden_lantern_01/
+- [ ] wooden_bucket_01: prop review stills (0 images) → docs/review/wooden_bucket_01/
+- [ ] wooden_crate_01: prop review stills (0 images) → docs/review/wooden_crate_01/
+- [ ] wooden_stool_01: prop review stills (0 images) → docs/review/wooden_stool_01/
+- [ ] round_wooden_table_02: prop review stills (0 images) → docs/review/round_wooden_table_02/
+- [ ] wine_barrel_01: prop review stills (0 images) → docs/review/wine_barrel_01/
 - [ ] prop_wagon: vehicle review stills (11 images) → docs/review/prop_wagon/
 - [ ] G7.11: Lira's face moves in the built game from the dialogue view: `mid_reply` (mouth shape while her reply reveals) and `happy` (the happy expression after a happy reply) → docs/review/G7.11/mid_reply.png, docs/review/G7.11/happy.png
 - [ ] G2.5: walking between rooms: `tavern_doors` (the tavern at the start, doors with panels and signs) and `market_arrival` (arriving in the market square with the arrival line on screen) → docs/review/G2.5/
