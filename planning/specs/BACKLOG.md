@@ -42,6 +42,7 @@ This file is generated from the spec files in this folder. Edit the specs, then 
 | G7.9 | Dialogue view: cut to the NPC's face and bust | yes | G7.8 | owner approved 2026-12-12 (spec-builder). M2 (in M2's depends_on). Owner choice 2026-12-12: face and bust. |
 | G7.10 | Dialogue box: read, type and send on screen | yes | G7.9, G9.1c | owner approved 2026-12-12 (spec-builder). M2 (in M2's depends_on); G7.6 waits for it too. |
 | G7.11 | The NPC's face moves in the game: lips and emotion | yes | G7.7, G7.10 | owner approved 2026-12-12 (spec-builder). M2 (in M2's depends_on). Ticket 27 (emotion stills and weights) is separate. |
+| G7.12 | Lira's emotions: close-up stills, and faces that differ | yes | G7.11 | owner approved 2026-12-13. Not in M2's depends_on, so it does not hold up M2. |
 | G8.0 | Environment import check and the gallery scene | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G8.1 | Real sets and the village from the kit | yes | G2.4, A6.9, A6.6b, A6.8a, A6.8b, assetlab:L4.3, assetlab:L4.7, assetlab:L5.4, assetlab:L5.4b, assetlab:L6.4 | M6. Kit from assetlab:L4.7 (non-Prop_ MegaKit), props L4.3, wagon L5.4, castle door L5.4b, vegetation L6.4; ground and the first house are done (A6.8a/b, A6.6b). |
 | G8.2a | Lighting | yes | G8.1 |  |
