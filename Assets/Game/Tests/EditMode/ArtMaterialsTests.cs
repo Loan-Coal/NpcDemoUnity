@@ -127,12 +127,15 @@ namespace NpcDemo.Tests.EditMode
         [Test, Explicit("slow: runs only in check.ps1 -Full"), Category("Slow")]
         public void A_Second_Build_Leaves_Every_File_Unchanged()
         {
-            AssetMaterialBuilder.Build();
-            var first = Snapshot();
+            var dirs = RebuildSample();
+            var manifests = dirs.Select(d => d + "/" + MaterialsManifest.FileName).Where(File.Exists).ToList();
+            Assert.That(manifests, Is.Not.Empty);
+            AssetMaterialBuilder.Build(manifests);
+            var first = Snapshot(dirs);
 
-            AssetMaterialBuilder.Build();
+            AssetMaterialBuilder.Build(manifests);
 
-            var second = Snapshot();
+            var second = Snapshot(dirs);
             var changed = second.Where(kv => !first.TryGetValue(kv.Key, out var h) || h != kv.Value).Select(kv => kv.Key);
             Assert.That(changed, Is.Empty, "files changed by the second build");
         }
@@ -146,8 +149,19 @@ namespace NpcDemo.Tests.EditMode
             Assert.That(MaterialsManifest.Load(manifest).Find("not_a_slot"), Is.Null);
         }
 
-        static Dictionary<string, string> Snapshot() =>
-            ArtEntries().SelectMany(e => Directory.GetFiles(Path.GetDirectoryName(e.path), "*", SearchOption.AllDirectories))
+        const int ModularRebuildSample = 10;
+
+        /// <summary>Every asset folder but only the first modular pieces: the whole kit (127) takes about 4 minutes per build.</summary>
+        static List<string> RebuildSample()
+        {
+            var entries = ArtEntries().ToList();
+            return entries.Where(e => e.kind != "modular")
+                .Concat(entries.Where(e => e.kind == "modular").Take(ModularRebuildSample))
+                .Select(e => Path.GetDirectoryName(e.path).Replace('\\', '/')).Distinct().ToList();
+        }
+
+        static Dictionary<string, string> Snapshot(IEnumerable<string> dirs) =>
+            dirs.SelectMany(d => Directory.GetFiles(d, "*", SearchOption.AllDirectories))
                 .Distinct().OrderBy(f => f, System.StringComparer.Ordinal)
                 .ToDictionary(f => f, f => System.Convert.ToBase64String(
                     System.Security.Cryptography.SHA1.Create().ComputeHash(File.ReadAllBytes(f))));

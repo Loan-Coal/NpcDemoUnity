@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "slots": {
+    "AL_MI_Plaster": {
+      "maps": {
+        "base": "Textures/Plaster007_2K-JPG_Color.jpg",
+        "normal": "Textures/Plaster007_2K-JPG_NormalGL.jpg",
+        "roughness": "Textures/Plaster007_2K-JPG_Roughness.jpg"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "AL_MI_WoodTrim": {
+      "maps": {
+        "base": "Textures/Planks039_2K-JPG_Color.jpg",
+        "normal": "Textures/Planks039_2K-JPG_NormalGL.jpg",
+        "roughness": "Textures/Planks039_2K-JPG_Roughness.jpg"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "AL_MI_UnevenBrick": {
+      "maps": {
+        "base": "Textures/medieval_wall_01_diff_2k.jpg",
+        "normal": "Textures/medieval_wall_01_nor_gl_2k.jpg",
+        "arm": "Textures/medieval_wall_01_arm_2k.jpg"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

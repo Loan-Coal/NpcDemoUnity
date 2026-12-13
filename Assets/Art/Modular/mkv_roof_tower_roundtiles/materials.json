@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "slots": {
+    "AL_MI_WoodTrim": {
+      "maps": {
+        "base": "Textures/Planks039_2K-JPG_Color.jpg",
+        "normal": "Textures/Planks039_2K-JPG_NormalGL.jpg",
+        "roughness": "Textures/Planks039_2K-JPG_Roughness.jpg"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "AL_MI_RockTrim": {
+      "maps": {
+        "base": "Textures/rustic_stone_wall_diff_2k.jpg",
+        "normal": "Textures/rustic_stone_wall_nor_gl_2k.jpg",
+        "arm": "Textures/rustic_stone_wall_arm_2k.jpg"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "AL_MI_RoundTiles": {
+      "maps": {
+        "base": "Textures/clay_roof_tiles_diff_2k.jpg",
+        "normal": "Textures/clay_roof_tiles_nor_gl_2k.jpg",
+        "arm": "Textures/clay_roof_tiles_arm_2k.jpg"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "AL_MI_MetalOrnaments": {
+      "maps": {
+        "base": "Textures/castle_wall_slates_diff_2k.jpg",
+        "normal": "Textures/castle_wall_slates_nor_gl_2k.jpg",
+        "arm": "Textures/castle_wall_slates_arm_2k.jpg"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

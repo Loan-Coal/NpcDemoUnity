@@ -36,7 +36,7 @@ namespace NpcDemo.Editor
         public static readonly Dictionary<AssetKind, int> TriangleBudgets =
             new Dictionary<AssetKind, int>
             {
-                { AssetKind.Modular,    5_000  },   // "as lean as possible, 2 m grid"
+                { AssetKind.Modular,   22_000  },   // "as lean as possible"; the largest tiled roof is 20,928
                 { AssetKind.Prop,      10_000  },   // ≤ 10k hero prop (small props ≤ 2k advisory)
                 { AssetKind.Ground,     5_000  },
                 { AssetKind.Vegetation, 5_000  },

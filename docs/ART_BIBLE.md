@@ -9,7 +9,7 @@ on the inventory evidence in A2.1.
 | Hero NPC | 30–60k, LOD1 at ~50% | 2K body, 2K head |
 | Small prop | ≤ 2k | ≤ 1K |
 | Hero prop | ≤ 10k | ≤ 2K |
-| Modular piece | as lean as possible, 2 m grid | tiling 2K |
+| Modular piece | as lean as possible, ≤ 22k (large tiled roofs; owner, 2026-12-12), 2 m grid | tiling 2K |
 | Scene | VRAM < 10 GB with the engine stack running | |
 
 **Character route (D-006):** MPFB2 body + rig (deforms); Hunyuan3D-2.1 meshes for clothing, hair and

@@ -21,10 +21,17 @@ namespace NpcDemo.Editor.SceneBuild
 
         /// <summary>Builds the materials of every asset folder under <see cref="ArtRoot"/>.</summary>
         [MenuItem("NpcDemo/Build/Asset Materials")]
-        public static void Build()
-        {
-            var manifests = Directory.GetFiles(ArtRoot, MaterialsManifest.FileName, SearchOption.AllDirectories)
+        public static void Build() =>
+            Build(AllManifests());
+
+        /// <summary>Paths of every materials.json under <see cref="ArtRoot"/>, in a fixed order.</summary>
+        static List<string> AllManifests() =>
+            Directory.GetFiles(ArtRoot, MaterialsManifest.FileName, SearchOption.AllDirectories)
                 .Select(p => p.Replace('\\', '/')).OrderBy(p => p, StringComparer.Ordinal).ToList();
+
+        /// <summary>Builds the materials of the asset folders that hold these materials.json files.</summary>
+        public static void Build(IReadOnlyCollection<string> manifests)
+        {
             foreach (var path in manifests)
                 BuildAsset(MaterialsManifest.Load(path));
             AssetDatabase.SaveAssets();
