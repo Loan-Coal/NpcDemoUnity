@@ -111,7 +111,7 @@
       "id": "cobblestone_floor_05",
       "kind": "ground",
       "path": "Assets/Art/Ground/cobblestone_floor_05/cobblestone_floor_05.prefab",
-      "source": "Poly Haven — cobblestone_floor_05",
+      "source": "Poly Haven \u2014 cobblestone_floor_05",
       "route": "cc0",
       "licence": "CC0",
       "redistributable": true
@@ -120,7 +120,7 @@
       "id": "brown_mud_dry",
       "kind": "ground",
       "path": "Assets/Art/Ground/brown_mud_dry/brown_mud_dry.prefab",
-      "source": "Poly Haven — brown_mud_dry",
+      "source": "Poly Haven \u2014 brown_mud_dry",
       "route": "cc0",
       "licence": "CC0",
       "redistributable": true
@@ -129,7 +129,7 @@
       "id": "dirt_floor",
       "kind": "ground",
       "path": "Assets/Art/Ground/dirt_floor/dirt_floor.prefab",
-      "source": "Poly Haven — dirt_floor",
+      "source": "Poly Haven \u2014 dirt_floor",
       "route": "cc0",
       "licence": "CC0",
       "redistributable": true
@@ -138,18 +138,22 @@
       "id": "leafy_grass",
       "kind": "ground",
       "path": "Assets/Art/Ground/leafy_grass/leafy_grass.prefab",
-      "source": "Poly Haven — leafy_grass",
+      "source": "Poly Haven \u2014 leafy_grass",
       "route": "cc0",
       "licence": "CC0",
       "redistributable": true,
-      "tint": [0.8, 0.95, 0.65],
+      "tint": [
+        0.8,
+        0.95,
+        0.65
+      ],
       "smoothness": 0.1
     },
     {
       "id": "quiver_tree_01",
       "kind": "vegetation",
       "path": "Assets/Art/Vegetation/quiver_tree_01/quiver_tree_01.prefab",
-      "source": "Poly Haven — quiver_tree_01",
+      "source": "Poly Haven \u2014 quiver_tree_01",
       "route": "cc0",
       "licence": "CC0",
       "redistributable": true
@@ -158,7 +162,7 @@
       "id": "quiver_tree_02",
       "kind": "vegetation",
       "path": "Assets/Art/Vegetation/quiver_tree_02/quiver_tree_02.prefab",
-      "source": "Poly Haven — quiver_tree_02",
+      "source": "Poly Haven \u2014 quiver_tree_02",
       "route": "cc0",
       "licence": "CC0",
       "redistributable": true
@@ -167,7 +171,7 @@
       "id": "shrub_01",
       "kind": "vegetation",
       "path": "Assets/Art/Vegetation/shrub_01/shrub_01.prefab",
-      "source": "Poly Haven — shrub_01",
+      "source": "Poly Haven \u2014 shrub_01",
       "route": "cc0",
       "licence": "CC0",
       "redistributable": true
@@ -176,10 +180,28 @@
       "id": "shrub_02",
       "kind": "vegetation",
       "path": "Assets/Art/Vegetation/shrub_02/shrub_02.prefab",
-      "source": "Poly Haven — shrub_02",
+      "source": "Poly Haven \u2014 shrub_02",
       "route": "cc0",
       "licence": "CC0",
       "redistributable": true
+    },
+    {
+      "id": "mira_innkeeper",
+      "kind": "character",
+      "path": "Assets/Art/Characters/mira_innkeeper/character.fbx",
+      "route": "generated",
+      "source": "Rosa_S_Reddress.png",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "sera_barmaid",
+      "kind": "character",
+      "path": "Assets/Art/Characters/sera_barmaid/character.fbx",
+      "route": "generated",
+      "source": "Aika_S_Shirt.png",
+      "licence": "personal-use",
+      "redistributable": false
     }
   ]
 }
