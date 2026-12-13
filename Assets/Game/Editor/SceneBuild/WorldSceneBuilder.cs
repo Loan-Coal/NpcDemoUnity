@@ -20,6 +20,8 @@ namespace NpcDemo.Editor.SceneBuild
         public const string ScenePath = "Assets/Scenes/Thornfield.unity";
         public const string CameraName = "WorldCamera";
         public const string FollowCameraName = "FollowCamera";
+        public const string DialogueCameraName = "DialogueCamera";
+        public const string DialogueViewName = "DialogueView";
         public const string LightName = "WorldLight";
         public const string SpawnName = "Spawn";
         public const string FloorName = "Floor";
@@ -82,6 +84,7 @@ namespace NpcDemo.Editor.SceneBuild
             var panel = AddDialoguePanel(scene);
             var player = AddPlayer(scene, layout, panel);
             AddFollowCamera(scene, player, panel);
+            AddDialogueView(scene, panel);
             AddNpcBodies(scene, NpcBodyMap.Load(NpcBodyMap.DataPath));
         }
 
@@ -120,6 +123,15 @@ namespace NpcDemo.Editor.SceneBuild
             var follow = Root(scene, FollowCameraName).AddComponent<FollowCamera>();
             follow.Target = player.transform;
             follow.Panel = panel;
+        }
+
+        private static void AddDialogueView(Scene scene, DialoguePanel panel)
+        {
+            var cameraObject = Root(scene, DialogueCameraName);
+            var dialogueCamera = cameraObject.AddComponent<DialogueCamera>();
+            var view = Root(scene, DialogueViewName).AddComponent<DialogueView>();
+            view.Panel = panel;
+            view.DialogueCamera = dialogueCamera;
         }
 
         private static void AddNpcBodies(Scene scene, NpcBodyMap map)

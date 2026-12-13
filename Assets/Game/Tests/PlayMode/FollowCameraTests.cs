@@ -24,7 +24,19 @@ namespace NpcDemo.Tests.PlayMode
         public override void Setup()
         {
             base.Setup();
+            RemoveLeftoverWorld();
             _keyboard = InputSystem.AddDevice<Keyboard>();
+        }
+
+        static void RemoveLeftoverWorld()
+        {
+            foreach (var go in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
+                if (go.CompareTag("MainCamera")) Object.DestroyImmediate(go.gameObject);
+            foreach (var go in GameObject.FindGameObjectsWithTag("Player")) Object.DestroyImmediate(go);
+            foreach (var c in Object.FindObjectsByType<CinemachineCamera>(FindObjectsSortMode.None))
+                Object.DestroyImmediate(c.gameObject);
+            foreach (var v in Object.FindObjectsByType<DialogueView>(FindObjectsSortMode.None))
+                Object.DestroyImmediate(v.gameObject);
         }
 
         public override void TearDown()

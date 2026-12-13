@@ -20,6 +20,7 @@ namespace NpcDemo.Tests.PlayMode
         const string LiraPath      = "Assets/Art/Characters/lira_fence/character.fbx";
         const string MannequinPath = "Assets/Art/Animation/Mannequin_F.fbx";
         const float MinCloseUpHead = 0.25f;
+        const float MinBustHead    = 0.38f;
         const float FullWeight     = 100f;
         static readonly string[] Blink = { DialogueCamera.EyeBlinkLeft, DialogueCamera.EyeBlinkRight };
 
@@ -35,7 +36,7 @@ namespace NpcDemo.Tests.PlayMode
             Assert.That(shot.Dc.IsCloseUp, Is.True, "Lira has the dialogue blendshapes");
             Assert.That(HeadMeasure.Facing(shot.Body).z, Is.GreaterThan(0.9f),
                 "Lira's face points along her root's +Z");
-            DialogueCameraRig.AssertFraming(shot, MinCloseUpHead);
+            DialogueCameraRig.AssertFraming(shot, MinBustHead);
             yield return null;
             DialogueCameraRig.SaveRender(shot.Cam, ReviewDir, "closeup_with_blendshapes");
         }

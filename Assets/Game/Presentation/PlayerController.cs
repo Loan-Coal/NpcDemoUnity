@@ -13,6 +13,7 @@ namespace NpcDemo.Presentation
         [SerializeField] float _runSpeed  = 7f;
 
         CharacterController _cc;
+        InteractionDialogue? _dialogue;
         float _verticalVelocity;
 
         static Quaternion CameraYaw()
@@ -23,7 +24,11 @@ namespace NpcDemo.Presentation
             return fwd.sqrMagnitude < 1e-4f ? Quaternion.identity : Quaternion.LookRotation(fwd);
         }
 
-        void Awake() => _cc = GetComponent<CharacterController>();
+        void Awake()
+        {
+            _cc = GetComponent<CharacterController>();
+            _dialogue = GetComponent<InteractionDialogue>();
+        }
 
         void Update()
         {
@@ -36,6 +41,7 @@ namespace NpcDemo.Presentation
 
             var flat = new Vector3(h, 0f, v);
             if (flat.sqrMagnitude > 1f) flat.Normalize();
+            if (_dialogue != null && _dialogue.Panel != null && _dialogue.Panel.IsOpen) flat = Vector3.zero;
             flat = CameraYaw() * flat;
 
             float speed = run ? _runSpeed : _walkSpeed;

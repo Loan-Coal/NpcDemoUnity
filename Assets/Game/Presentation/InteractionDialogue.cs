@@ -18,6 +18,9 @@ namespace NpcDemo.Presentation
             set => _panel = value;
         }
 
+        /// <summary>The NPC the open dialogue belongs to; null before the first dialogue.</summary>
+        public NpcMarker? CurrentNpc { get; private set; }
+
         void Awake() => _interactor = GetComponent<Interactor>();
         void OnEnable() => _interactor.InteractRequested += OnInteract;
         void OnDisable() => _interactor.InteractRequested -= OnInteract;
@@ -29,6 +32,7 @@ namespace NpcDemo.Presentation
             var config = PlayableSceneWiring.LoadConfig();
             var transport = PlayableSceneWiring.CreateTransport(config);
             var fallback = FallbackLines.Load(FallbackLines.DataPath);
+            CurrentNpc = marker;
             _panel.Open(new DialogueSession(marker.NpcId, transport, fallback, config.PlayerId));
         }
 

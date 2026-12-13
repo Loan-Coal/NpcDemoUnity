@@ -59,6 +59,21 @@ namespace NpcDemo.Tests.EditMode
         }
 
         [Test]
+        public void Built_Scene_Has_One_DialogueView_With_Panel_And_Dialogue_Camera()
+        {
+            var layout = WorldLayout.Load(WorldLayout.LayoutPath);
+
+            WorldSceneBuilder.Populate(FreshScene(), layout);
+            var views = AllObjects(SceneManager.GetActiveScene())
+                .Select(go => go.GetComponent<NpcDemo.Presentation.DialogueView>())
+                .Where(v => v != null).ToArray();
+
+            Assert.That(views, Has.Length.EqualTo(1), "one DialogueView");
+            Assert.That(views[0].Panel != null, Is.True, "its panel is set");
+            Assert.That(views[0].DialogueCamera != null, Is.True, "its dialogue camera is set");
+        }
+
+        [Test]
         public void Each_Room_Has_A_Spawn_And_Door_Triggers()
         {
             var layout = WorldLayout.Load(WorldLayout.LayoutPath);

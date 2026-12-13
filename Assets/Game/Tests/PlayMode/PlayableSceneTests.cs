@@ -104,6 +104,7 @@ namespace NpcDemo.Tests.PlayMode
 
             Assert.That(panel.RevealedText, Does.StartWith(ReplyFragment), "the panel shows the fake reply");
             Assert.That(sender.LastBody, Does.Contain(LiraId), "the request goes to Lira, not another npc");
+            Assert.That(Object.FindFirstObjectByType<DialogueView>(), Is.Not.Null, "the dialogue view drives the camera");
             DialogueCameraRig.SaveRender(Camera.main, ReviewDir, "player_facing_lira");
 #else
             Assert.Ignore("needs the Editor's scene loader");

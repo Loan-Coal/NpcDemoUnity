@@ -19,11 +19,13 @@ namespace NpcDemo.Presentation
             { JawOpen, EyeBlinkLeft, EyeBlinkRight, MouthSmileLeft, MouthSmileRight };
 
         const float CloseUpFov          = 30f;
-        const float CloseUpHeadFraction = 0.30f;
+        const float CloseUpHeadFraction = 0.42f;
         const float MediumFov           = 35f;
         const float MediumHeadFraction  = 0.16f;
         /// <summary>Viewport height of the head centre: upper third is above 0.667; chin and crown stay inside the frame.</summary>
         const float HeadViewportY       = 0.80f;
+        /// <summary>Close-up (face and bust): head centre lowered so the crown stays inside the larger head.</summary>
+        const float CloseUpHeadViewportY = 0.76f;
 
         /// <summary>True when the current body has usable blendshapes, so close-up framing is active.</summary>
         public bool IsCloseUp { get; private set; }
@@ -34,6 +36,7 @@ namespace NpcDemo.Presentation
             IsCloseUp = HasUsableBlendshapes(bodyRoot);
             float fov      = IsCloseUp ? CloseUpFov : MediumFov;
             float fraction = IsCloseUp ? CloseUpHeadFraction : MediumHeadFraction;
+            float viewportY = IsCloseUp ? CloseUpHeadViewportY : HeadViewportY;
 
             var cinemachine = GetComponent<CinemachineCamera>();
             var lens = cinemachine.Lens;
@@ -44,7 +47,7 @@ namespace NpcDemo.Presentation
             float frameHeight = head.Height / fraction;
             float distance    = frameHeight * 0.5f / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
             var camPos = head.Centre + head.Forward * distance;
-            var aim    = head.Centre - Vector3.up * ((HeadViewportY - 0.5f) * frameHeight);
+            var aim    = head.Centre - Vector3.up * ((viewportY - 0.5f) * frameHeight);
             transform.SetPositionAndRotation(camPos, Quaternion.LookRotation(aim - camPos));
         }
 
