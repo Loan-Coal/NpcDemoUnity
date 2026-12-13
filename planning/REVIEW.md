@@ -7,6 +7,7 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
+- [ ] G2.5: walking between rooms: `tavern_doors` (the tavern at the start, doors with panels and signs) and `market_arrival` (arriving in the market square with the arrival line on screen) → docs/review/G2.5/
 - [ ] sera_barmaid: character review stills (68 images); look at 02_body__front.png and 02_body__side.png first, beside the drawing → docs/review/sera_barmaid/
 - [ ] mira_innkeeper: character review stills (68 images); look at 02_body__front.png and 02_body__side.png first, beside the drawing → docs/review/mira_innkeeper/
 - [ ] G7.10: the dialogue box over Lira's face: `open` (empty field, dashes until the engine answers), `thinking` (the "…" while waiting, field locked) and `reply` (the reply with emotion, standing, trust, fear and affection). Questionable: the text field is still the theme's white and the stats are plain labels → docs/review/G7.10/

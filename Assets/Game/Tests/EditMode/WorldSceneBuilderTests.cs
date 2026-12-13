@@ -96,6 +96,44 @@ namespace NpcDemo.Tests.EditMode
         }
 
         [Test]
+        public void Every_Door_Has_A_TravelDoor_A_Panel_Without_Collider_And_A_Sign()
+        {
+            var layout = WorldLayout.Load(WorldLayout.LayoutPath);
+
+            WorldSceneBuilder.Populate(FreshScene(), layout);
+            var all = AllObjects(SceneManager.GetActiveScene());
+
+            foreach (var loc in layout.locations)
+            {
+                foreach (var door in loc.doors)
+                {
+                    var go = all.Single(g => g.name == door.id);
+                    var travel = go.GetComponent<NpcDemo.Presentation.TravelDoor>();
+                    Assert.That(travel, Is.Not.Null, $"{door.id} has a TravelDoor");
+                    Assert.That(travel.DestinationId, Is.EqualTo(door.to), $"{door.id} leads to {door.to}");
+
+                    var children = go.GetComponentsInChildren<Transform>(true)
+                        .Where(t => t.gameObject != go).Select(t => t.gameObject).ToArray();
+                    Assert.That(children.Any(c => c.GetComponent<MeshRenderer>() is { enabled: true }),
+                        Is.True, $"{door.id} has a visible panel");
+                    Assert.That(go.GetComponentsInChildren<Collider>(true).Count(c => c.gameObject != go),
+                        Is.EqualTo(0), $"{door.id}: the panel and sign have no collider");
+
+                    var displayName = layout.locations.Single(l => l.id == door.to).displayName;
+                    Assert.That(go.GetComponentsInChildren<Component>(true).Any(c => TextOf(c) == displayName),
+                        Is.True, $"{door.id} has a sign reading '{displayName}'");
+                }
+            }
+        }
+
+        private static string TextOf(Component c)
+        {
+            if (c == null) return null;
+            var prop = c.GetType().GetProperty("text");
+            return prop != null && prop.PropertyType == typeof(string) ? (string)prop.GetValue(c) : null;
+        }
+
+        [Test]
         public void Rebuild_Produces_Identical_Content()
         {
             var layout = WorldLayout.Load(WorldLayout.LayoutPath);

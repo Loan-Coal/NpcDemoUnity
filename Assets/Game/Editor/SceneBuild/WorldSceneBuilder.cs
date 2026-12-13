@@ -27,6 +27,7 @@ namespace NpcDemo.Editor.SceneBuild
         public const string SpawnName = "Spawn";
         public const string FloorName = "Floor";
 
+        public const string WorldTravelName = "WorldTravel";
         public const string PlayerName = "Player";
         private const string PlayerBodyName = "PlayerBody";
         public const string PanelName = "DialoguePanel";
@@ -36,6 +37,13 @@ namespace NpcDemo.Editor.SceneBuild
         private const float PlayerHeight = 1.8f;
         private const float PlayerRadius = 0.3f;
         private const float PlayerLift = 0.1f;
+        private const string DoorPanelName = "DoorPanel";
+        private const string DoorSignName = "DoorSign";
+        private const float DoorPanelDepth = 0.1f;
+        private const float DoorPanelFill = 0.9f;
+        private const float DoorSignLift = 0.3f;
+        private const float DoorSignCharacterSize = 0.1f;
+        private const int DoorSignFontSize = 40;
         private const float WallThickness = 0.3f;
         private const float FloorThickness = 0.2f;
         private static readonly string[] WallNames = { "Wall_North", "Wall_South", "Wall_East", "Wall_West" };
@@ -81,7 +89,7 @@ namespace NpcDemo.Editor.SceneBuild
             AddLight(scene);
             foreach (var loc in layout.locations)
             {
-                AddRoom(scene, loc);
+                AddRoom(scene, loc, layout);
             }
             var panel = AddDialoguePanel(scene);
             var player = AddPlayer(scene, layout, panel);
@@ -89,6 +97,28 @@ namespace NpcDemo.Editor.SceneBuild
             AddDialogueView(scene, panel);
             Root(scene, DialogueBoxName).AddComponent<DialogueBox>().Panel = panel;
             AddNpcBodies(scene, NpcBodyMap.Load(NpcBodyMap.DataPath));
+            AddWorldTravel(scene, layout);
+        }
+
+        private static void AddWorldTravel(Scene scene, WorldLayout layout)
+        {
+            var go = Root(scene, WorldTravelName);
+            var subtitle = go.AddComponent<ArrivalSubtitle>();
+            go.AddComponent<ArrivalSubtitleView>();
+            var travel = go.AddComponent<WorldTravel>();
+            travel.StartLocationId = StartLocationId;
+            travel.Subtitle = subtitle;
+            var roots = scene.GetRootGameObjects();
+            foreach (var loc in layout.locations)
+            {
+                travel.Destinations.Add(new WorldTravel.Destination
+                {
+                    Id = loc.id,
+                    BackRoom = loc.backRoom,
+                    ArrivalLine = loc.arrivalLine ?? string.Empty,
+                    Spawn = roots.Single(r => r.name == loc.id).transform.Find(SpawnName),
+                });
+            }
         }
 
         private static DialoguePanel AddDialoguePanel(Scene scene) =>
@@ -184,7 +214,7 @@ namespace NpcDemo.Editor.SceneBuild
             go.transform.rotation = Quaternion.Euler(LightEuler);
         }
 
-        private static void AddRoom(Scene scene, WorldLayout.Location loc)
+        private static void AddRoom(Scene scene, WorldLayout.Location loc, WorldLayout layout)
         {
             var room = Root(scene, loc.id);
             room.transform.position = loc.position;
@@ -194,7 +224,7 @@ namespace NpcDemo.Editor.SceneBuild
             AddSpawn(room.transform, loc);
             foreach (var door in loc.doors)
             {
-                AddDoor(room.transform, door);
+                AddDoor(room.transform, door, DisplayName(layout, door.to));
             }
         }
 
@@ -207,8 +237,8 @@ namespace NpcDemo.Editor.SceneBuild
 
         private static void AddWalls(Transform room, WorldLayout.Location loc)
         {
-            var halfX = loc.size.x / 2f;
-            var halfZ = loc.size.z / 2f;
+            var halfX = loc.size.x / 2f + WallThickness / 2f;
+            var halfZ = loc.size.z / 2f + WallThickness / 2f;
             var midY = loc.size.y / 2f;
             var centres = new[]
             {
@@ -219,8 +249,8 @@ namespace NpcDemo.Editor.SceneBuild
             };
             var scales = new[]
             {
-                new Vector3(loc.size.x, loc.size.y, WallThickness),
-                new Vector3(loc.size.x, loc.size.y, WallThickness),
+                new Vector3(loc.size.x + 2f * WallThickness, loc.size.y, WallThickness),
+                new Vector3(loc.size.x + 2f * WallThickness, loc.size.y, WallThickness),
                 new Vector3(WallThickness, loc.size.y, loc.size.z),
                 new Vector3(WallThickness, loc.size.y, loc.size.z),
             };
@@ -239,7 +269,7 @@ namespace NpcDemo.Editor.SceneBuild
             spawn.transform.localPosition = loc.spawn - loc.position;
         }
 
-        private static void AddDoor(Transform room, WorldLayout.Door door)
+        private static void AddDoor(Transform room, WorldLayout.Door door, string destination)
         {
             var go = new GameObject(door.id);
             go.transform.SetParent(room, false);
@@ -247,7 +277,38 @@ namespace NpcDemo.Editor.SceneBuild
             var trigger = go.AddComponent<BoxCollider>();
             trigger.isTrigger = true;
             trigger.size = door.size;
+            go.AddComponent<TravelDoor>().DestinationId = door.to;
+            AddDoorPanel(go.transform, door);
+            AddDoorSign(go.transform, door, destination);
         }
+
+        private static void AddDoorPanel(Transform door, WorldLayout.Door data)
+        {
+            var panel = Box(DoorPanelName, door);
+            UnityEngine.Object.DestroyImmediate(panel.GetComponent<Collider>());
+            panel.transform.localScale = new Vector3(
+                data.size.x > data.size.z ? data.size.x * DoorPanelFill : DoorPanelDepth,
+                data.size.y * DoorPanelFill,
+                data.size.z > data.size.x ? data.size.z * DoorPanelFill : DoorPanelDepth);
+        }
+
+        private static void AddDoorSign(Transform door, WorldLayout.Door data, string displayName)
+        {
+            var sign = new GameObject(DoorSignName);
+            sign.transform.SetParent(door, false);
+            sign.transform.localPosition = new Vector3(0f, data.size.y / 2f + DoorSignLift, 0f);
+            var text = sign.AddComponent<TextMesh>();
+            text.text = displayName;
+            text.anchor = TextAnchor.MiddleCenter;
+            text.characterSize = DoorSignCharacterSize;
+            text.fontSize = DoorSignFontSize;
+            text.color = Color.white;
+            var outward = new Vector3(door.localPosition.x, 0f, door.localPosition.z);
+            if (outward.sqrMagnitude > 0f) sign.transform.localRotation = Quaternion.LookRotation(outward);
+        }
+
+        private static string DisplayName(WorldLayout layout, string id) =>
+            layout.locations.Single(l => l.id == id).displayName;
 
         private static GameObject Box(string name, Transform parent)
         {

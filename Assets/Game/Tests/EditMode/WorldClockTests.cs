@@ -79,6 +79,21 @@ namespace NpcDemo.Tests.EditMode
             Assert.That(firedLine, Is.EqualTo("Evening settles over the Broken Flagon."));
         }
 
+        [Test]
+        public async Task Entering_The_Start_Location_Posts_No_Tick()
+        {
+            var fake = new FakeHttpSender(200, ReadFixture("clock_advance.json"));
+            var clock = new WorldClock(new RestTransport(TestConfig(), fake), "loc_tavern");
+
+            var back = await clock.EnterLocationAsync("loc_tavern_backroom", isBackRoom: true, arrivalLine: null);
+            var home = await clock.EnterLocationAsync("loc_tavern", isBackRoom: false,
+                arrivalLine: "Evening settles over the Broken Flagon.");
+
+            Assert.That(back, Is.Null);
+            Assert.That(home, Is.Null, "returning to the start location posts no tick");
+            Assert.That(fake.CallCount, Is.EqualTo(0));
+        }
+
         sealed class FakeHttpSender : IHttpSender
         {
             readonly int _status;

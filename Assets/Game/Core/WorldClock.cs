@@ -20,9 +20,10 @@ namespace NpcDemo.Game
         string? _currentLocationId;
 
         /// <summary>Constructs a WorldClock that uses <paramref name="transport"/> to advance the engine clock.</summary>
-        public WorldClock(RestTransport transport)
+        public WorldClock(RestTransport transport, string? startLocationId = null)
         {
             _transport = transport;
+            _currentLocationId = startLocationId;
         }
 
         /// <summary>
