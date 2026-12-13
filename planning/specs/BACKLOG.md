@@ -47,7 +47,7 @@ This file is generated from the spec files in this folder. Edit the specs, then 
 | G8.1 | Real sets and the village from the kit | yes | G2.4, A6.9, A6.6b, A6.8a, A6.8b, assetlab:L4.3, assetlab:L4.7, assetlab:L5.4, assetlab:L5.4b, assetlab:L6.4 | M6. Kit from assetlab:L4.7 (non-Prop_ MegaKit), props L4.3, wagon L5.4, castle door L5.4b, vegetation L6.4; ground and the first house are done (A6.8a/b, A6.6b). |
 | G8.2a | Lighting | yes | G8.1 |  |
 | G8.2b | The VRAM gate with the engine stack up | no | G8.2a, G0.1, G8.3 | ready false: has an Owner-run line, never dispatched. owner run: with the release stack up, start the game with `scripts\gpu-run.ps1 <the built game .exe>` (D-030). Talk to an NPC so the model loads, visit each location and note the peak VRAM. |
-| G8.3 | Windows player build of Thornfield | yes | G7.5 | G8.2b's owner run starts "the built game .exe"; no other task makes one. |
+| G8.3 | Windows player build of Thornfield | yes | G7.5 | G8.2b's owner run starts "the built game .exe"; no other task makes one. Owner 2026-12-13: keep b23465b. The player build does not regenerate the scene, because WorldSceneBuilder gives every object new fileIDs (about 3,500 changed lines per build), and the three settings assets the build updated stay. |
 | G9.1a | UI style kit (engine-free) | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G9.1b | UI pass on the 7 screens | yes | G9.1a, G9.1c, G6.1 |  |
 | G9.1c | The UI style is changed in one place | yes | G9.1a | done |
