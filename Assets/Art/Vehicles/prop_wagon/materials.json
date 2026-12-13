@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "slots": {
+    "MI_WoodTrim_Wear": {
+      "maps": {
+        "base": "Textures/weathered_planks_diff_2k.jpg",
+        "normal": "Textures/weathered_planks_nor_gl_2k.jpg",
+        "arm": "Textures/weathered_planks_arm_2k.jpg"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

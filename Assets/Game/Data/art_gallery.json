@@ -202,6 +202,15 @@
       "source": "Aika_S_Shirt.png",
       "licence": "personal-use",
       "redistributable": false
+    },
+    {
+      "id": "prop_wagon",
+      "kind": "vehicle",
+      "path": "Assets/Art/Vehicles/prop_wagon/prop_wagon.fbx",
+      "route": "generated",
+      "source": "Prop_Wagon.fbx",
+      "licence": "personal-use",
+      "redistributable": false
     }
   ]
 }

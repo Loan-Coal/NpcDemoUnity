@@ -31,3 +31,4 @@ Every asset in `Assets/Art/` has exactly one row. `demo-asset-checks` fails an a
 | shrub_02 | Assets/Art/Vegetation/shrub_02/shrub_02.prefab | cc0 | Poly Haven — https://polyhaven.com/a/shrub_02 | CC0 | yes | A6.8b bush prefab: 2 mesh LODs from the FBX (`_lods.fbx`, decimated in Blender), alpha-cut URP Lit; 2k textures in raw |
 | mira_innkeeper | Assets/Art/Characters/mira_innkeeper/character.fbx | generated | Rosa_S_Reddress.png | personal-use | no | — |
 | sera_barmaid | Assets/Art/Characters/sera_barmaid/character.fbx | generated | Aika_S_Shirt.png | personal-use | no | — |
+| prop_wagon | Assets/Art/Vehicles/prop_wagon/prop_wagon.fbx | generated | Prop_Wagon.fbx | personal-use | no | — |
