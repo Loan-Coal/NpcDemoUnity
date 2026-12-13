@@ -113,3 +113,4 @@ accepted, journal opened or closed, trust gained, fork confirmed.
 ## 10. Notice boards
 One board in the tavern, the market and the barracks, each with 3 authored tiers: before the war news, rumors spreading,
 widely distorted. The tier rises as ticks pass. The texts are in `Assets/Game/Data/notice_boards.json`.
+Distorted texts are always rushed scribbling, never well written.
