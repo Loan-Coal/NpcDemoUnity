@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "slots": {
+    "painted_wooden_bench": {
+      "maps": {
+        "base": "Textures/painted_wooden_bench_diff_2k.jpg",
+        "normal": "Textures/painted_wooden_bench_nor_gl_2k.exr",
+        "roughness": "Textures/painted_wooden_bench_rough_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

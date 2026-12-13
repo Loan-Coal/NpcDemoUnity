@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "slots": {
+    "brass_goblets_01": {
+      "maps": {
+        "base": "Textures/brass_goblet_01_diff_2k.png",
+        "normal": "Textures/brass_goblet_01_nor_gl_2k.png",
+        "roughness": "Textures/brass_goblet_01_rough_2k.png",
+        "metallic": "Textures/brass_goblet_01_metal_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "brass_goblets_02": {
+      "maps": {
+        "base": "Textures/dirt_floor_diff_2k.jpg",
+        "normal": "Textures/dirt_floor_nor_gl_2k.jpg",
+        "arm": "Textures/dirt_floor_arm_2k.jpg"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "brass_goblets_03": {
+      "maps": {
+        "base": "Textures/brass_goblet_03_diff_2k.png",
+        "normal": "Textures/brass_goblet_03_nor_gl_2k.png",
+        "roughness": "Textures/brass_goblet_03_rough_2k.png",
+        "metallic": "Textures/brass_goblet_03_metal_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

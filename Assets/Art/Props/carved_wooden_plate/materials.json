@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "slots": {
+    "carved_wooden_plate": {
+      "maps": {
+        "base": "Textures/carved_wooden_plate_diff_2k.png",
+        "normal": "Textures/carved_wooden_plate_nor_gl_2k.png",
+        "roughness": "Textures/carved_wooden_plate_rough_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

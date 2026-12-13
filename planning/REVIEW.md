@@ -7,6 +7,27 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
+- [ ] yellow_onion: prop review stills (0 images) → docs/review/yellow_onion/
+- [ ] wooden_stool_02: prop review stills (0 images) → docs/review/wooden_stool_02/
+- [ ] wooden_ladder_02: prop review stills (0 images) → docs/review/wooden_ladder_02/
+- [ ] wooden_cutting_board: prop review stills (0 images) → docs/review/wooden_cutting_board/
+- [ ] wooden_candlestick: prop review stills (0 images) → docs/review/wooden_candlestick/
+- [ ] wooden_bucket_02: prop review stills (0 images) → docs/review/wooden_bucket_02/
+- [ ] wooden_bowl_02: prop review stills (0 images) → docs/review/wooden_bowl_02/
+- [ ] wooden_bookshelf_worn: prop review stills (0 images) → docs/review/wooden_bookshelf_worn/
+- [ ] wooden_axe_02: prop review stills (0 images) → docs/review/wooden_axe_02/
+- [ ] wicker_basket_02: prop review stills (0 images) → docs/review/wicker_basket_02/
+- [ ] wicker_basket_01: prop review stills (0 images) → docs/review/wicker_basket_01/
+- [ ] stone_fire_pit: prop review stills (0 images) → docs/review/stone_fire_pit/
+- [ ] small_wooden_table_01: prop review stills (0 images) → docs/review/small_wooden_table_01/
+- [ ] painted_wooden_chair_01: prop review stills (0 images) → docs/review/painted_wooden_chair_01/
+- [ ] painted_wooden_bench: prop review stills (0 images) → docs/review/painted_wooden_bench/
+- [ ] metal_jug: prop review stills (0 images) → docs/review/metal_jug/
+- [ ] lantern_chandelier_01: prop review stills (0 images) → docs/review/lantern_chandelier_01/
+- [ ] carved_wooden_plate: prop review stills (0 images) → docs/review/carved_wooden_plate/
+- [ ] brass_goblets: prop review stills (0 images) → docs/review/brass_goblets/
+- [ ] antique_estoc: prop review stills (0 images) → docs/review/antique_estoc/
+- [ ] wooden_crate_02: prop review stills (0 images) → docs/review/wooden_crate_02/
 - [ ] kite_shield: prop review stills (0 images) → docs/review/kite_shield/
 - [ ] wooden_broom: prop review stills (0 images) → docs/review/wooden_broom/
 - [ ] wooden_lantern_01: prop review stills (0 images) → docs/review/wooden_lantern_01/

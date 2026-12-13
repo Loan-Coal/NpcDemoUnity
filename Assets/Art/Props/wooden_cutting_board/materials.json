@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "slots": {
+    "wooden_cutting_board": {
+      "maps": {
+        "base": "Textures/wooden_cutting_board_diff_2k.png",
+        "normal": "Textures/wooden_cutting_board_nor_gl_2k.png",
+        "roughness": "Textures/wooden_cutting_board_rough_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.7954545021057129,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

@@ -1328,6 +1328,195 @@
       "source": "wooden_crate_01_2k.fbx",
       "licence": "personal-use",
       "redistributable": false
+    },
+    {
+      "id": "wooden_crate_02",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_crate_02/wooden_crate_02_2k.fbx",
+      "route": "generated",
+      "source": "wooden_crate_02_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "antique_estoc",
+      "kind": "prop",
+      "path": "Assets/Art/Props/antique_estoc/antique_estoc_2k.fbx",
+      "route": "generated",
+      "source": "antique_estoc_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "brass_goblets",
+      "kind": "prop",
+      "path": "Assets/Art/Props/brass_goblets/brass_goblets_2k.fbx",
+      "route": "generated",
+      "source": "brass_goblets_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "carved_wooden_plate",
+      "kind": "prop",
+      "path": "Assets/Art/Props/carved_wooden_plate/carved_wooden_plate_2k.fbx",
+      "route": "generated",
+      "source": "carved_wooden_plate_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "lantern_chandelier_01",
+      "kind": "prop",
+      "path": "Assets/Art/Props/lantern_chandelier_01/lantern_chandelier_01_2k.fbx",
+      "route": "generated",
+      "source": "lantern_chandelier_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "metal_jug",
+      "kind": "prop",
+      "path": "Assets/Art/Props/metal_jug/metal_jug_2k.fbx",
+      "route": "generated",
+      "source": "metal_jug_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "painted_wooden_bench",
+      "kind": "prop",
+      "path": "Assets/Art/Props/painted_wooden_bench/painted_wooden_bench_2k.fbx",
+      "route": "generated",
+      "source": "painted_wooden_bench_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "painted_wooden_chair_01",
+      "kind": "prop",
+      "path": "Assets/Art/Props/painted_wooden_chair_01/painted_wooden_chair_01_2k.fbx",
+      "route": "generated",
+      "source": "painted_wooden_chair_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "small_wooden_table_01",
+      "kind": "prop",
+      "path": "Assets/Art/Props/small_wooden_table_01/small_wooden_table_01_2k.fbx",
+      "route": "generated",
+      "source": "small_wooden_table_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "stone_fire_pit",
+      "kind": "prop",
+      "path": "Assets/Art/Props/stone_fire_pit/stone_fire_pit_2k.fbx",
+      "route": "generated",
+      "source": "stone_fire_pit_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wicker_basket_01",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wicker_basket_01/wicker_basket_01_2k.fbx",
+      "route": "generated",
+      "source": "wicker_basket_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wicker_basket_02",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wicker_basket_02/wicker_basket_02_2k.fbx",
+      "route": "generated",
+      "source": "wicker_basket_02_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_axe_02",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_axe_02/wooden_axe_02_2k.fbx",
+      "route": "generated",
+      "source": "wooden_axe_02_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_bookshelf_worn",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_bookshelf_worn/wooden_bookshelf_worn_2k.fbx",
+      "route": "generated",
+      "source": "wooden_bookshelf_worn_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_bowl_02",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_bowl_02/wooden_bowl_02_2k.fbx",
+      "route": "generated",
+      "source": "wooden_bowl_02_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_bucket_02",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_bucket_02/wooden_bucket_02_2k.fbx",
+      "route": "generated",
+      "source": "wooden_bucket_02_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_candlestick",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_candlestick/wooden_candlestick_2k.fbx",
+      "route": "generated",
+      "source": "wooden_candlestick_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_cutting_board",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_cutting_board/wooden_cutting_board_2k.fbx",
+      "route": "generated",
+      "source": "wooden_cutting_board_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_ladder_02",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_ladder_02/wooden_ladder_02_2k.fbx",
+      "route": "generated",
+      "source": "wooden_ladder_02_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "wooden_stool_02",
+      "kind": "prop",
+      "path": "Assets/Art/Props/wooden_stool_02/wooden_stool_02_2k.fbx",
+      "route": "generated",
+      "source": "wooden_stool_02_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "yellow_onion",
+      "kind": "prop",
+      "path": "Assets/Art/Props/yellow_onion/yellow_onion_2k.fbx",
+      "route": "generated",
+      "source": "yellow_onion_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
     }
   ]
 }
