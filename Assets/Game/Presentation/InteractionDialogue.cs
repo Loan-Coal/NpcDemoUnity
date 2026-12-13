@@ -21,6 +21,26 @@ namespace NpcDemo.Presentation
         /// <summary>The NPC the open dialogue belongs to; null before the first dialogue.</summary>
         public NpcMarker? CurrentNpc { get; private set; }
 
+        FaceDriver? _face;
+
+        /// <summary>Sets the expression of the NPC in the open dialogue; ignored when none is open.</summary>
+        public void SetFaceEmotion(string label)
+        {
+            if (_face != null) _face.SetEmotion(label);
+        }
+
+        void Update()
+        {
+            if (_face != null && (_panel == null || !_panel.IsOpen)) ReleaseFace();
+        }
+
+        void ReleaseFace()
+        {
+            _face!.Panel = null;
+            _face.ResetFace();
+            _face = null;
+        }
+
         void Awake() => _interactor = GetComponent<Interactor>();
         void OnEnable() => _interactor.InteractRequested += OnInteract;
         void OnDisable() => _interactor.InteractRequested -= OnInteract;
@@ -33,6 +53,9 @@ namespace NpcDemo.Presentation
             var transport = PlayableSceneWiring.CreateTransport(config);
             var fallback = FallbackLines.Load(FallbackLines.DataPath);
             CurrentNpc = marker;
+            if (_face != null) ReleaseFace();
+            _face = marker.transform.root.GetComponentInChildren<FaceDriver>(true);
+            if (_face != null) _face.Panel = _panel;
             _panel.Open(new DialogueSession(marker.NpcId, transport, fallback, config.PlayerId));
         }
 

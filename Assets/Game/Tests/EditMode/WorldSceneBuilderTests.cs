@@ -74,6 +74,27 @@ namespace NpcDemo.Tests.EditMode
         }
 
         [Test]
+        public void Every_Placed_Body_With_Dialogue_Blendshapes_Has_A_FaceDriver()
+        {
+            var layout = WorldLayout.Load(WorldLayout.LayoutPath);
+
+            WorldSceneBuilder.Populate(FreshScene(), layout);
+            var bodies = AllObjects(SceneManager.GetActiveScene())
+                .Select(go => go.GetComponent<NpcDemo.Presentation.NpcMarker>())
+                .Where(m => m != null)
+                .Select(m => m.transform.root)
+                .Distinct().ToArray();
+
+            var faced = bodies.Where(NpcDemo.Presentation.DialogueCamera.HasUsableBlendshapes).ToArray();
+            Assert.That(faced, Is.Not.Empty, "at least one placed body (Lira) has the dialogue blendshapes");
+            foreach (var body in faced)
+            {
+                Assert.That(body.GetComponentInChildren<NpcDemo.Presentation.FaceDriver>(true) != null, Is.True,
+                    $"{body.name} has the dialogue blendshapes and a FaceDriver");
+            }
+        }
+
+        [Test]
         public void Each_Room_Has_A_Spawn_And_Door_Triggers()
         {
             var layout = WorldLayout.Load(WorldLayout.LayoutPath);

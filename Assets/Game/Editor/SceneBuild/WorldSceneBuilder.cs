@@ -182,6 +182,7 @@ namespace NpcDemo.Editor.SceneBuild
                 animator.runtimeAnimatorController = controller;
                 var host = animator.gameObject;
                 host.AddComponent<NpcBody>();
+                if (DialogueCamera.HasUsableBlendshapes(body.transform)) body.AddComponent<FaceDriver>();
                 host.AddComponent<NpcMarker>().NpcId = entry.NpcId;
                 var trigger = host.AddComponent<CapsuleCollider>();
                 trigger.isTrigger = true;

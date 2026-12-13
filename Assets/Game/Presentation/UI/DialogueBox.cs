@@ -49,6 +49,7 @@ namespace NpcDemo.Presentation.UI
         bool _locked;
         bool _needFocus;
         bool _awaitingReply;
+        string? _syncedEmotion;
 
         public DialoguePanel Panel
         {
@@ -165,6 +166,7 @@ namespace NpcDemo.Presentation.UI
         void OnOpened(DialogueSession? session)
         {
             _session = session;
+            _syncedEmotion = null;
             _locked = false;
             _awaitingReply = false;
             _needFocus = true;
@@ -184,6 +186,7 @@ namespace NpcDemo.Presentation.UI
             _memories.style.display = _panel.BadgeVisible ? DisplayStyle.Flex : DisplayStyle.None;
             if (locked != _locked) OnLockChanged(locked);
             if (_awaitingReply && !locked) OnReplyArrived();
+            if (!locked) SyncEmotionToReply();
             if (_needFocus && !locked) TryFocus();
         }
 
@@ -202,9 +205,25 @@ namespace NpcDemo.Presentation.UI
             if (_session.LastEmotion != null)
             {
                 _emotion.ApplyDialogueEmotion(_session.LastEmotion);
-                _emotionLabel.text = _emotion.Label;
+                ShowEmotion();
             }
             _ = FetchRelationshipAsync(_session);
+        }
+
+        void SyncEmotionToReply()
+        {
+            var last = _session?.LastEmotion;
+            if (last == null || string.Equals(last, _syncedEmotion, StringComparison.OrdinalIgnoreCase)) return;
+            _syncedEmotion = last;
+            _emotion.ApplyDialogueEmotion(last);
+            ShowEmotion();
+        }
+
+        void ShowEmotion()
+        {
+            _emotionLabel.text = _emotion.Label;
+            var interaction = FindFirstObjectByType<InteractionDialogue>();
+            if (interaction != null) interaction.SetFaceEmotion(_emotion.Label);
         }
 
         void TryFocus()
@@ -220,7 +239,7 @@ namespace NpcDemo.Presentation.UI
             {
                 var (transport, _) = Connect();
                 await _emotion.OpenAsync(transport, session.NpcId);
-                if (session == _session) _emotionLabel.text = _emotion.Label;
+                if (session == _session) ShowEmotion();
             }
             catch (Exception e)
             {
