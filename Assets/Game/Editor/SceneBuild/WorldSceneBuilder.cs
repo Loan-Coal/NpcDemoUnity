@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using NpcDemo.Game;
 using NpcDemo.Presentation;
+using NpcDemo.Presentation.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -29,6 +30,7 @@ namespace NpcDemo.Editor.SceneBuild
         public const string PlayerName = "Player";
         private const string PlayerBodyName = "PlayerBody";
         public const string PanelName = "DialoguePanel";
+        public const string DialogueBoxName = "DialogueBox";
         private const string StartLocationId = "loc_tavern";
         private const string AnimatorControllerPath = "Assets/Game/Presentation/Resources/NpcAnimatorController.controller";
         private const float PlayerHeight = 1.8f;
@@ -85,6 +87,7 @@ namespace NpcDemo.Editor.SceneBuild
             var player = AddPlayer(scene, layout, panel);
             AddFollowCamera(scene, player, panel);
             AddDialogueView(scene, panel);
+            Root(scene, DialogueBoxName).AddComponent<DialogueBox>().Panel = panel;
             AddNpcBodies(scene, NpcBodyMap.Load(NpcBodyMap.DataPath));
         }
 

@@ -133,12 +133,15 @@ namespace NpcDemo.Tests.PlayMode
 
         sealed class RecordingSender : IHttpSender
         {
+            const string EmptyOk = "{\"success\":true,\"data\":{}}";
             readonly string _body;
             public string LastBody = "";
             public RecordingSender(string body) { _body = body; }
             public Task<(int, string)> SendAsync(string method, string url, string jsonBody,
                 IReadOnlyDictionary<string, string> headers, int timeoutSeconds, CancellationToken ct)
             {
+                if (!(method == "POST" && url.EndsWith("/v1/dialogue")))
+                    return Task.FromResult((200, EmptyOk));
                 LastBody = jsonBody ?? "";
                 return Task.FromResult((200, _body));
             }

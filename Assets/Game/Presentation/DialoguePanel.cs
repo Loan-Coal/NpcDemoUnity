@@ -24,6 +24,9 @@ namespace NpcDemo.Presentation
         Coroutine? _revealCoroutine;
         Coroutine? _badgeCoroutine;
 
+        /// <summary>The bound session; null before the first <see cref="Open"/>.</summary>
+        public DialogueSession? Session => _session;
+
         /// <summary>True while the panel is open.</summary>
         public bool IsOpen { get; private set; }
 

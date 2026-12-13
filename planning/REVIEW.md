@@ -7,6 +7,7 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
+- [ ] G7.10: the dialogue box over Lira's face: `open` (empty field, dashes until the engine answers), `thinking` (the "…" while waiting, field locked) and `reply` (the reply with emotion, standing, trust, fear and affection). Questionable: the text field is still the theme's white and the stats are plain labels → docs/review/G7.10/
 - [ ] G7.7: Lira's face driver — one still per non-neutral emotion (`emotion_*`) and one mid-reveal (`mid_reveal`, mouth shape while the reply types at 12 chars/s) → docs/review/G7.7/ → owner 2026-12-12: redo: frame the face close up; it is tiny in the stills and most emotions look the same
 - [ ] G7.2b: 5 body NPCs placed at their locations (capsule placeholders for 4; lira_fence FBX for lira); check each NPC is in the right room → docs/review/G7.2b/ → owner 2026-12-09: rejected, 4 of 5 NPCs render as grey capsules because only lira_fence has a promoted body → redo: real bodies for mira_innkeeper, aldric_merchant, captain_sorn and old_henryk, then re-render; owner chose to wait for real bodies, no stand-ins, G7.2b reopened with Deps A5.1
 - [ ] G7.5: the player facing Lira in the built Thornfield scene after walking up and pressing E; check the framing and that Lira stands in her room → docs/review/G7.5/ → owner 2026-12-12: redo: frame Lira larger and centred, with both feet in the picture
