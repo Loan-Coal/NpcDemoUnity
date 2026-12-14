@@ -314,6 +314,81 @@ namespace NpcDemo.Tests.EditMode
             }
         }
 
+        // ── 8. L6.4: LOD0-only triangle count for vegetation ──────────────────────
+
+        [Test]
+        public void Vegetation_With_Lods_Counts_Only_Lod0_Meshes()
+        {
+            var root = MakeLodModel(3000, 2000, 1500);
+            try
+            {
+                Assert.That(EnvironmentImportCheck.CountTriangles(root, AssetKind.Vegetation), Is.EqualTo(3000),
+                    "a vegetation model with LODs counts only the *_LOD0 meshes");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void Other_Kinds_Count_Every_Mesh_Even_When_Named_Lod()
+        {
+            var root = MakeLodModel(3000, 2000, 1500);
+            try
+            {
+                foreach (var kind in new[] { AssetKind.Modular, AssetKind.Prop, AssetKind.Ground })
+                    Assert.That(EnvironmentImportCheck.CountTriangles(root, kind), Is.EqualTo(6500),
+                        $"{kind} counts every mesh as before");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void Vegetation_Without_Lods_Counts_Every_Mesh()
+        {
+            var root = new GameObject("plain_tree");
+            try
+            {
+                AddMeshChild(root, "trunk", 1200);
+                AddMeshChild(root, "crown", 800);
+                Assert.That(EnvironmentImportCheck.CountTriangles(root, AssetKind.Vegetation), Is.EqualTo(2000));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void Vegetation_Limit_Stays_5000()
+        {
+            Assert.That(EnvironmentImportCheck.TriangleBudgets[AssetKind.Vegetation], Is.EqualTo(5000));
+            var root = MakeLodModel(5001, 100);
+            try
+            {
+                Assert.That(EnvironmentImportCheck.CountTriangles(root, AssetKind.Vegetation), Is.EqualTo(5001),
+                    "LOD0 alone over the limit is still counted in full");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        static GameObject MakeLodModel(params int[] trianglesPerLod)
+        {
+            var root = new GameObject("tree");
+            for (var i = 0; i < trianglesPerLod.Length; i++)
+                AddMeshChild(root, $"tree_LOD{i}", trianglesPerLod[i]);
+            return root;
+        }
+
+        static void AddMeshChild(GameObject parent, string name, int triangles)
+        {
+            var child = new GameObject(name);
+            child.transform.SetParent(parent.transform, false);
+            var mesh = new Mesh { name = name };
+            mesh.vertices = new[] { Vector3.zero, Vector3.right, Vector3.up };
+            mesh.uv = new[] { Vector2.zero, Vector2.right, Vector2.up };
+            var idx = new int[triangles * 3];
+            for (var i = 0; i < triangles; i++) { idx[i * 3] = 0; idx[i * 3 + 1] = 1; idx[i * 3 + 2] = 2; }
+            mesh.triangles = idx;
+            child.AddComponent<MeshFilter>().sharedMesh = mesh;
+            child.AddComponent<MeshRenderer>();
+        }
+
         // ── Helpers ───────────────────────────────────────────────────────────
 
         static string BuildSignature(GalleryData data)

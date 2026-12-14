@@ -85,8 +85,8 @@ namespace NpcDemo.Editor
                 if (mesh == null) continue;
                 if (!mesh.HasVertexAttribute(VertexAttribute.TexCoord0))
                     result.Errors.Add($"mesh '{mesh.name}' has no UV0 channel");
-                result.Triangles += mesh.triangles.Length / 3;
             }
+            result.Triangles = CountTriangles(go, kind);
 
             // 5. Triangle budget
             var budget = TriangleBudgets[kind];
@@ -102,6 +102,19 @@ namespace NpcDemo.Editor
 
             result.Ok = result.Errors.Count == 0;
             return result;
+        }
+
+        /// <summary>Triangles counted against the budget; for Vegetation with LODs, only the *_LOD0 meshes.</summary>
+        public static int CountTriangles(GameObject go, AssetKind kind)
+        {
+            var meshes = go.GetComponentsInChildren<MeshFilter>(true).Where(mf => mf.sharedMesh != null).ToList();
+            if (kind == AssetKind.Vegetation)
+            {
+                var lod0 = meshes.Where(mf => mf.name.EndsWith("_LOD0", StringComparison.OrdinalIgnoreCase)
+                                           || mf.sharedMesh.name.EndsWith("_LOD0", StringComparison.OrdinalIgnoreCase)).ToList();
+                if (lod0.Count > 0) meshes = lod0;
+            }
+            return meshes.Sum(mf => mf.sharedMesh.triangles.Length / 3);
         }
 
         // --- helpers ---

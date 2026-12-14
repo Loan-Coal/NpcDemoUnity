@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "slots": {
+    "fern_02": {
+      "maps": {
+        "base": "Textures/fern_02_diff_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.4000000059604645,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

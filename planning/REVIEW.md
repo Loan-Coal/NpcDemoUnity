@@ -7,6 +7,13 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
+- [ ] boulder_01: prop review stills (0 images) → docs/review/boulder_01/
+- [ ] celandine_01: vegetation review stills (0 images) → docs/review/celandine_01/
+- [ ] dandelion_01: vegetation review stills (0 images) → docs/review/dandelion_01/
+- [ ] nettle_plant: vegetation review stills (0 images) → docs/review/nettle_plant/
+- [ ] grass_medium_01: vegetation review stills (0 images) → docs/review/grass_medium_01/
+- [ ] dead_tree_trunk_02: vegetation review stills (0 images) → docs/review/dead_tree_trunk_02/
+- [ ] fern_02: vegetation review stills (0 images) → docs/review/fern_02/
 - [ ] large_castle_door: hinged review stills (11 images) → docs/review/large_castle_door/
 - [ ] yellow_onion: prop review stills (0 images) → docs/review/yellow_onion/
 - [ ] wooden_stool_02: prop review stills (0 images) → docs/review/wooden_stool_02/

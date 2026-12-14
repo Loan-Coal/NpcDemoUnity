@@ -178,3 +178,10 @@ Every asset in `Assets/Art/` has exactly one row. `demo-asset-checks` fails an a
 | wooden_ladder_02 | Assets/Art/Props/wooden_ladder_02/wooden_ladder_02_2k.fbx | generated | wooden_ladder_02_2k.fbx | personal-use | no | — |
 | wooden_stool_02 | Assets/Art/Props/wooden_stool_02/wooden_stool_02_2k.fbx | generated | wooden_stool_02_2k.fbx | personal-use | no | — |
 | yellow_onion | Assets/Art/Props/yellow_onion/yellow_onion_2k.fbx | generated | yellow_onion_2k.fbx | personal-use | no | — |
+| fern_02 | Assets/Art/Vegetation/fern_02/fern_02_2k.fbx | generated | fern_02_2k.fbx | personal-use | no | — |
+| dead_tree_trunk_02 | Assets/Art/Vegetation/dead_tree_trunk_02/dead_tree_trunk_02_2k.fbx | generated | dead_tree_trunk_02_2k.fbx | personal-use | no | — |
+| grass_medium_01 | Assets/Art/Vegetation/grass_medium_01/grass_medium_01_2k.fbx | generated | grass_medium_01_2k.fbx | personal-use | no | — |
+| nettle_plant | Assets/Art/Vegetation/nettle_plant/nettle_plant_2k.fbx | generated | nettle_plant_2k.fbx | personal-use | no | — |
+| dandelion_01 | Assets/Art/Vegetation/dandelion_01/dandelion_01_2k.fbx | generated | dandelion_01_2k.fbx | personal-use | no | — |
+| celandine_01 | Assets/Art/Vegetation/celandine_01/celandine_01_2k.fbx | generated | celandine_01_2k.fbx | personal-use | no | — |
+| boulder_01 | Assets/Art/Props/boulder_01/boulder_01_2k.fbx | generated | boulder_01_2k.fbx | personal-use | no | — |

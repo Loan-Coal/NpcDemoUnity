@@ -1526,6 +1526,69 @@
       "source": "large_castle_door_2k.fbx",
       "licence": "personal-use",
       "redistributable": false
+    },
+    {
+      "id": "fern_02",
+      "kind": "vegetation",
+      "path": "Assets/Art/Vegetation/fern_02/fern_02_2k.fbx",
+      "route": "generated",
+      "source": "fern_02_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "dead_tree_trunk_02",
+      "kind": "vegetation",
+      "path": "Assets/Art/Vegetation/dead_tree_trunk_02/dead_tree_trunk_02_2k.fbx",
+      "route": "generated",
+      "source": "dead_tree_trunk_02_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "grass_medium_01",
+      "kind": "vegetation",
+      "path": "Assets/Art/Vegetation/grass_medium_01/grass_medium_01_2k.fbx",
+      "route": "generated",
+      "source": "grass_medium_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "nettle_plant",
+      "kind": "vegetation",
+      "path": "Assets/Art/Vegetation/nettle_plant/nettle_plant_2k.fbx",
+      "route": "generated",
+      "source": "nettle_plant_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "dandelion_01",
+      "kind": "vegetation",
+      "path": "Assets/Art/Vegetation/dandelion_01/dandelion_01_2k.fbx",
+      "route": "generated",
+      "source": "dandelion_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "celandine_01",
+      "kind": "vegetation",
+      "path": "Assets/Art/Vegetation/celandine_01/celandine_01_2k.fbx",
+      "route": "generated",
+      "source": "celandine_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "boulder_01",
+      "kind": "prop",
+      "path": "Assets/Art/Props/boulder_01/boulder_01_2k.fbx",
+      "route": "generated",
+      "source": "boulder_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
     }
   ]
 }
