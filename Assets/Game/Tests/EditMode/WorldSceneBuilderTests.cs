@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using NpcDemo.Editor.SceneBuild;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -152,6 +153,42 @@ namespace NpcDemo.Tests.EditMode
             if (c == null) return null;
             var prop = c.GetType().GetProperty("text");
             return prop != null && prop.PropertyType == typeof(string) ? (string)prop.GetValue(c) : null;
+        }
+
+        private static readonly string[] SliceIds =
+        {
+            "mkv_corner_exterior_brick", "mkv_corner_exterior_wood", "mkv_corner_interior_small", "mkv_floor_brick",
+            "mkv_roof_2x4_roundtile", "mkv_roof_front_brick4", "mkv_wall_plaster_door_flat",
+            "mkv_wall_plaster_straight", "mkv_wall_plaster_straight_base", "mkv_wall_plaster_window_thin_round",
+            "mkv_wall_plaster_window_wide_flat",
+            "wine_barrel_01", "wooden_crate_01", "wooden_bucket_01", "wooden_lantern_01", "wooden_broom",
+            "cobblestone_floor_05", "leafy_grass", "dirt_floor",
+            "quiver_tree_01", "quiver_tree_02", "shrub_01", "shrub_02",
+            "lira_fence", "mira_innkeeper",
+        };
+
+        [Test]
+        public void Village_Slice_Places_Every_Slice_Asset()
+        {
+            var layout = WorldLayout.Load(WorldLayout.LayoutPath);
+            var gallery = GalleryData.Load(GalleryData.GalleryDataPath);
+
+            WorldSceneBuilder.Populate(FreshScene(), layout);
+            var room = SceneManager.GetActiveScene().GetRootGameObjects().Single(g => g.name == "village_slice");
+            var sourcePaths = room.GetComponentsInChildren<Transform>(true)
+                .Select(t => PrefabUtility.GetCorrespondingObjectFromOriginalSource(t.gameObject))
+                .Where(src => src != null)
+                .Select(AssetDatabase.GetAssetPath)
+                .ToArray();
+
+            Assert.That(SliceIds, Has.Length.EqualTo(25));
+            foreach (var id in SliceIds)
+            {
+                var entry = gallery.entries.SingleOrDefault(e => e.id == id);
+                Assert.That(entry, Is.Not.Null, $"art_gallery.json has an entry for slice id {id}");
+                Assert.That(sourcePaths, Contains.Item(entry.path),
+                    $"village_slice holds an instance of {id} loaded from {entry.path}");
+            }
         }
 
         [Test]

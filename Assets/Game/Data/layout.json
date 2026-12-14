@@ -151,6 +151,42 @@
                     "position": { "x": -10, "y": 1, "z": -20 },
                     "size": { "x": 1, "y": 3, "z": 2 }
                 }
+            ],
+            "placements": [
+                { "assetId": "cobblestone_floor_05", "position": { "x": -1, "y": 0.02, "z": -2 }, "rotationY": 0 },
+                { "assetId": "leafy_grass", "position": { "x": -1, "y": 0.01, "z": 8 }, "rotationY": 0 },
+                { "assetId": "dirt_floor", "position": { "x": 6.5, "y": 0.015, "z": 5 }, "rotationY": 0 },
+                { "assetId": "mkv_wall_plaster_window_wide_flat", "position": { "x": -1, "y": 0, "z": 1 }, "rotationY": 0 },
+                { "assetId": "mkv_wall_plaster_door_flat", "position": { "x": 1, "y": 0, "z": 1 }, "rotationY": 0 },
+                { "assetId": "mkv_wall_plaster_straight", "position": { "x": -1, "y": 0, "z": 5 }, "rotationY": 180 },
+                { "assetId": "mkv_wall_plaster_straight_base", "position": { "x": 1, "y": 0, "z": 5 }, "rotationY": 180 },
+                { "assetId": "mkv_wall_plaster_window_thin_round", "position": { "x": -2, "y": 0, "z": 2 }, "rotationY": 90 },
+                { "assetId": "mkv_wall_plaster_straight_base", "position": { "x": -2, "y": 0, "z": 4 }, "rotationY": 90 },
+                { "assetId": "mkv_wall_plaster_straight", "position": { "x": 2, "y": 0, "z": 2 }, "rotationY": -90 },
+                { "assetId": "mkv_wall_plaster_straight_base", "position": { "x": 2, "y": 0, "z": 4 }, "rotationY": -90 },
+                { "assetId": "mkv_corner_exterior_brick", "position": { "x": -2, "y": 0, "z": 1 }, "rotationY": 0 },
+                { "assetId": "mkv_corner_exterior_brick", "position": { "x": 2, "y": 0, "z": 1 }, "rotationY": 0 },
+                { "assetId": "mkv_corner_exterior_wood", "position": { "x": -2, "y": 0, "z": 5 }, "rotationY": 0 },
+                { "assetId": "mkv_corner_exterior_wood", "position": { "x": 2, "y": 0, "z": 5 }, "rotationY": 0 },
+                { "assetId": "mkv_corner_interior_small", "position": { "x": 2, "y": 0, "z": 5 }, "rotationY": 180 },
+                { "assetId": "mkv_floor_brick", "position": { "x": -1, "y": 0.04, "z": 2 }, "rotationY": 0 },
+                { "assetId": "mkv_floor_brick", "position": { "x": -1, "y": 0.04, "z": 4 }, "rotationY": 0 },
+                { "assetId": "mkv_floor_brick", "position": { "x": 1, "y": 0.04, "z": 2 }, "rotationY": 0 },
+                { "assetId": "mkv_floor_brick", "position": { "x": 1, "y": 0.04, "z": 4 }, "rotationY": 0 },
+                { "assetId": "mkv_roof_2x4_roundtile", "position": { "x": 0, "y": 3, "z": 3 }, "rotationY": 0 },
+                { "assetId": "mkv_roof_front_brick4", "position": { "x": 0, "y": 3, "z": 1 }, "rotationY": 0 },
+                { "assetId": "mkv_roof_front_brick4", "position": { "x": 0, "y": 3, "z": 5 }, "rotationY": 180 },
+                { "assetId": "wine_barrel_01", "position": { "x": 3, "y": 0, "z": 0.5 }, "rotationY": 0 },
+                { "assetId": "wooden_crate_01", "position": { "x": 3.6, "y": 0, "z": 1.4 }, "rotationY": 20 },
+                { "assetId": "wooden_lantern_01", "position": { "x": 3.6, "y": 0.35, "z": 1.4 }, "rotationY": 0 },
+                { "assetId": "wooden_bucket_01", "position": { "x": -4.8, "y": 0, "z": 0.4 }, "rotationY": 0 },
+                { "assetId": "wooden_broom", "position": { "x": -4.3, "y": 0, "z": 0.7 }, "rotationY": 15 },
+                { "assetId": "quiver_tree_01", "position": { "x": 4.5, "y": 0, "z": 4.5 }, "rotationY": 0 },
+                { "assetId": "quiver_tree_02", "position": { "x": -5.2, "y": 0, "z": 4.5 }, "rotationY": 0 },
+                { "assetId": "shrub_01", "position": { "x": -4.9, "y": 0, "z": 1.8 }, "rotationY": 0 },
+                { "assetId": "shrub_02", "position": { "x": 3.8, "y": 0, "z": 3 }, "rotationY": 0 },
+                { "assetId": "lira_fence", "position": { "x": -1.2, "y": 0, "z": -2 }, "rotationY": 90 },
+                { "assetId": "mira_innkeeper", "position": { "x": -0.2, "y": 0, "z": -2 }, "rotationY": -90 }
             ]
         }
     ]

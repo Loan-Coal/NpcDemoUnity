@@ -52,6 +52,23 @@ namespace NpcDemo.Editor.SceneBuild
 
             /// <summary>The door trigger volumes leading out of the room.</summary>
             public List<Door> doors = new();
+
+            /// <summary>Gallery assets placed in the room, positions relative to the room centre.</summary>
+            public List<Placement> placements = new();
+        }
+
+        /// <summary>One art asset from <c>art_gallery.json</c> placed in a room.</summary>
+        [Serializable]
+        public sealed class Placement
+        {
+            /// <summary>Id of the gallery entry to instantiate.</summary>
+            public string assetId;
+
+            /// <summary>Position relative to the room centre.</summary>
+            public Vector3 position;
+
+            /// <summary>Rotation about the vertical axis, in degrees.</summary>
+            public float rotationY;
         }
 
         /// <summary>A trigger volume linking two locations; the player crosses it to travel.</summary>

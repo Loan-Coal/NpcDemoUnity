@@ -227,6 +227,26 @@ namespace NpcDemo.Editor.SceneBuild
             {
                 AddDoor(room.transform, door, DisplayName(layout, door.to));
             }
+            AddPlacements(room.transform, loc);
+        }
+
+        private static void AddPlacements(Transform room, WorldLayout.Location loc)
+        {
+            if (loc.placements == null || loc.placements.Count == 0) return;
+            var gallery = GalleryData.Load(GalleryData.GalleryDataPath);
+            for (var i = 0; i < loc.placements.Count; i++)
+            {
+                var placement = loc.placements[i];
+                var entry = gallery.entries.SingleOrDefault(e => e.id == placement.assetId)
+                    ?? throw new InvalidOperationException(
+                        $"WorldSceneBuilder: placement {i} in {loc.id} names '{placement.assetId}', not in art_gallery.json");
+                var asset = AssetDatabase.LoadAssetAtPath<GameObject>(entry.path)
+                    ?? throw new InvalidOperationException(
+                        $"WorldSceneBuilder: gallery asset '{entry.id}' has no prefab at {entry.path}");
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, room);
+                instance.name = $"{entry.id}_{i:D3}";
+                instance.transform.SetLocalPositionAndRotation(placement.position, Quaternion.Euler(0f, placement.rotationY, 0f));
+            }
         }
 
         private static void AddFloor(Transform room, WorldLayout.Location loc)

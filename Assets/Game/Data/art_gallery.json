@@ -55,6 +55,15 @@
       "redistributable": false
     },
     {
+      "id": "mkv_corner_exterior_brick",
+      "kind": "modular",
+      "path": "Assets/Art/Modular/mkv_corner_exterior_brick/realified.fbx",
+      "route": "generated",
+      "source": "Corner_Exterior_Brick.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
       "id": "mkv_corner_exterior_wood",
       "kind": "modular",
       "path": "Assets/Art/Modular/mkv_corner_exterior_wood/realified.fbx",
