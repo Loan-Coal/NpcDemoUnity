@@ -18,6 +18,15 @@ namespace NpcDemo.Presentation.UI
         public const string Card      = "npc-card";
         public const string CardImage = "npc-card__image";
         public const string CardName  = "npc-card__name";
+        public const string Dialogue = "npc-dialogue";
+        public const string DialogueHeader = "npc-dialogue__header";
+        public const string DialogueName = "npc-dialogue__name";
+        public const string DialogueReply = "npc-dialogue__reply";
+        public const string DialogueStats = "npc-dialogue__stats";
+        public const string DialogueStat = "npc-dialogue__stat";
+        public const string DialogueError = "npc-dialogue__error";
+        public const string DialogueRow = "npc-dialogue__row";
+        public const string DialogueInput = "npc-dialogue__input";
         public const string Focused   = "is-focused";
 
         // Resource paths (under Assets/Game/Presentation/UI/Resources).

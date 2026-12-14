@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "slots": {
+    "small_wooden_table_01": {
+      "maps": {
+        "base": "Textures/small_wooden_table_01_diff_2k.jpg",
+        "normal": "Textures/small_wooden_table_01_nor_gl_2k.exr",
+        "roughness": "Textures/small_wooden_table_01_rough_2k.jpg",
+        "metallic": "Textures/small_wooden_table_01_metal_2k.exr"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

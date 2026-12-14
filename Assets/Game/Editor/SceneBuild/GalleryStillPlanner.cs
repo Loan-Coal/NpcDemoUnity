@@ -14,6 +14,11 @@ namespace NpcDemo.Editor.SceneBuild
     {
         public const int OverviewWidth = 2560, OverviewHeight = 720;
         public const int DetailWidth = 1920, DetailHeight = 1080;
+
+        /// <summary>Modular pieces per overview page: more in one frame and their labels are too small to read.</summary>
+        public const int ModularPageSize = 8;
+
+        /// <summary>Three-quarter close-ups per overview page.</summary>
         const int ModularGroups = 3;
         const float FlatShare = 0.25f;
         const float PatchWidth = 2.5f, PatchDepth = 1.4f, PatchPitch = 50f;
@@ -28,22 +33,43 @@ namespace NpcDemo.Editor.SceneBuild
             "mkv_wall_plaster_window_wide_flat", "mkv_wall_plaster_window_thin_round", "mkv_corner_interior_small",
         };
 
+        /// <summary>Corner pieces modelled with their two outer walls towards -X and -Z, unlike the rest of the kit (+Z).</summary>
+        static readonly string[] BackFacingCornerIds =
+        {
+            "mkv_overhang_plaster_corner", "mkv_overhang_plaster_corner_front",
+            "mkv_overhang_unevenbrick_corner", "mkv_overhang_unevenbrick_corner_front",
+        };
+
+        /// <summary>The turn about Y that brings those two walls to +Z and -X, the sides the three-quarter camera sees.</summary>
+        const float CornerTurn = 90f;
+
         /// <summary>
-        /// Modular pieces from the exterior at a three-quarter angle: the row (mirrored so it still reads in data
-        /// order from the left), three groups of upright pieces (the overview is straight on, the details three-quarter), one raised still per flat piece (the floor), and
+        /// Modular pieces from the exterior, in pages of <see cref="ModularPageSize"/> so every label stays readable
+        /// however many pieces there are. Each page is a straight-on overview (<c>modular_gallery</c>,
+        /// <c>modular_gallery_2</c>, ...; the row is mirrored so it reads in data order from the left) plus three
+        /// three-quarter groups of its upright pieces. Then one raised still per flat piece (the floors), and
         /// <c>modular_interior</c> from behind.
         /// </summary>
         public static List<GalleryStill> Modular(Scene scene, GalleryData data)
         {
             var plan = new Plan(scene, data);
+            plan.Turn(BackFacingCornerIds, CornerTurn);
             plan.MirrorRow();
+            plan.AlignFronts();
             var yaw = ExteriorYaw - ThreeQuarterYaw;
-            plan.Add("modular_gallery", OverviewWidth, OverviewHeight, plan.Roots, labels: true, yaw: ExteriorYaw);
-            var upright = plan.Roots.Where(r => !plan.IsFlat(r)).ToList();
-            var n = 1;
-            foreach (var group in Partition(upright, ModularGroups))
-                plan.Add("modular_group_" + n++, DetailWidth, DetailHeight, group, labels: true, yaw: yaw);
-            foreach (var flat in plan.Roots.Where(plan.IsFlat))
+            // Measure every page before the first still: adding a still hides the other pieces, and a hidden piece has no bounds.
+            var flats = plan.Roots.Where(plan.IsFlat).ToList();
+            var pages = Pages(plan.Roots, ModularPageSize);
+            var groups = pages.Select(p => Partition(p.Where(r => !flats.Contains(r)).ToList(), ModularGroups)).ToList();
+            var groupNumber = 1;
+            for (var i = 0; i < pages.Count; i++)
+            {
+                var name = i == 0 ? "modular_gallery" : "modular_gallery_" + (i + 1);
+                plan.Add(name, OverviewWidth, OverviewHeight, pages[i], labels: true, yaw: ExteriorYaw);
+                foreach (var group in groups[i])
+                    plan.Add("modular_group_" + groupNumber++, DetailWidth, DetailHeight, group, labels: true, yaw: yaw);
+            }
+            foreach (var flat in flats)
                 plan.Add("modular_close_" + plan.IdOf(flat), DetailWidth, DetailHeight, new[] { flat }, labels: true, yaw: yaw);
             var interior = plan.Roots.Where(r => InteriorIds.Contains(plan.IdOf(r))).ToList();
             plan.Add("modular_interior", DetailWidth, DetailHeight, interior, labels: true, yaw: ThreeQuarterYaw);
@@ -94,6 +120,11 @@ namespace NpcDemo.Editor.SceneBuild
                 plan.Add(prefix + n++, DetailWidth, DetailHeight, group, labels: true);
             return plan.Stills;
         }
+
+        /// <summary>Splits the row into contiguous pages of <paramref name="size"/> entries; the last holds the rest.</summary>
+        public static List<List<GameObject>> Pages(IReadOnlyList<GameObject> row, int size) =>
+            Enumerable.Range(0, (row.Count + size - 1) / size)
+                .Select(p => row.Skip(p * size).Take(size).ToList()).ToList();
 
         /// <summary>Splits the row into contiguous groups of about equal width.</summary>
         public static List<List<GameObject>> Partition(IReadOnlyList<GameObject> row, int groups)
@@ -184,6 +215,22 @@ namespace NpcDemo.Editor.SceneBuild
                     var shift = 2f * (centre - spans[i].center.x);
                     Roots[i].transform.position += Vector3.right * shift;
                 }
+            }
+
+            /// <summary>Turns the pieces with these ids about the vertical axis through their own middle.</summary>
+            public void Turn(IReadOnlyCollection<string> ids, float degrees)
+            {
+                foreach (var root in Roots.Where(r => ids.Contains(IdOf(r))))
+                    if (GalleryRowLayout.TryGetBounds(root, out var b))
+                        root.transform.RotateAround(b.center, Vector3.up, degrees);
+            }
+
+            /// <summary>Puts every piece's +Z face on one line, so the labels in front of it sit under their own piece.</summary>
+            public void AlignFronts()
+            {
+                foreach (var root in Roots)
+                    if (GalleryRowLayout.TryGetBounds(root, out var b))
+                        root.transform.position += Vector3.back * b.max.z;
             }
 
             void ShowOnly(IReadOnlyList<GameObject> group)

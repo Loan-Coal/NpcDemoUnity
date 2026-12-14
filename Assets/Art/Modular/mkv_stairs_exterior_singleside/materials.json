@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "slots": {
+    "AL_MI_Brick": {
+      "maps": {
+        "base": "Textures/Bricks089_2K-JPG_Color.jpg",
+        "normal": "Textures/Bricks089_2K-JPG_NormalGL.jpg",
+        "roughness": "Textures/Bricks089_2K-JPG_Roughness.jpg"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

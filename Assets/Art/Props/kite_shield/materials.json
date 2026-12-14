@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "slots": {
+    "kite_shield_body": {
+      "maps": {
+        "base": "Textures/kite_shield_body_diff_2k.png",
+        "normal": "Textures/kite_shield_body_nor_gl_2k.png",
+        "roughness": "Textures/kite_shield_body_rough_2k.png",
+        "metallic": "Textures/kite_shield_body_metal_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.4000000059604645,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "kite_shield_clamps_and_trim": {
+      "maps": {
+        "base": "Textures/kite_shield_clamps_trim_diff_2k.png",
+        "normal": "Textures/kite_shield_clamps_trim_nor_gl_2k.png",
+        "roughness": "Textures/kite_shield_clamps_trim_rough_2k.png",
+        "metallic": "Textures/kite_shield_clamps_trim_metal_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

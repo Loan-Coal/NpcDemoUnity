@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "slots": {
+    "metal_jug": {
+      "maps": {
+        "base": "Textures/metal_jug_diff_2k.png",
+        "normal": "Textures/metal_jug_nor_gl_2k.png",
+        "roughness": "Textures/metal_jug_rough_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

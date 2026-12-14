@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "slots": {
+    "round_wooden_table_02": {
+      "maps": {
+        "base": "Textures/round_wooden_table_02_diff_2k.jpg",
+        "normal": "Textures/round_wooden_table_02_nor_gl_2k.exr",
+        "roughness": "Textures/round_wooden_table_02_rough_2k.png",
+        "metallic": "Textures/round_wooden_table_02_metal_2k.exr"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

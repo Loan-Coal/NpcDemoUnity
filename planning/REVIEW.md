@@ -7,6 +7,49 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
+- [ ] boulder_01: prop review stills (0 images) → docs/review/boulder_01/
+- [ ] celandine_01: vegetation review stills (0 images) → docs/review/celandine_01/
+- [ ] dandelion_01: vegetation review stills (0 images) → docs/review/dandelion_01/
+- [ ] nettle_plant: vegetation review stills (0 images) → docs/review/nettle_plant/
+- [ ] grass_medium_01: vegetation review stills (0 images) → docs/review/grass_medium_01/
+- [ ] dead_tree_trunk_02: vegetation review stills (0 images) → docs/review/dead_tree_trunk_02/
+- [ ] fern_02: vegetation review stills (0 images) → docs/review/fern_02/
+- [ ] large_castle_door: hinged review stills (11 images) → docs/review/large_castle_door/
+- [ ] yellow_onion: prop review stills (0 images) → docs/review/yellow_onion/
+- [ ] wooden_stool_02: prop review stills (0 images) → docs/review/wooden_stool_02/
+- [ ] wooden_ladder_02: prop review stills (0 images) → docs/review/wooden_ladder_02/
+- [ ] wooden_cutting_board: prop review stills (0 images) → docs/review/wooden_cutting_board/
+- [ ] wooden_candlestick: prop review stills (0 images) → docs/review/wooden_candlestick/
+- [ ] wooden_bucket_02: prop review stills (0 images) → docs/review/wooden_bucket_02/
+- [ ] wooden_bowl_02: prop review stills (0 images) → docs/review/wooden_bowl_02/
+- [ ] wooden_bookshelf_worn: prop review stills (0 images) → docs/review/wooden_bookshelf_worn/
+- [ ] wooden_axe_02: prop review stills (0 images) → docs/review/wooden_axe_02/
+- [ ] wicker_basket_02: prop review stills (0 images) → docs/review/wicker_basket_02/
+- [ ] wicker_basket_01: prop review stills (0 images) → docs/review/wicker_basket_01/
+- [ ] stone_fire_pit: prop review stills (0 images) → docs/review/stone_fire_pit/
+- [ ] small_wooden_table_01: prop review stills (0 images) → docs/review/small_wooden_table_01/
+- [ ] painted_wooden_chair_01: prop review stills (0 images) → docs/review/painted_wooden_chair_01/
+- [ ] painted_wooden_bench: prop review stills (0 images) → docs/review/painted_wooden_bench/
+- [ ] metal_jug: prop review stills (0 images) → docs/review/metal_jug/
+- [ ] lantern_chandelier_01: prop review stills (0 images) → docs/review/lantern_chandelier_01/
+- [ ] carved_wooden_plate: prop review stills (0 images) → docs/review/carved_wooden_plate/
+- [ ] brass_goblets: prop review stills (0 images) → docs/review/brass_goblets/
+- [ ] antique_estoc: prop review stills (0 images) → docs/review/antique_estoc/
+- [ ] wooden_crate_02: prop review stills (0 images) → docs/review/wooden_crate_02/
+- [ ] kite_shield: prop review stills (0 images) → docs/review/kite_shield/
+- [ ] wooden_broom: prop review stills (0 images) → docs/review/wooden_broom/
+- [ ] wooden_lantern_01: prop review stills (0 images) → docs/review/wooden_lantern_01/
+- [ ] wooden_bucket_01: prop review stills (0 images) → docs/review/wooden_bucket_01/
+- [ ] wooden_crate_01: prop review stills (0 images) → docs/review/wooden_crate_01/
+- [ ] wooden_stool_01: prop review stills (0 images) → docs/review/wooden_stool_01/
+- [ ] round_wooden_table_02: prop review stills (0 images) → docs/review/round_wooden_table_02/
+- [ ] wine_barrel_01: prop review stills (0 images) → docs/review/wine_barrel_01/
+- [ ] prop_wagon: vehicle review stills (11 images) → docs/review/prop_wagon/
+- [ ] G7.11: Lira's face moves in the built game from the dialogue view: `mid_reply` (mouth shape while her reply reveals) and `happy` (the happy expression after a happy reply) → docs/review/G7.11/mid_reply.png, docs/review/G7.11/happy.png
+- [ ] G2.5: walking between rooms: `tavern_doors` (the tavern at the start, doors with panels and signs) and `market_arrival` (arriving in the market square with the arrival line on screen) → docs/review/G2.5/
+- [ ] sera_barmaid: character review stills (68 images); look at 02_body__front.png and 02_body__side.png first, beside the drawing → docs/review/sera_barmaid/
+- [ ] mira_innkeeper: character review stills (68 images); look at 02_body__front.png and 02_body__side.png first, beside the drawing → docs/review/mira_innkeeper/
+- [ ] G7.10: the dialogue box over Lira's face: `open` (empty field, dashes until the engine answers), `thinking` (the "…" while waiting, field locked) and `reply` (the reply with emotion, standing, trust, fear and affection). Questionable: the text field is still the theme's white and the stats are plain labels → docs/review/G7.10/
 - [ ] G7.7: Lira's face driver — one still per non-neutral emotion (`emotion_*`) and one mid-reveal (`mid_reveal`, mouth shape while the reply types at 12 chars/s) → docs/review/G7.7/ → owner 2026-12-12: redo: frame the face close up; it is tiny in the stills and most emotions look the same
 - [ ] G7.2b: 5 body NPCs placed at their locations (capsule placeholders for 4; lira_fence FBX for lira); check each NPC is in the right room → docs/review/G7.2b/ → owner 2026-12-09: rejected, 4 of 5 NPCs render as grey capsules because only lira_fence has a promoted body → redo: real bodies for mira_innkeeper, aldric_merchant, captain_sorn and old_henryk, then re-render; owner chose to wait for real bodies, no stand-ins, G7.2b reopened with Deps A5.1
 - [ ] G7.5: the player facing Lira in the built Thornfield scene after walking up and pressing E; check the framing and that Lira stands in her room → docs/review/G7.5/ → owner 2026-12-12: redo: frame Lira larger and centred, with both feet in the picture

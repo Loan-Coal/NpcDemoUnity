@@ -34,6 +34,9 @@ namespace NpcDemo.Game
         /// <summary>Memory node ids recalled in the last reply; empty when none were recalled.</summary>
         public IReadOnlyList<string> MemoriesRecalled { get; private set; } = Array.Empty<string>();
 
+        /// <summary>The emotion label of the last reply; null when the reply carried none.</summary>
+        public string? LastEmotion { get; private set; }
+
         /// <summary>True when the last reply used the canned fallback line instead of the engine.</summary>
         public bool LastReplyWasFallback { get; private set; }
 
@@ -71,6 +74,7 @@ namespace NpcDemo.Game
             IsWaiting = true;
             LastReplyWasFallback = false;
             MemoriesRecalled = Array.Empty<string>();
+            LastEmotion = null;
             try
             {
                 var requestJson = BuildRequestJson(playerMessage);
@@ -99,8 +103,9 @@ namespace NpcDemo.Game
         void ProcessResult(string playerMessage, string resultJson)
         {
             string npcReply;
-            if (TryParseResponse(resultJson, out var sid, out var memories, out var text))
+            if (TryParseResponse(resultJson, out var sid, out var memories, out var text, out var emotion))
             {
+                LastEmotion = emotion;
                 SessionId = sid;
                 MemoriesRecalled = memories;
                 npcReply = text;
@@ -120,8 +125,10 @@ namespace NpcDemo.Game
             string json,
             out string? sessionId,
             out IReadOnlyList<string> memoriesRecalled,
-            out string npcResponse)
+            out string npcResponse,
+            out string? emotion)
         {
+            emotion = null;
             sessionId = null;
             memoriesRecalled = Array.Empty<string>();
             npcResponse = string.Empty;
@@ -132,6 +139,8 @@ namespace NpcDemo.Game
                 if (text == null) return false;
                 npcResponse = text;
                 sessionId = (string?)obj["session_id"];
+                var emotionToken = obj["emotion"];
+                emotion = emotionToken?.Type == JTokenType.String ? (string?)emotionToken : null;
                 var arr = obj["memories_recalled"] as JArray;
                 if (arr != null)
                     memoriesRecalled = arr.Values<string>()

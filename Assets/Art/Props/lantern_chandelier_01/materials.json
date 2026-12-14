@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "slots": {
+    "lantern_chandelier_01": {
+      "maps": {
+        "base": "Textures/lantern_chandelier_01_diff_2k.png",
+        "normal": "Textures/lantern_chandelier_01_nor_gl_2k.png",
+        "roughness": "Textures/lantern_chandelier_01_rough_2k.png",
+        "metallic": "Textures/lantern_chandelier_01_metal_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5527864098548889,
+        "metallic": 1.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "lantern_chandelier_01_glass": {
+      "maps": {
+        "base": "Textures/Plaster007_2K-JPG_Color.jpg",
+        "normal": "Textures/Plaster007_2K-JPG_NormalGL.jpg",
+        "roughness": "Textures/Plaster007_2K-JPG_Roughness.jpg"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "lantern_chandelier_01_lamp": {
+      "maps": {
+        "base": "Textures/Plaster007_2K-JPG_Color.jpg",
+        "normal": "Textures/Plaster007_2K-JPG_NormalGL.jpg",
+        "roughness": "Textures/Plaster007_2K-JPG_Roughness.jpg"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

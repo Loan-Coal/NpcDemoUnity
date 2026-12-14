@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "slots": {
+    "wooden_axe_02": {
+      "maps": {
+        "base": "Textures/wooden_axe_02_diff_2k.png",
+        "normal": "Textures/wooden_axe_02_nor_gl_2k.png",
+        "roughness": "Textures/wooden_axe_02_rough_2k.png",
+        "metallic": "Textures/wooden_axe_02_metal_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

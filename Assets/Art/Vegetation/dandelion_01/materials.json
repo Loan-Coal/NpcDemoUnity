@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "slots": {
+    "dandelion_01": {
+      "maps": {
+        "base": "Textures/dandelion_01_diff_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.45754000544548035,
+          0.45754000544548035,
+          0.45754000544548035,
+          1.0
+        ],
+        "roughness": 0.4000000059604645,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

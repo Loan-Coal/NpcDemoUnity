@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "slots": {
+    "antique_estoc": {
+      "maps": {
+        "base": "Textures/antique_estoc_diff_2k.png",
+        "normal": "Textures/antique_estoc_nor_gl_2k.png",
+        "roughness": "Textures/antique_estoc_rough_2k.png",
+        "metallic": "Textures/antique_estoc_metal_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

@@ -12,10 +12,15 @@ namespace NpcDemo.Presentation
         public event Action InteractRequested;
         public event Action JournalRequested;
 
+        InteractionDialogue _dialogue;
+
+        void Awake() => _dialogue = GetComponent<InteractionDialogue>();
+
         void Update()
         {
             var kb = Keyboard.current;
             if (kb == null) return;
+            if (_dialogue != null && _dialogue.Panel != null && _dialogue.Panel.IsOpen) return;
             if (kb.eKey.wasPressedThisFrame)   TryInteract();
             if (kb.tabKey.wasPressedThisFrame) JournalRequested?.Invoke();
         }

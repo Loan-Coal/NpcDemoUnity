@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "slots": {
+    "wooden_lantern_01": {
+      "maps": {
+        "base": "Textures/wooden_lantern_01_diff_2k.jpg",
+        "normal": "Textures/wooden_lantern_01_nor_gl_2k.exr",
+        "roughness": "Textures/wooden_lantern_01_rough_2k.png",
+        "metallic": "Textures/wooden_lantern_01_metal_2k.exr"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "wooden_lantern_01_glass": {
+      "maps": {
+        "base": "Textures/wooden_lantern_01_glass_diff_2k.png",
+        "normal": "Textures/wooden_lantern_01_glass_nor_gl_2k.png",
+        "roughness": "Textures/wooden_lantern_01_glass_rough_2k.png",
+        "metallic": "Textures/wooden_lantern_01_glass_metal_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

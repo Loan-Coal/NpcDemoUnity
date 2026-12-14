@@ -54,6 +54,13 @@ namespace NpcDemo.Presentation
             _current = found;
         }
 
+        public void ResetFace()
+        {
+            SetEmotion(string.Empty);
+            SetViseme(null);
+            _wasRevealing = false;
+        }
+
         void SetViseme(string? active)
         {
             foreach (var v in Visemes) SetShape(v, v == active ? FacialExpressionApplier.BlendshapeScale : 0f);

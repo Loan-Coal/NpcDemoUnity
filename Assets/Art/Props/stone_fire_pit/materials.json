@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "slots": {
+    "stone_fire_pit": {
+      "maps": {
+        "base": "Textures/stone_fire_pit_diff_2k.jpg",
+        "normal": "Textures/stone_fire_pit_nor_gl_2k.exr",
+        "roughness": "Textures/stone_fire_pit_rough_2k.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}
