@@ -2,12 +2,12 @@
     "entries": [
         {
             "npcId": "mira_innkeeper",
-            "bodyId": "OffScreen",
-            "locationId": "",
+            "bodyId": "body_mira_innkeeper",
+            "locationId": "loc_tavern",
             "position": {
                 "x": 0.0,
                 "y": 0.0,
-                "z": 0.0
+                "z": 2.5
             }
         },
         {
@@ -112,12 +112,12 @@
         },
         {
             "npcId": "sera_barmaid",
-            "bodyId": "OffScreen",
-            "locationId": "",
+            "bodyId": "body_sera_barmaid",
+            "locationId": "loc_tavern",
             "position": {
-                "x": 0.0,
+                "x": -3.0,
                 "y": 0.0,
-                "z": 0.0
+                "z": 1.0
             }
         },
         {

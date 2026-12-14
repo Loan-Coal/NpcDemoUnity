@@ -33,6 +33,8 @@ namespace NpcDemo.Tests.PlayMode
         {
             base.Setup();
             _keyboard = InputSystem.AddDevice<Keyboard>();
+            foreach (var leaked in Object.FindObjectsByType<NpcMarker>(FindObjectsSortMode.None))
+                Object.DestroyImmediate(leaked.gameObject); // bodies left by an earlier test's scene
         }
 
         public override void TearDown()

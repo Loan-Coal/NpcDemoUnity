@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace NpcDemo.Tests.EditMode
 {
-    /// <summary>G7.2b: every seed NPC maps to a body id; the 5 body NPCs are placed inside their layout location.</summary>
+    /// <summary>G7.2d: every seed NPC maps to a body id; the body NPCs are placed inside their layout location.</summary>
     public class NpcBodyMapTests
     {
         // -------------------------------------------------------------------------
@@ -52,7 +52,12 @@ namespace NpcDemo.Tests.EditMode
             }
 
             var placedCount = map.Entries.Count(e => e.IsPlaced);
-            Assert.That(placedCount, Is.EqualTo(1), "only lira_fence has a promoted body in the MVP");
+            Assert.That(placedCount, Is.EqualTo(3), "v2 places Mira, Sera and Lira");
+            Assert.That(map.Entries.Where(e => e.IsPlaced).Select(e => e.NpcId),
+                Is.EquivalentTo(new[] { "mira_innkeeper", "sera_barmaid", "lira_fence" }));
+            AssertPlaced(map, "mira_innkeeper", "body_mira_innkeeper", "loc_tavern", new Vector3(0f, 0f, 2.5f));
+            AssertPlaced(map, "sera_barmaid", "body_sera_barmaid", "loc_tavern", new Vector3(-3f, 0f, 1f));
+            AssertPlaced(map, "lira_fence", "body_lira_fence", "loc_tavern_backroom", new Vector3(1f, 0f, 12f));
         }
 
         [Test]
@@ -68,14 +73,14 @@ namespace NpcDemo.Tests.EditMode
         }
 
         // -------------------------------------------------------------------------
-        // Render: one PNG per body NPC in docs/review/G7.2b/
+        // Render: one PNG per body NPC in docs/review/G7.2d/
         // -------------------------------------------------------------------------
 
         [Test]
         public void Npc_Body_Placement_Renders()
         {
             var map = NpcBodyMap.Load();
-            const string outDir = "docs/review/G7.2b";
+            const string outDir = "docs/review/G7.2d";
             Directory.CreateDirectory(outDir);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -101,12 +106,24 @@ namespace NpcDemo.Tests.EditMode
             RenderSettings.ambientLight = Color.white * 0.42f;
 
             foreach (var entry in map.Entries.Where(e => e.IsPlaced))
+            {
                 RenderNpc(scene, cam, light, entry, outDir);
+                Assert.That(File.Exists(Path.Combine(outDir, entry.NpcId + ".png")), Is.True,
+                    $"{entry.NpcId}: a still is rendered into {outDir}");
+            }
         }
 
         // -------------------------------------------------------------------------
         // Helper
         // -------------------------------------------------------------------------
+
+        static void AssertPlaced(NpcBodyMap map, string npcId, string bodyId, string locationId, Vector3 position)
+        {
+            var entry = map.Entries.Single(e => e.NpcId == npcId);
+            Assert.That(entry.BodyId, Is.EqualTo(bodyId), $"{npcId}: body id");
+            Assert.That(entry.LocationId, Is.EqualTo(locationId), $"{npcId}: location");
+            Assert.That(entry.Position, Is.EqualTo(position), $"{npcId}: position");
+        }
 
         static void RenderNpc(Scene scene, Camera cam, Light light, NpcBodyMap.Entry entry, string outDir)
         {

@@ -112,6 +112,36 @@ namespace NpcDemo.Tests.PlayMode
 #endif
         }
 
+        [UnityTest]
+        public IEnumerator Tavern_Trio_Stands_In_Their_Rooms_Each_With_A_Body()
+        {
+#if UNITY_EDITOR
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return new WaitForFixedUpdate();
+
+            foreach (var (npcId, minX, maxX, minZ, maxZ) in new[]
+                     {
+                         ("mira_innkeeper", -5f, 5f, -4f, 4f), ("sera_barmaid", -5f, 5f, -4f, 4f),
+                         (LiraId, -3f, 3f, 7f, 13f),
+                     })
+            {
+                var marker = FindMarker(npcId);
+                Assert.That(marker, Is.Not.Null, $"Thornfield has an NpcMarker for {npcId}");
+                Assert.That(marker.GetComponent<NpcBody>(), Is.Not.Null, $"{npcId} has a body");
+                Assert.That(marker.GetComponentInParent<Animator>() ?? marker.GetComponentInChildren<Animator>(),
+                    Is.Not.Null, $"{npcId} has an animated character");
+                var p = marker.transform.position;
+                Assert.That(p.x, Is.InRange(minX, maxX), $"{npcId} x is inside its room");
+                Assert.That(p.z, Is.InRange(minZ, maxZ), $"{npcId} z is inside its room");
+            }
+#else
+            Assert.Ignore("needs the Editor's scene loader");
+            yield break;
+#endif
+        }
+
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
         static NpcMarker FindMarker(string npcId)
