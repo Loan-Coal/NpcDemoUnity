@@ -148,6 +148,7 @@ Every asset in `Assets/Art/` has exactly one row. `demo-asset-checks` fails an a
 | mira_innkeeper | Assets/Art/Characters/mira_innkeeper/character.fbx | generated | Rosa_S_Reddress.png | personal-use | no | — |
 | sera_barmaid | Assets/Art/Characters/sera_barmaid/character.fbx | generated | Aika_S_Shirt.png | personal-use | no | — |
 | prop_wagon | Assets/Art/Vehicles/prop_wagon/prop_wagon.fbx | generated | Prop_Wagon.fbx | personal-use | no | — |
+| large_castle_door | Assets/Art/Hinged/large_castle_door/large_castle_door_2k.fbx | generated | large_castle_door_2k.fbx | personal-use | no | — |
 | round_wooden_table_02 | Assets/Art/Props/round_wooden_table_02/restyled.fbx | generated | round_wooden_table_02_2k.fbx | personal-use | no | — |
 | wooden_bucket_01 | Assets/Art/Props/wooden_bucket_01/restyled.fbx | generated | wooden_bucket_01_2k.fbx | personal-use | no | — |
 | wooden_stool_01 | Assets/Art/Props/wooden_stool_01/restyled.fbx | generated | wooden_stool_01_2k.fbx | personal-use | no | — |
