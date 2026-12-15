@@ -63,6 +63,7 @@ namespace NpcDemo.Editor.SceneBuild
         private static void RenderSet(GameObject room, GameObject camGo, Camera cam, Vector3 eye, Vector3 look)
         {
             room.SetActive(true);
+            UnityEngine.Object.FindFirstObjectByType<NpcDemo.Presentation.LocationLights>().Show(room.name);
             foreach (var r in room.GetComponentsInChildren<Renderer>().Where(r => IsGreybox(r.gameObject))) r.enabled = false;
             var from = room.transform.TransformPoint(eye);
             camGo.transform.SetPositionAndRotation(from, Quaternion.LookRotation(room.transform.TransformPoint(look) - from));

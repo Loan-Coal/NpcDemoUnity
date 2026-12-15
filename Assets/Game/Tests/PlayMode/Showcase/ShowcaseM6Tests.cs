@@ -40,6 +40,7 @@ namespace NpcDemo.Tests.PlayMode.Showcase
                 .Count(c => PlacedName.IsMatch(c.name));
             Assert.That(placed, Is.GreaterThan(0), "the village hub holds placed props and trees");
 
+            Object.FindFirstObjectByType<NpcDemo.Presentation.LocationLights>().Show(HubId);
             var origin = hub.transform.Find("Spawn").position;
             var camGo = new GameObject("ShowcaseM6Camera");
             var cam = camGo.AddComponent<Camera>();

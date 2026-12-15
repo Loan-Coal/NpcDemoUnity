@@ -31,6 +31,11 @@ namespace NpcDemo.Editor.SceneBuild
 
         public bool HasSmoothness => smoothness >= 0f;
 
+        /// <summary>Optional Euler angles that stand a model stored on its side upright; applied under rotationY.</summary>
+        public Vector3 uprightRotation;
+
+        public bool HasUprightRotation => uprightRotation != Vector3.zero;
+
         /// <summary>The albedo tint; white when none is given. Throws on a malformed tint.</summary>
         public Color TintColor()
         {
@@ -180,7 +185,22 @@ namespace NpcDemo.Editor.SceneBuild
                 content.name = "Placeholder";
             }
             content.transform.SetParent(root.transform, false);
+            if (entry.HasUprightRotation)
+            {
+                content.transform.localRotation = Quaternion.Euler(entry.uprightRotation);
+                RestOnFloor(content, 0f);
+            }
             root.transform.position = new Vector3(row.Reserve(content), 0f, 0f);
+        }
+
+        /// <summary>Moves <paramref name="go"/> vertically so the lowest point of its renderers is at <paramref name="floorY"/>.</summary>
+        public static void RestOnFloor(GameObject go, float floorY)
+        {
+            var renderers = go.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0) return;
+            var bounds = renderers[0].bounds;
+            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+            go.transform.position += Vector3.up * (floorY - bounds.min.y);
         }
 
         static GameObject Root(Scene scene, string name)

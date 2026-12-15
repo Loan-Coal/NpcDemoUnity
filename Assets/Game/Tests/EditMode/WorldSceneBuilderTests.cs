@@ -192,6 +192,38 @@ namespace NpcDemo.Tests.EditMode
         }
 
         [Test]
+        public void Fire_Pits_Lie_Flat_On_The_Floor()
+        {
+            const string PitPrefix = "stone_fire_pit_";
+            const float MaxHeight = 0.5f, MinWidth = 1.3f, FloorTolerance = 0.02f;
+            var layout = WorldLayout.Load(WorldLayout.LayoutPath);
+
+            WorldSceneBuilder.Populate(FreshScene(), layout);
+            var pits = AllObjects(SceneManager.GetActiveScene())
+                .Where(go => go.name.StartsWith(PitPrefix) && go.transform.parent != null
+                    && layout.locations.Any(l => l.id == go.transform.parent.name))
+                .ToArray();
+
+            Assert.That(pits, Is.Not.Empty, "the layout places stone_fire_pit");
+            foreach (var pit in pits)
+            {
+                var loc = layout.locations.Single(l => l.id == pit.transform.parent.name);
+                var index = int.Parse(pit.name.Substring(PitPrefix.Length), CultureInfo.InvariantCulture);
+                var floorY = loc.position.y + loc.placements[index].position.y;
+                var renderers = pit.GetComponentsInChildren<Renderer>();
+                Assert.That(renderers, Is.Not.Empty, $"{pit.name} has a mesh");
+                var bounds = renderers[0].bounds;
+                foreach (var r in renderers.Skip(1)) bounds.Encapsulate(r.bounds);
+
+                Assert.That(bounds.size.y, Is.LessThan(MaxHeight), $"{loc.id}/{pit.name} is flat, not on its edge");
+                Assert.That(bounds.size.x, Is.GreaterThan(MinWidth), $"{loc.id}/{pit.name} is wide along x");
+                Assert.That(bounds.size.z, Is.GreaterThan(MinWidth), $"{loc.id}/{pit.name} is wide along z");
+                Assert.That(bounds.min.y, Is.EqualTo(floorY).Within(FloorTolerance),
+                    $"{loc.id}/{pit.name} rests on the floor");
+            }
+        }
+
+        [Test]
         public void Rebuild_Produces_Identical_Content()
         {
             var layout = WorldLayout.Load(WorldLayout.LayoutPath);

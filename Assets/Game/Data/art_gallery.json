@@ -1425,6 +1425,7 @@
       "path": "Assets/Art/Props/stone_fire_pit/stone_fire_pit_2k.fbx",
       "route": "generated",
       "source": "stone_fire_pit_2k.fbx",
+      "uprightRotation": { "x": 90, "y": 0, "z": 0 },
       "licence": "personal-use",
       "redistributable": false
     },

@@ -42,6 +42,9 @@ namespace NpcDemo.Editor.SceneBuild
         private const float DoorPanelDepth = 0.1f;
         private const float DoorPanelFill = 0.9f;
         private const float DoorSignLift = 0.3f;
+        private const float DoorSignInset = 0.5f;
+        private const string DoorSignShader = "NpcDemo/DoorSignText";
+        private const string DoorSignMaterialPath = "Assets/Game/Presentation/Shaders/DoorSign.mat";
         private const float DoorSignCharacterSize = 0.1f;
         private const int DoorSignFontSize = 40;
         private const float WallThickness = 0.3f;
@@ -246,7 +249,11 @@ namespace NpcDemo.Editor.SceneBuild
                         $"WorldSceneBuilder: gallery asset '{entry.id}' has no prefab at {entry.path}");
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, room);
                 instance.name = $"{entry.id}_{i:D3}";
-                instance.transform.SetLocalPositionAndRotation(placement.position, Quaternion.Euler(0f, placement.rotationY, 0f));
+                var rotation = Quaternion.Euler(0f, placement.rotationY, 0f);
+                if (entry.HasUprightRotation) rotation *= Quaternion.Euler(entry.uprightRotation);
+                instance.transform.SetLocalPositionAndRotation(placement.position, rotation);
+                if (entry.HasUprightRotation)
+                    GallerySceneBuilder.RestOnFloor(instance, room.position.y + placement.position.y);
             }
         }
 
@@ -318,15 +325,29 @@ namespace NpcDemo.Editor.SceneBuild
         {
             var sign = new GameObject(DoorSignName);
             sign.transform.SetParent(door, false);
-            sign.transform.localPosition = new Vector3(0f, data.size.y / 2f + DoorSignLift, 0f);
+            var outward = data.size.x > data.size.z
+                ? new Vector3(0f, 0f, Mathf.Sign(door.localPosition.z))
+                : new Vector3(Mathf.Sign(door.localPosition.x), 0f, 0f);
+            sign.transform.localPosition = new Vector3(0f, data.size.y / 2f + DoorSignLift, 0f) - outward * DoorSignInset;
             var text = sign.AddComponent<TextMesh>();
             text.text = displayName;
             text.anchor = TextAnchor.MiddleCenter;
             text.characterSize = DoorSignCharacterSize;
             text.fontSize = DoorSignFontSize;
             text.color = Color.white;
-            var outward = new Vector3(door.localPosition.x, 0f, door.localPosition.z);
-            if (outward.sqrMagnitude > 0f) sign.transform.localRotation = Quaternion.LookRotation(outward);
+            sign.transform.localRotation = Quaternion.LookRotation(outward);
+            sign.GetComponent<MeshRenderer>().sharedMaterial = DoorSignMaterial();
+            sign.AddComponent<DoorSignFont>();
+        }
+
+        private static Material DoorSignMaterial()
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(DoorSignMaterialPath);
+            if (material != null) return material;
+            material = new Material(Shader.Find(DoorSignShader)
+                ?? throw new InvalidOperationException($"WorldSceneBuilder: shader {DoorSignShader} not found"));
+            AssetDatabase.CreateAsset(material, DoorSignMaterialPath);
+            return material;
         }
 
         private static string DisplayName(WorldLayout layout, string id) =>

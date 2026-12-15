@@ -23,6 +23,7 @@ namespace NpcDemo.Presentation
         [SerializeField] string _startLocationId = string.Empty;
         [SerializeField] List<Destination> _destinations = new();
         [SerializeField] ArrivalSubtitle? _subtitle;
+        [SerializeField] LocationLights? _lights;
 
         WorldClock? _clock;
         (string id, GameObject player)? _pending;
@@ -40,6 +41,17 @@ namespace NpcDemo.Presentation
         {
             get => _subtitle;
             set => _subtitle = value;
+        }
+
+        public LocationLights? Lights
+        {
+            get => _lights;
+            set => _lights = value;
+        }
+
+        void Start()
+        {
+            if (_lights != null) _lights.Show(_startLocationId);
         }
 
         /// <summary>Queues a teleport of <paramref name="player"/> to the spawn of <paramref name="destinationId"/>, done in the frame's LateUpdate.</summary>
@@ -65,6 +77,7 @@ namespace NpcDemo.Presentation
                 Debug.LogWarning($"WorldTravel: unknown destination '{destinationId}'");
                 return;
             }
+            if (_lights != null) _lights.Show(destinationId);
             Move(player, dest.Spawn.position + Vector3.up * SpawnLift);
             _ = AdvanceClockAsync(dest);
         }

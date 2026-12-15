@@ -40,6 +40,7 @@ namespace NpcDemo.Editor.SceneBuild
             }
             finally
             {
+                Object.FindFirstObjectByType<NpcDemo.Presentation.LocationLights>().Show(Locations[0]);
                 RenderSettings.ambientMode = ambient;
                 Object.DestroyImmediate(camGo);
             }
@@ -49,6 +50,7 @@ namespace NpcDemo.Editor.SceneBuild
         {
             var room = scene.GetRootGameObjects().Single(g => g.name == id).transform;
             var layout = WorldLayout.Load(WorldLayout.LayoutPath).locations.Single(l => l.id == id);
+            Object.FindFirstObjectByType<NpcDemo.Presentation.LocationLights>().Show(id);
             var half = new Vector3(layout.size.x, 0f, layout.size.z) * 0.5f;
             var eye = room.TransformPoint(new Vector3(-half.x * BackOffset, EyeHeight, -half.z * 0.8f));
             var target = room.TransformPoint(new Vector3(half.x * BackOffset, 1.2f, half.z * 0.6f));

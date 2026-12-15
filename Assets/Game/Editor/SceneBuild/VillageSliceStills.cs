@@ -72,6 +72,7 @@ namespace NpcDemo.Editor.SceneBuild
             {
                 greybox.enabled = false;
             }
+            UnityEngine.Object.FindFirstObjectByType<NpcDemo.Presentation.LocationLights>().Show(RoomId);
             scene.GetRootGameObjects().Single(g => g.name == WorldSceneBuilder.LightName)
                 .transform.rotation = Quaternion.Euler(SunEuler);
             return room;

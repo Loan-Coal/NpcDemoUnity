@@ -1,7 +1,7 @@
 {
     "name": "NpcDemo.Editor",
     "rootNamespace": "NpcDemo.Editor",
-    "references": ["NpcDemo.Presentation", "NpcDemo.Game", "NpcDemo.EngineApi", "UnityEngine.UI"],
+    "references": ["NpcDemo.Presentation", "NpcDemo.Game", "NpcDemo.EngineApi", "UnityEngine.UI", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

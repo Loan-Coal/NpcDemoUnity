@@ -2,7 +2,11 @@ using System;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
+using NpcDemo.Presentation;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 namespace NpcDemo.Editor.SceneBuild
@@ -12,6 +16,10 @@ namespace NpcDemo.Editor.SceneBuild
     {
         public const string LightingPath = "Assets/Game/Data/lighting.json";
         public const string KeyLightName = "KeyLight";
+        public const string VolumeProfilePath = "Assets/Settings/ThornfieldVolume.asset";
+        public const string GlobalVolumeName = "GlobalVolume";
+        public const string LocationLightsName = "LocationLights";
+        private const float PostExposure = 0.6f;
         private const string ProbeVolumeName = "ProbeVolume";
         private const float KeyLightHeightFraction = 0.9f;
         private const float DefaultRoomHeight = 3.5f;
@@ -53,6 +61,60 @@ namespace NpcDemo.Editor.SceneBuild
                 if (room == null) continue;
                 ApplyKeyLight(room, loc.keyLight);
                 if (loc.probeVolume) EnsureProbeVolume(room);
+            }
+            AddGlobalVolume(scene);
+            AddLocationLights(scene, roots);
+        }
+
+        private static void AddGlobalVolume(Scene scene)
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root.name == GlobalVolumeName) return;
+            }
+            var go = new GameObject(GlobalVolumeName);
+            SceneManager.MoveGameObjectToScene(go, scene);
+            var volume = go.AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = LoadOrCreateProfile();
+            var camera = scene.GetRootGameObjects().FirstOrDefault(r => r.name == WorldSceneBuilder.CameraName);
+            if (camera != null) camera.GetComponent<Camera>().GetUniversalAdditionalCameraData().renderPostProcessing = true;
+        }
+
+        private static VolumeProfile LoadOrCreateProfile()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<VolumeProfile>(VolumeProfilePath);
+            if (existing != null) return existing;
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, VolumeProfilePath);
+            var tonemapping = profile.Add<Tonemapping>();
+            tonemapping.mode.Override(TonemappingMode.ACES);
+            AssetDatabase.AddObjectToAsset(tonemapping, profile);
+            var adjustments = profile.Add<ColorAdjustments>();
+            adjustments.postExposure.Override(PostExposure);
+            AssetDatabase.AddObjectToAsset(adjustments, profile);
+            AssetDatabase.SaveAssets();
+            return profile;
+        }
+
+        private static void AddLocationLights(Scene scene, GameObject[] roots)
+        {
+            var host = roots.FirstOrDefault(r => r.name == WorldSceneBuilder.WorldTravelName);
+            if (host == null) return;
+            var lights = host.TryGetComponent<LocationLights>(out var existing) ? existing : host.AddComponent<LocationLights>();
+            lights.Entries.Clear();
+            foreach (var room in roots)
+            {
+                var key = room.transform.Find(KeyLightName);
+                if (key == null) continue;
+                lights.Entries.Add(new LocationLights.Entry { LocationId = room.name, KeyLight = key.GetComponent<Light>() });
+            }
+            var world = roots.FirstOrDefault(r => r.name == WorldSceneBuilder.LightName);
+            lights.WorldLight = world != null ? world.GetComponent<Light>() : null;
+            if (host.TryGetComponent<WorldTravel>(out var travel))
+            {
+                travel.Lights = lights;
+                lights.Show(travel.StartLocationId);
             }
         }
 
