@@ -13,6 +13,7 @@ namespace NpcDemo.Tests.EditMode
         const float Cps = 12f;
         const string Neutral = "neutral";
         const string ReviewDir = "docs/review/G7.7";
+        const string EmotionStillsDir = "docs/review/G7.12";
         const string ReviewFile = "planning/REVIEW.md";
 
         [Test]
@@ -76,12 +77,16 @@ namespace NpcDemo.Tests.EditMode
         [Test]
         public void Stills_One_Per_Non_Neutral_Emotion_And_One_Mid_Reveal_Are_Listed_In_Review()
         {
+            Assert.That(Directory.Exists(EmotionStillsDir), Is.True, EmotionStillsDir);
             Assert.That(Directory.Exists(ReviewDir), Is.True, ReviewDir);
-            var files = Directory.GetFiles(ReviewDir, "*.png").Select(Path.GetFileNameWithoutExtension).ToList();
+            var emotionFiles = Directory.GetFiles(EmotionStillsDir, "*.png").Select(Path.GetFileNameWithoutExtension).ToList();
             foreach (var label in EmotionBadge.KnownLabels.Where(l => l != Neutral))
-                Assert.That(files.Any(f => f.Contains(label)), Is.True, $"a still for '{label}'");
+                Assert.That(emotionFiles.Any(f => f.Contains(label)), Is.True, $"a still for '{label}'");
+            var files = Directory.GetFiles(ReviewDir, "*.png").Select(Path.GetFileNameWithoutExtension).ToList();
             Assert.That(files.Any(f => f.Contains("reveal")), Is.True, "a still mid-reveal (file name contains 'reveal')");
-            StringAssert.Contains("docs/review/G7.7/", File.ReadAllText(ReviewFile));
+            var review = File.ReadAllText(ReviewFile);
+            StringAssert.Contains("docs/review/G7.12/", review);
+            StringAssert.Contains("docs/review/G7.7/", review);
         }
     }
 }

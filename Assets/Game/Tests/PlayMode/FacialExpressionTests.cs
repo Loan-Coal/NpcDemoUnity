@@ -17,10 +17,6 @@ namespace NpcDemo.Tests.PlayMode
         const float UnityScale = 100f;
         const float EyeRadius  = 0.045f;   // metres around the eye bone that count as "the eye corner region"
         const float MinMoveM   = 0.0005f;  // half a millimetre
-        const float FaceCloseHead = 0.7f; // head height as a share of the tight face frame
-        const float FaceYawDegrees = -25f;  // camera swing round the head, towards the side whose eye the fringe leaves visible
-        const float FaceAimDrop = 0.1f;    // share of head height the aim point sits below the head centre (eyes and mouth in frame)
-        const float KeyPitch = 20f, KeyYaw = -25f;
 
         DialogueCameraRig _rig;
         FacialExpressions.Expression _smile;
@@ -104,7 +100,7 @@ namespace NpcDemo.Tests.PlayMode
         public IEnumerator Tight_Face_Smile_And_Neutral_Stills()
         {
             var shot = _rig.Frame(LiraPath, Vector3.zero, 0f);
-            TightFace(shot);
+            DialogueCameraRig.TightFace(shot);
             yield return null;
             DialogueCameraRig.SaveRender(shot.Cam, ReviewDir, "closeup_neutral_face");
             FacialExpressionApplier.Apply(shot.Body.transform, _smile);
@@ -121,19 +117,6 @@ namespace NpcDemo.Tests.PlayMode
         }
 
         // --- helpers ---
-
-        /// <summary>Moves the render camera round the head (towards Lira's visible eye) and in until the head fills the frame.</summary>
-        static void TightFace(Shot shot)
-        {
-            var head = HeadMeasure.Measure(shot.Body);
-            var dir = Quaternion.AngleAxis(FaceYawDegrees, Vector3.up) * HeadMeasure.Facing(shot.Body);
-            float distance = head.Height / FaceCloseHead / (2f * Mathf.Tan(shot.Cam.fieldOfView * 0.5f * Mathf.Deg2Rad));
-            var cam = shot.Cam.transform;
-            var aim = head.Centre - Vector3.up * (head.Height * FaceAimDrop);
-            cam.position = aim + dir * distance;
-            cam.rotation = Quaternion.LookRotation(aim - cam.position);
-            shot.Key.transform.rotation = cam.rotation * Quaternion.Euler(KeyPitch, KeyYaw, 0f);
-        }
 
         /// <summary>The face skin: of the renderers that carry the smile shapes, the one with the most vertices.</summary>
         static SkinnedMeshRenderer FaceSkin(GameObject body) =>

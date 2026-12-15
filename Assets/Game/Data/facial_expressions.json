@@ -34,11 +34,11 @@
       "shapes": [
         {
           "shape": "browDownLeft",
-          "weight": 0.6
+          "weight": 1.0
         },
         {
           "shape": "browDownRight",
-          "weight": 0.6
+          "weight": 1.0
         },
         {
           "shape": "eyeWideLeft",
@@ -47,6 +47,38 @@
         {
           "shape": "eyeWideRight",
           "weight": 0.4
+        },
+        {
+          "shape": "mouthStretchLeft",
+          "weight": 0.6
+        },
+        {
+          "shape": "mouthStretchRight",
+          "weight": 0.6
+        },
+        {
+          "shape": "mouthPressLeft",
+          "weight": 0.3
+        },
+        {
+          "shape": "mouthPressRight",
+          "weight": 0.3
+        },
+        {
+          "shape": "mouthFrownLeft",
+          "weight": 0.3
+        },
+        {
+          "shape": "mouthFrownRight",
+          "weight": 0.3
+        },
+        {
+          "shape": "noseSneerLeft",
+          "weight": 0.3
+        },
+        {
+          "shape": "noseSneerRight",
+          "weight": 0.3
         }
       ]
     },
@@ -76,15 +108,27 @@
       "shapes": [
         {
           "shape": "mouthFrownLeft",
-          "weight": 0.7
+          "weight": 0.9
         },
         {
           "shape": "mouthFrownRight",
-          "weight": 0.7
+          "weight": 0.9
         },
         {
           "shape": "browInnerUp",
-          "weight": 0.7
+          "weight": 1.0
+        },
+        {
+          "shape": "eyeBlinkLeft",
+          "weight": 0.15
+        },
+        {
+          "shape": "eyeBlinkRight",
+          "weight": 0.15
+        },
+        {
+          "shape": "mouthShrugLower",
+          "weight": 0.3
         }
       ]
     },
@@ -93,27 +137,35 @@
       "shapes": [
         {
           "shape": "browDownLeft",
-          "weight": 0.9
+          "weight": 1.0
         },
         {
           "shape": "browDownRight",
-          "weight": 0.9
+          "weight": 1.0
         },
         {
           "shape": "noseSneerLeft",
-          "weight": 0.5
+          "weight": 0.7
         },
         {
           "shape": "noseSneerRight",
-          "weight": 0.5
+          "weight": 0.7
         },
         {
           "shape": "mouthFrownLeft",
-          "weight": 0.4
+          "weight": 0.7
         },
         {
           "shape": "mouthFrownRight",
-          "weight": 0.4
+          "weight": 0.7
+        },
+        {
+          "shape": "mouthRollLower",
+          "weight": 0.3
+        },
+        {
+          "shape": "mouthRollUpper",
+          "weight": 0.2
         }
       ]
     },
@@ -143,23 +195,31 @@
       "shapes": [
         {
           "shape": "eyeWideLeft",
-          "weight": 0.9
+          "weight": 1.0
         },
         {
           "shape": "eyeWideRight",
-          "weight": 0.9
+          "weight": 1.0
         },
         {
           "shape": "browInnerUp",
-          "weight": 0.8
+          "weight": 1.0
         },
         {
           "shape": "mouthStretchLeft",
-          "weight": 0.4
+          "weight": 0.8
         },
         {
           "shape": "mouthStretchRight",
-          "weight": 0.4
+          "weight": 0.8
+        },
+        {
+          "shape": "browOuterUpLeft",
+          "weight": 0.2
+        },
+        {
+          "shape": "browOuterUpRight",
+          "weight": 0.2
         }
       ]
     },
@@ -218,31 +278,31 @@
       "shapes": [
         {
           "shape": "eyeWideLeft",
-          "weight": 0.7
+          "weight": 0.8
         },
         {
           "shape": "eyeWideRight",
-          "weight": 0.7
+          "weight": 0.8
         },
         {
           "shape": "browInnerUp",
-          "weight": 0.9
+          "weight": 1.0
         },
         {
           "shape": "mouthFrownLeft",
-          "weight": 0.3
+          "weight": 0.5
         },
         {
           "shape": "mouthFrownRight",
-          "weight": 0.3
+          "weight": 0.5
         },
         {
-          "shape": "mouthPressLeft",
-          "weight": 0.3
+          "shape": "mouthStretchLeft",
+          "weight": 0.4
         },
         {
-          "shape": "mouthPressRight",
-          "weight": 0.3
+          "shape": "mouthStretchRight",
+          "weight": 0.4
         }
       ]
     }

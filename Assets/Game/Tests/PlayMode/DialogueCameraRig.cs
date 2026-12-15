@@ -23,6 +23,12 @@ namespace NpcDemo.Tests.PlayMode
         const float UpperThird = 2f / 3f, MaxCentreDrift = 0.15f;
         public const float MinCloseUpHead = 0.25f;
         const float KeyIntensity = 1.3f, AmbientGrey = 0.45f, KeyPitch = 20f, KeyYaw = -25f;
+        public const int ChangeThreshold = 10;
+        const float FaceCloseHead = 0.7f;   // head height as a share of the tight face frame
+        const float FaceYawDegrees = -25f;  // camera swing round the head, towards the side whose eye the fringe leaves visible
+        const float FaceAimDrop = 0.1f;     // share of head height the aim point sits below the head centre
+        const int SheetRows = 2;
+        const float SheetLabelH = 0.12f;
         static readonly Color Backdrop = new Color(0.30f, 0.32f, 0.35f);
 
         readonly List<Object> _spawned = new List<Object>();
@@ -102,7 +108,14 @@ namespace NpcDemo.Tests.PlayMode
 
         public static void SaveRender(Camera cam, string dir, string name)
         {
+            var tex = Capture(cam);
             Directory.CreateDirectory(dir);
+            File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
+            Object.DestroyImmediate(tex);
+        }
+
+        public static Texture2D Capture(Camera cam)
+        {
             var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB)
                 { antiAliasing = 4 };
             cam.targetTexture = rt;
@@ -114,6 +127,91 @@ namespace NpcDemo.Tests.PlayMode
             cam.targetTexture = null;
             RenderTexture.active = null;
             Object.DestroyImmediate(rt);
+            return tex;
+        }
+
+        /// <summary>Pixels whose colour differs by more than ChangeThreshold (of 255) in any channel.</summary>
+        public static int ChangedPixels(Texture2D a, Texture2D b)
+        {
+            var pa = a.GetPixels32();
+            var pb = b.GetPixels32();
+            Assert.That(pb.Length, Is.EqualTo(pa.Length), "stills have the same size");
+            int changed = 0;
+            for (int i = 0; i < pa.Length; i++)
+                if (Mathf.Abs(pa[i].r - pb[i].r) > ChangeThreshold || Mathf.Abs(pa[i].g - pb[i].g) > ChangeThreshold ||
+                    Mathf.Abs(pa[i].b - pb[i].b) > ChangeThreshold) changed++;
+            return changed;
+        }
+
+        /// <summary>Moves the render camera round the head (towards Lira's visible eye) and in until the head fills the frame.</summary>
+        public static void TightFace(Shot shot)
+        {
+            var head = HeadMeasure.Measure(shot.Body);
+            var dir = Quaternion.AngleAxis(FaceYawDegrees, Vector3.up) * HeadMeasure.Facing(shot.Body);
+            float distance = head.Height / FaceCloseHead / (2f * Mathf.Tan(shot.Cam.fieldOfView * 0.5f * Mathf.Deg2Rad));
+            var cam = shot.Cam.transform;
+            var aim = head.Centre - Vector3.up * (head.Height * FaceAimDrop);
+            cam.position = aim + dir * distance;
+            cam.rotation = Quaternion.LookRotation(aim - cam.position);
+            shot.Key.transform.rotation = cam.rotation * Quaternion.Euler(KeyPitch, KeyYaw, 0f);
+        }
+
+        /// <summary>All stills side by side in rows, each with its name under it, saved as one PNG.</summary>
+        public static void SaveSheet(string dir, string name, IReadOnlyList<KeyValuePair<string, Texture2D>> stills)
+        {
+            var root = new GameObject("Sheet");
+            var cam = new GameObject("SheetCam").AddComponent<Camera>();
+            cam.transform.SetParent(root.transform);
+            cam.orthographic = true;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Color.black;
+            int cols = Mathf.CeilToInt(stills.Count / (float)SheetRows);
+            float tileH = (float)Height / Width, rowH = tileH + SheetLabelH;
+            cam.orthographicSize = SheetRows * rowH * 0.5f;
+            cam.aspect = cols / (SheetRows * rowH);
+            cam.transform.position = new Vector3(cols * 0.5f, -SheetRows * rowH * 0.5f, -10f);
+            var shader = Shader.Find("Unlit/Texture");
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            for (int i = 0; i < stills.Count; i++)
+                AddSheetTile(root.transform, stills[i], i % cols, -(i / cols) * rowH, tileH, shader, font);
+            RenderAndSave(cam, cols, rowH, dir, name);
+            Object.DestroyImmediate(root);
+        }
+
+        static void AddSheetTile(Transform root, KeyValuePair<string, Texture2D> still, float x, float y, float tileH,
+            Shader shader, Font font)
+        {
+            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad.transform.SetParent(root);
+            quad.transform.position = new Vector3(x + 0.5f, y - tileH * 0.5f, 0f);
+            quad.transform.localScale = new Vector3(1f, tileH, 1f);
+            quad.GetComponent<Renderer>().material = new Material(shader) { mainTexture = still.Value };
+            var label = new GameObject("Label").AddComponent<TextMesh>();
+            label.transform.SetParent(root);
+            label.transform.position = new Vector3(x + 0.5f, y - tileH - SheetLabelH * 0.5f, 0f);
+            label.text = still.Key;
+            label.font = font;
+            label.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+            label.anchor = TextAnchor.MiddleCenter;
+            label.fontSize = 100;
+            label.characterSize = SheetLabelH * 0.08f;
+            label.color = Color.white;
+        }
+
+        static void RenderAndSave(Camera cam, int cols, float rowH, string dir, string name)
+        {
+            int w = Mathf.RoundToInt(Width * cols * 0.5f), h = Mathf.RoundToInt(w * SheetRows * rowH / cols);
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+            cam.targetTexture = rt;
+            cam.Render();
+            RenderTexture.active = rt;
+            var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            cam.targetTexture = null;
+            Object.DestroyImmediate(rt);
+            Directory.CreateDirectory(dir);
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
             Object.DestroyImmediate(tex);
         }
