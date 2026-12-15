@@ -138,6 +138,25 @@
         "alpha": 1.0
       }
     },
+    "Human.elvs_ashley_may_hair": {
+      "maps": {
+        "base": "Textures/80shairtex1.png",
+        "normal": "Textures/80snormals.png",
+        "alpha": "Textures/80shairtex1.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.6399999856948853,
+          0.6399999856948853,
+          0.6399999856948853,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
     "Human.eyebrow001": {
       "maps": {
         "base": "Textures/eyebrow001.png",
@@ -212,7 +231,8 @@
     },
     "Human.toigo_dress_with_tiered_skirt": {
       "maps": {
-        "base": "Textures/DressTierSkirt.png"
+        "base": "Textures/DressTierSkirt_twosided.png",
+        "alpha": "Textures/DressTierSkirt_twosided.png"
       },
       "scalars": {
         "base_color": [
