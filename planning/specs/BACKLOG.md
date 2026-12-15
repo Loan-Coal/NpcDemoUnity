@@ -25,8 +25,8 @@ This file is generated from the spec files in this folder. Edit the specs, then 
 | G4.4 | Proactive lines from the pending queue | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G4.5 | Live check: an NPC speaks first | no | G4.3, G4.4, G0.4 | ready false: has an Owner-run line, never dispatched. Cannot pass until the engine places the player (NPCSystem ISSUE-515, NpcDemoUnity ISSUE-011): TICKETS.md "The engine knows where the player is" and "Tell the engine when the player travels" need specs first; add them to depends_on. owner run: not on an NPCSystem night, on an engine release that gives the player a location: `scripts\engine-up.ps1`, then `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Full -Live` (D-030). Write the tag, the date and the result to `docs/LIVE_PASS_PROACTIVE.md`. |
 | G5.1 | Quest log and confirm prompt | yes | G4.2, G0.4 | waits on owner-run deps: G0.4. |
-| G5.2 | Aldric-or-Lira faction fork and Aldric's price | yes | G5.1, G0.4 | waits on owner-run deps: G0.4. Spec says halt (NPCSystem issue) if 0.2.0 offers no price to read. |
-| G6.1 | Rumor journal | yes | G5.2, G4.3 | waits on owner-run deps: G4.3. Spec says halt if docs/LIVE_PASS.md shows the engine writes no HEARD_ACCOUNT edge for the player. |
+| G5.2 | Aldric-or-Lira faction fork and Aldric's price | yes | G5.1, G0.4 | waits on owner-run deps: G0.4. 0.2.0 offers the price to read (npcsystem:T47.4). |
+| G6.1 | Rumor journal | yes | G5.2, G4.3, G0.4, npcsystem:T47.5 | waits on owner-run deps: G4.3. Engine 0.2.0 records what an NPC tells the player (npcsystem:T47.5); the empty result in docs/LIVE_PASS.md is from 0.1.0. |
 | G6.2 | Gossip-chain acceptance: 5 runs out of 5 | no | G6.1, G6.2a, M5 | ready false: has an Owner-run line, never dispatched. owner run: on a freshly seeded release stack: `scripts\gpu-run.ps1 powershell -NoProfile -File scripts\check.ps1 -Full -Live` (D-030). |
 | G6.2a | Gossip-chain live test (written, not run by the loop) | yes | G6.1 | split from G6.2 so the owner run holds only the live run. |
 | G7.2a | NPC bodies: animation and look-at (engine-free) | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
@@ -49,7 +49,7 @@ This file is generated from the spec files in this folder. Edit the specs, then 
 | G8.2b | The VRAM gate with the engine stack up | no | G8.2a, G0.1, G8.3 | ready false: has an Owner-run line, never dispatched. owner run: with the release stack up, start the game with `scripts\gpu-run.ps1 <the built game .exe>` (D-030). Talk to an NPC so the model loads, visit each location and note the peak VRAM. |
 | G8.3 | Windows player build of Thornfield | yes | G7.5 | G8.2b's owner run starts "the built game .exe"; no other task makes one. Owner 2026-12-13: keep b23465b. The player build does not regenerate the scene, because WorldSceneBuilder gives every object new fileIDs (about 3,500 changed lines per build), and the three settings assets the build updated stay. |
 | G9.1a | UI style kit (engine-free) | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
-| G9.1b | UI pass on the 7 screens | yes | G9.1a, G9.1c, G6.1 |  |
+| G9.1b | UI pass on the 7 screens | yes | G9.1a, G9.1c, G6.1, G9.2 |  |
 | G9.1c | The UI style is changed in one place | yes | G9.1a | done |
 | G9.2 | Audio: location ambience and 4 UI sounds | yes | G2.3, G4.2, G5.1, G5.2, G6.1, G9.2a | Later, no milestone. Runs after the owner files (G9.2a). |
 | G9.2a | Owner: download the 7 CC0 sounds from OpenGameArt | no |  | owner step (stays ready: false; owner-run tasks are never dispatched): set done: true once the files are committed. G9.2 depends on it. owner run: download the 7 CC0 files below from opengameart.org into Assets/Art/Audio/ under the given names (.wav or .ogg), write Assets/Art/Audio/SOURCES.md, and commit them. done |
