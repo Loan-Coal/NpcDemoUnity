@@ -1,0 +1,9 @@
+{
+    "locations": [
+        { "id": "loc_tavern", "keyLight": { "type": "Spot", "kelvin": 2900, "pitch": 70, "yaw": 0, "intensity": 3.0, "range": 12, "spotAngle": 120 }, "probeVolume": true },
+        { "id": "loc_tavern_backroom", "keyLight": { "type": "Spot", "kelvin": 2400, "pitch": 80, "yaw": 0, "intensity": 4.0, "range": 7, "spotAngle": 70 }, "probeVolume": true },
+        { "id": "loc_market_square", "keyLight": { "type": "Directional", "kelvin": 4200, "pitch": 20, "yaw": 240, "intensity": 2.0, "range": 0, "spotAngle": 0 }, "probeVolume": true },
+        { "id": "loc_guard_barracks", "keyLight": { "type": "Directional", "kelvin": 6800, "pitch": 28, "yaw": 200, "intensity": 1.6, "range": 0, "spotAngle": 0 }, "probeVolume": true },
+        { "id": "loc_village_hub", "keyLight": { "type": "Directional", "kelvin": 5200, "pitch": 45, "yaw": 150, "intensity": 2.0, "range": 0, "spotAngle": 0 }, "probeVolume": true }
+    ]
+}

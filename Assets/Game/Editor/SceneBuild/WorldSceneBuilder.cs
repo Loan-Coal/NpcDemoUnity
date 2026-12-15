@@ -98,6 +98,7 @@ namespace NpcDemo.Editor.SceneBuild
             Root(scene, DialogueBoxName).AddComponent<DialogueBox>().Panel = panel;
             AddNpcBodies(scene, NpcBodyMap.Load(NpcBodyMap.DataPath));
             AddWorldTravel(scene, layout);
+            LightingBuilder.Apply(scene);
         }
 
         private static void AddWorldTravel(Scene scene, WorldLayout layout)

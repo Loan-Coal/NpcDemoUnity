@@ -1,0 +1,13 @@
+[
+  { "image": "street_00.png", "x": -1.0, "z": -20.0, "triangles": 456247, "frameMs": 4.99 },
+  { "image": "street_01.png", "x": 3.0, "z": -20.0, "triangles": 417877, "frameMs": 2.61 },
+  { "image": "street_02.png", "x": 7.0, "z": -20.0, "triangles": 357750, "frameMs": 2.12 },
+  { "image": "street_03.png", "x": 11.0, "z": -20.0, "triangles": 312201, "frameMs": 2.33 },
+  { "image": "street_04.png", "x": 15.0, "z": -20.0, "triangles": 245400, "frameMs": 2.58 },
+  { "image": "street_05.png", "x": 19.0, "z": -20.0, "triangles": 207574, "frameMs": 2.53 },
+  { "image": "street_06.png", "x": 23.0, "z": -20.0, "triangles": 152377, "frameMs": 2.11 },
+  { "image": "street_07.png", "x": 27.0, "z": -20.0, "triangles": 115007, "frameMs": 2.06 },
+  { "image": "street_08.png", "x": 31.0, "z": -20.0, "triangles": 78389, "frameMs": 2.09 },
+  { "image": "street_09.png", "x": 35.0, "z": -20.0, "triangles": 53123, "frameMs": 1.99 },
+  { "image": "street_10.png", "x": 39.0, "z": -20.0, "triangles": 22029, "frameMs": 2.01 }
+]

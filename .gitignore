@@ -42,3 +42,6 @@ __pycache__/
 
 # Written by `unity test` in the project root when no --output is given
 /test-results.xml
+
+# Player builds
+/Builds/
