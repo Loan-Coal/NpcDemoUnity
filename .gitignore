@@ -39,3 +39,6 @@ crashlytics-build.properties
 __pycache__/
 # Local tool of a side session (owner, 2026-12-03)
 /scripts/prep_refs.py
+
+# Written by `unity test` in the project root when no --output is given
+/test-results.xml
