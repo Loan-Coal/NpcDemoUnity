@@ -4,32 +4,37 @@ using UnityEngine.InputSystem;
 
 namespace NpcDemo.Presentation
 {
-    /// <summary>Third-person camera behind and above the player; mouse X orbits it (yaw only). The cursor is locked
-    /// while walking and freed, with orbit paused, while the dialogue panel is open.</summary>
+    /// <summary>Third-person camera behind and above the player; mouse X and Y orbit and tilt it, the wheel zooms. The cursor is locked
+    /// while walking and freed, with orbit, tilt and zoom paused, while the dialogue panel is open.</summary>
     [RequireComponent(typeof(CinemachineCamera))]
     [DefaultExecutionOrder(-200)]
     public sealed class FollowCamera : MonoBehaviour
     {
         const float DefaultDistance = 5f;
-        const float DefaultHeight = 2f;
-        const float LookHeight = 0.8f;
+        const float LookHeight = 1.2f;
+        const float DefaultPitch = 19f;
+        const float MaxUpDegrees = 30f;
+        const float MaxDownDegrees = 60f;
+        const float LookAhead = 3f;
+        const float MinZoom = 2f;
+        const float MaxZoom = 6f;
+        const float ZoomPerUnit = 0.005f;
         const float DegreesPerPixel = 0.1f;
         const float CollisionRadius = 0.25f;
-        const float MinDistance = 1.2f;
-        const float ShoulderOffset = 0.7f;
-        const float PullInLift = 2f;
-        const float LookAhead = 3f;
+        const float MinDistance = 0.3f;
+        const float ShoulderOffset = 1.4f;
 
         [SerializeField] float _followDistance = DefaultDistance;
-        [SerializeField] float _height = DefaultHeight;
 
         CinemachineCamera? _cm;
         float _yaw;
+        float _pitch = DefaultPitch;
         bool _yawInitialised;
 
         public DialoguePanel? Panel;
 
         public float FollowDistance => _followDistance;
+        public float Yaw => _yaw;
 
         public Transform? Target
         {
@@ -46,13 +51,10 @@ namespace NpcDemo.Presentation
                 cameraObject.AddComponent<CinemachineBrain>();
         }
 
-        static Vector3 PullInFrontOfWalls(Transform target, Vector3 look, Vector3 desired)
+        static float FreeDistance(Transform target, Vector3 from, Vector3 dir, float dist)
         {
-            var dir = desired - look;
-            var dist = dir.magnitude;
-            if (dist < 0.01f) return desired;
-            dir /= dist;
-            var hits = Physics.SphereCastAll(look, CollisionRadius, dir, dist, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            if (dist < 0.01f) return dist;
+            var hits = Physics.SphereCastAll(from, CollisionRadius, dir, dist, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             var best = dist;
             foreach (var h in hits)
             {
@@ -60,10 +62,14 @@ namespace NpcDemo.Presentation
                 if (h.collider.GetComponentInParent<CharacterController>() != null) continue;
                 best = Mathf.Min(best, h.distance);
             }
-            if (best >= dist) return desired;
-            var pulled = look + dir * Mathf.Max(MinDistance, best);
-            pulled.y += (1f - best / dist) * PullInLift;
-            return pulled;
+            return best >= dist ? dist : Mathf.Max(MinDistance, best);
+        }
+
+        float DistanceBeyondPivot(Vector3 pivotFromOrigin, Vector3 backDir)
+        {
+            var along = Vector3.Dot(pivotFromOrigin, backDir);
+            var disc = along * along - pivotFromOrigin.sqrMagnitude + _followDistance * _followDistance;
+            return Mathf.Max(0f, -along + Mathf.Sqrt(Mathf.Max(0f, disc)));
         }
 
         void LateUpdate()
@@ -76,16 +82,23 @@ namespace NpcDemo.Presentation
             Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
             Cursor.visible = paused;
             var mouse = Mouse.current;
-            if (!paused && mouse != null) _yaw += mouse.delta.x.ReadValue() * DegreesPerPixel;
+            if (!paused && mouse != null)
+            {
+                _yaw += mouse.delta.x.ReadValue() * DegreesPerPixel;
+                _pitch = Mathf.Clamp(_pitch - mouse.delta.y.ReadValue() * DegreesPerPixel, -MaxUpDegrees, MaxDownDegrees);
+                _followDistance = Mathf.Clamp(_followDistance - mouse.scroll.y.ReadValue() * ZoomPerUnit, MinZoom, MaxZoom);
+            }
 
-            var look = target.position + Vector3.up * LookHeight;
-            var offset = Quaternion.Euler(0f, _yaw, 0f) * new Vector3(0f, 0f, -Mathf.Sqrt(Mathf.Max(0f, _followDistance * _followDistance - _height * _height)));
-            var pos = target.position + Vector3.up * _height + offset + Quaternion.Euler(0f, _yaw, 0f) * Vector3.right * ShoulderOffset;
-            var free = pos;
-            pos = PullInFrontOfWalls(target, look, pos);
-            var squeeze = 1f - Mathf.Clamp01((pos - look).magnitude / Mathf.Max(0.01f, (free - look).magnitude));
-            var aim = look + Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * (squeeze * LookAhead);
-            transform.SetPositionAndRotation(pos, Quaternion.LookRotation(aim - pos));
+            var origin = target.position;
+            var look = origin + Vector3.up * LookHeight;
+            var rot = Quaternion.Euler(_pitch, _yaw, 0f);
+            var back = -(rot * Vector3.forward);
+            var side = Quaternion.Euler(0f, _yaw, 0f) * Vector3.right;
+            var behind = look + back * FreeDistance(target, look, back, DistanceBeyondPivot(look - origin, back));
+            var pos = behind + side * FreeDistance(target, behind, side, ShoulderOffset);
+            var flat = Vector3.ProjectOnPlane(look + Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * LookAhead - pos, Vector3.up);
+            var yaw = flat.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(flat).eulerAngles.y : _yaw;
+            transform.SetPositionAndRotation(pos, Quaternion.Euler(_pitch, yaw, 0f));
         }
     }
 }

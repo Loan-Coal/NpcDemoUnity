@@ -18,6 +18,8 @@ namespace NpcDemo.Presentation
 
         static Quaternion CameraYaw()
         {
+            var follow = Object.FindFirstObjectByType<FollowCamera>();
+            if (follow != null) return Quaternion.Euler(0f, follow.Yaw, 0f);
             var cam = Camera.main;
             if (cam == null) return Quaternion.identity;
             var fwd = Vector3.ProjectOnPlane(cam.transform.forward, Vector3.up);
