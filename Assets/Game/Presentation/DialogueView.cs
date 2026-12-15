@@ -16,6 +16,7 @@ namespace NpcDemo.Presentation
 
         readonly List<Renderer> _hidden = new List<Renderer>();
         bool _showing;
+        NpcBody? _body;
 
         public DialoguePanel Panel
         {
@@ -60,7 +61,9 @@ namespace NpcDemo.Presentation
             var npc = player != null ? player.GetComponent<InteractionDialogue>()?.CurrentNpc : null;
             if (npc == null) return;
             _showing = true;
-            _dialogueCamera.ActivateFor(npc.transform);
+            _body = npc.GetComponent<NpcBody>();
+            float turn = _body != null ? _body.BeginDialogue(player!.transform, _dialogueCamera.transform) : 0f;
+            _dialogueCamera.ActivateFor(npc.transform, turn);
             SetPriority(OpenPriority);
             foreach (var r in player!.GetComponentsInChildren<Renderer>())
             {
@@ -73,6 +76,8 @@ namespace NpcDemo.Presentation
         void Hide()
         {
             _showing = false;
+            if (_body != null) _body.EndDialogue();
+            _body = null;
             SetPriority(ClosedPriority);
             foreach (var r in _hidden)
                 if (r != null) r.enabled = true;

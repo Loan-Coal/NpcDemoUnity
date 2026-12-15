@@ -29,6 +29,12 @@ namespace NpcDemo.Presentation
         /// <summary>World-space look-at target (e.g. player Transform). Null disables look-at.</summary>
         public Transform LookAtTarget { get; set; }
 
+        /// <summary>Height above the target's position that the head looks at: an eye height for a player's feet, 0 for a camera.</summary>
+        public float LookAtHeight { get; set; } = EyeHeight;
+
+        /// <summary>The way the body faces, flat.</summary>
+        public Vector3 Facing => BodyForward();
+
         /// <summary>True when foot IK keeps the soles out of the floor (any state of a Humanoid body, Walk included). Set each Update.</summary>
         public bool IsFootIkActive { get; private set; }
 
@@ -162,7 +168,7 @@ namespace NpcDemo.Presentation
         {
             var eye = transform.position + Vector3.up * EyeHeight;
             var aim = LookAtTarget != null
-                ? LookAtTarget.position + Vector3.up * EyeHeight
+                ? LookAtTarget.position + Vector3.up * LookAtHeight
                 : eye + BodyForward() * AheadMetres;
             var toAim = aim - eye;
             var lowered = Quaternion.AngleAxis(ThinkGazeLowerDegrees * _thinking, Vector3.Cross(Vector3.up, toAim)) * toAim;

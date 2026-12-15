@@ -31,7 +31,7 @@ namespace NpcDemo.Presentation
         public bool IsCloseUp { get; private set; }
 
         /// <summary>Sets the lens and positions this camera in front of bodyRoot's face, its head in the upper third.</summary>
-        public void ActivateFor(Transform bodyRoot)
+        public void ActivateFor(Transform bodyRoot, float turnDegrees = 0f)
         {
             IsCloseUp = HasUsableBlendshapes(bodyRoot);
             float fov      = IsCloseUp ? CloseUpFov : MediumFov;
@@ -46,8 +46,11 @@ namespace NpcDemo.Presentation
             var head = HeadLocator.Locate(bodyRoot);
             float frameHeight = head.Height / fraction;
             float distance    = frameHeight * 0.5f / Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad);
-            var camPos = head.Centre + head.Forward * distance;
-            var aim    = head.Centre - Vector3.up * ((viewportY - 0.5f) * frameHeight);
+            var turn   = Quaternion.AngleAxis(turnDegrees, Vector3.up);
+            var pivot  = bodyRoot.root.position;
+            var centre = pivot + turn * (head.Centre - pivot);
+            var camPos = centre + turn * head.Forward * distance;
+            var aim    = centre - Vector3.up * ((viewportY - 0.5f) * frameHeight);
             transform.SetPositionAndRotation(camPos, Quaternion.LookRotation(aim - camPos));
         }
 
