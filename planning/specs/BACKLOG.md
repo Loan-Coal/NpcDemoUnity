@@ -9,7 +9,7 @@ This file is generated from the spec files in this folder. Edit the specs, then 
 | A6.6b | Recipe B: one house's pieces in the gallery | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | A6.8a | Recipe D `ground_vegetation`: cobble, mud and dirt | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | A6.8b | Recipe D: grass, trees and bushes | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
-| A6.9 | The slice: one village street corner | yes | A6.3, assetlab:L7.10, assetlab:L4.2, A6.6b, A6.8a, A6.8b, G2.4, G7.2a, G8.0 | M6 through G8.1. Owner set ready 2026-12-09. mira_innkeeper comes from assetlab:L7.10, the props from assetlab:L4.2 (A6.7 dropped); scoring the slice is the owner's (assetlab:L11.3). Owner answers 2026-12-09: second NPC mira_innkeeper, the outdoor five props, NPCs as static figures (npc_bodies.json unchanged), hand-work 0 or owner. |
+| A6.9 | The slice: one village street corner | yes | A6.3, assetlab:L7.10, assetlab:L4.2, A6.6b, A6.8a, A6.8b, G2.4, G7.2a, G8.0 | M6 through G8.1. Owner set ready 2026-12-09. mira_innkeeper comes from assetlab:L7.10, the props from assetlab:L4.2 (A6.7 dropped); scoring the slice is the owner's (assetlab:L11.3). Owner answers 2026-12-09: second NPC mira_innkeeper, the outdoor five props, NPCs as static figures (npc_bodies.json unchanged), hand-work 0 or owner. done |
 | G0.1 | Cut the first engine release and bring the demo stack up | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G0.2 | Generate the DTOs from the tagged spec | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G0.4 | Move to engine-v0.2.0 (actions and quests) | no | G0.2, npcsystem:T46.7, npcsystem:T47, npcsystem:O24 | Owner run kept: engine-upgrade.ps1 wipes the demo Neo4j volume and brings the live release stack up, and the fixtures are recorded from it (D-025: live engine work is the owner's). The tag itself is npcsystem:O24. owner run: on a night without the NPCSystem loop (the demo stack and Ollama share the GPU), once npcsystem:O24 has tagged `engine-v0.2.0`: `scripts\engine-upgrade.ps1 0.2.0`. It sets `ENGINE_VERSION`, **wipes the demo's Neo4j volume**, rebuilds, re-seeds, regenerates the DTOs and runs the gate. Then have a session re-record the fixtures from the requests in the Fixtures README. |
@@ -17,7 +17,7 @@ This file is generated from the spec files in this folder. Edit the specs, then 
 | G2.2 | Player controller and interaction | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G2.3 | Tick on arrival with an arrival subtitle | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G2.4 | Village exterior greybox and multi-village layout (ART-DEC-001) | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
-| G2.5 | Doors and travel: walk from room to room | yes | G2.3, G2.4, G7.8, G9.1c | owner approved 2026-12-12 (spec-builder). M2 (in M2's depends_on); G7.6 waits for it too. |
+| G2.5 | Doors and travel: walk from room to room | yes | G2.3, G2.4, G7.8, G9.1c | owner approved 2026-12-12 (spec-builder). M2 (in M2's depends_on); G7.6 waits for it too. done |
 | G3.1 | npc_id → body map and the startup check | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G4.1 | Dialogue panel | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G4.2 | Relationship meter | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
@@ -32,24 +32,24 @@ This file is generated from the spec files in this folder. Edit the specs, then 
 | G7.2a | NPC bodies: animation and look-at (engine-free) | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G7.2b | Body map: the three heroes (Sorn, Aldric, Henryk) | yes | G7.2a, G3.1, G7.2d, assetlab:L7.12, assetlab:L7.13 | Bodies: captain_sorn from assetlab:L7.12, aldric_merchant and old_henryk from assetlab:L7.13. Mira, Sera and Lira are placed by G7.2c/G7.2d. Real promoted bodies only, no capsules. |
 | G7.2c | MVP body map: Lira alone, no capsules | yes | G7.2a, G3.1, A6.3 | done |
-| G7.2d | v2 body map: the tavern trio | yes | G7.2c, G7.5, assetlab:L7.10 |  |
+| G7.2d | v2 body map: the tavern trio | yes | G7.2c, G7.5, assetlab:L7.10 | done |
 | G7.3b | Emotion badge | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G7.4 | v2 acceptance: the tavern with three NPCs, live | no | G7.6, G7.2d, M2 | ready false: has an Owner-run line, never dispatched. owner run: as G7.6, and talk to Mira, Sera and Lira in turn. |
 | G7.5 | The playable scene: walk to an NPC and talk | yes | G2.1, G2.2, G4.1, G7.2a, G7.2c | done |
 | G7.6 | MVP acceptance: walk to Lira and talk, live | no | G4.3, G7.5, G7.10, G2.5, M1 | Done: the owner played MVP1 live and signed it off on 2026-12-14 (docs/ACCEPTANCE_MVP.md). Defects are TICKETS.md 28 and 29. owner run: with the engine-v0.1.0 stack up (`scripts\engine-up.ps1`), open `Assets/Scenes/Thornfield.unity`, press Play, walk into the back room, press E at Lira and talk for three turns. done |
 | G7.7 | Face driver: visemes from a 12 chars/s reveal and an expression per emotion | yes | G4.1, G7.3b, A6.3 | Later. Lira's FBX already carries 52 ARKit + 15 Meta viseme shapes, so no AssetLab L8.x dependency. Adding FaceDriver to the scene is out of scope. done |
-| G7.8 | Third-person follow camera and camera-relative movement | yes | G7.5 | owner approved 2026-12-09 (spec-builder). M2 (in M2's depends_on). |
-| G7.9 | Dialogue view: cut to the NPC's face and bust | yes | G7.8 | owner approved 2026-12-12 (spec-builder). M2 (in M2's depends_on). Owner choice 2026-12-12: face and bust. |
-| G7.10 | Dialogue box: read, type and send on screen | yes | G7.9, G9.1c | owner approved 2026-12-12 (spec-builder). M2 (in M2's depends_on); G7.6 waits for it too. |
-| G7.11 | The NPC's face moves in the game: lips and emotion | yes | G7.7, G7.10 | owner approved 2026-12-12 (spec-builder). M2 (in M2's depends_on). Ticket 27 (emotion stills and weights) is separate. |
+| G7.8 | Third-person follow camera and camera-relative movement | yes | G7.5 | owner approved 2026-12-09 (spec-builder). M2 (in M2's depends_on). done |
+| G7.9 | Dialogue view: cut to the NPC's face and bust | yes | G7.8 | owner approved 2026-12-12 (spec-builder). M2 (in M2's depends_on). Owner choice 2026-12-12: face and bust. done |
+| G7.10 | Dialogue box: read, type and send on screen | yes | G7.9, G9.1c | owner approved 2026-12-12 (spec-builder). M2 (in M2's depends_on); G7.6 waits for it too. done |
+| G7.11 | The NPC's face moves in the game: lips and emotion | yes | G7.7, G7.10 | owner approved 2026-12-12 (spec-builder). M2 (in M2's depends_on). Ticket 27 (emotion stills and weights) is separate. done |
 | G7.12 | Lira's emotions: close-up stills, and faces that differ | yes | G7.11 | owner approved 2026-12-13. Not in M2's depends_on, so it does not hold up M2. Owner decision 2026-12-15 (replaces 2026-12-14): strengthen agitated, scared, fearful, sad and angry in `facial_expressions.json`. The 2026-12-13 run that showed every emotion passing was wrong: these five reach only 0.18 to 0.45 of the smile, and 0.5 is needed. The limits stay. The test-writer may update `FaceDriverTests.Stills_One_Per_Non_Neutral_Emotion_And_One_Mid_Reveal_Are_Listed_In_Review` to the new folder. |
 | G7.13 | Walking camera: look up and down, zoom, and see faces | yes | G7.8, G7.9, G8.4 | Owner set ready 2026-12-15. M2 (in M2's depends_on). Owner choice 2026-12-15: tilt and wheel zoom, no invert setting. Waits for G8.4 because both rebuild Thornfield.unity. |
 | G7.14 | The NPC turns to you and looks at you while you talk | yes | G7.9, G7.11, G7.2d | Owner set ready 2026-12-15. M2 (in M2's depends_on). Owner choice 2026-12-15: the body turns too, not only the head. |
 | G8.0 | Environment import check and the gallery scene | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
-| G8.1 | Real sets and the village from the kit | yes | G2.4, A6.9, A6.6b, A6.8a, A6.8b, assetlab:L4.3, assetlab:L4.7, assetlab:L5.4, assetlab:L5.4b, assetlab:L6.4 | M6. Kit from assetlab:L4.7 (non-Prop_ MegaKit), props L4.3, wagon L5.4, castle door L5.4b, vegetation L6.4; ground and the first house are done (A6.8a/b, A6.6b). |
-| G8.2a | Lighting | yes | G8.1 |  |
+| G8.1 | Real sets and the village from the kit | yes | G2.4, A6.9, A6.6b, A6.8a, A6.8b, assetlab:L4.3, assetlab:L4.7, assetlab:L5.4, assetlab:L5.4b, assetlab:L6.4 | M6. Kit from assetlab:L4.7 (non-Prop_ MegaKit), props L4.3, wagon L5.4, castle door L5.4b, vegetation L6.4; ground and the first house are done (A6.8a/b, A6.6b). done |
+| G8.2a | Lighting | yes | G8.1 | done |
 | G8.2b | The VRAM gate with the engine stack up | no | G8.2a, G0.1, G8.3 | ready false: has an Owner-run line, never dispatched. owner run: with the release stack up, start the game with `scripts\gpu-run.ps1 <the built game .exe>` (D-030). Talk to an NPC so the model loads, visit each location and note the peak VRAM. |
-| G8.3 | Windows player build of Thornfield | yes | G7.5 | G8.2b's owner run starts "the built game .exe"; no other task makes one. Owner 2026-12-13: keep b23465b. The player build does not regenerate the scene, because WorldSceneBuilder gives every object new fileIDs (about 3,500 changed lines per build), and the three settings assets the build updated stay. |
+| G8.3 | Windows player build of Thornfield | yes | G7.5 | G8.2b's owner run starts "the built game .exe"; no other task makes one. Owner 2026-12-13: keep b23465b. The player build does not regenerate the scene, because WorldSceneBuilder gives every object new fileIDs (about 3,500 changed lines per build), and the three settings assets the build updated stay. done |
 | G8.4 | The rooms look right: fire pit flat, one room's light at a time, door signs not seen through walls | yes | G8.1, G8.2a, G2.5 | Owner set ready 2026-12-15. M2 (in M2's depends_on). Ground that looks patchy outside the tavern is a separate ticket. |
 | G9.1a | UI style kit (engine-free) | no |  | Done in the roadmap; stub kept because an open task depends on it. done |
 | G9.1b | UI pass on the 7 screens | yes | G9.1a, G9.1c, G6.1, G9.2 |  |
@@ -64,5 +64,5 @@ This file is generated from the spec files in this folder. Edit the specs, then 
 | M4 | Showcase M4: NPCs that act | yes | G5.2 | showcase task. Its depends_on chain is the milestone; the sign-off is separate. |
 | M4.signoff | Sign off M4: NPCs that act | no | M4 | owner sign-off; nothing depends on it, so the loop never waits for it. owner run: read docs/milestones/M4.md, try it by hand, and add a "Signed off" line (date, what worked, defects). |
 | M5 | Showcase M5: Gossip and journal | yes | G6.1, G6.2a | showcase task. Its depends_on chain is the milestone; the sign-off is separate. |
-| M6 | Showcase M6: The village | yes | G8.1, G8.2a | showcase task. Its depends_on chain is the milestone; the sign-off is separate. |
+| M6 | Showcase M6: The village | yes | G8.1, G8.2a | showcase task. Its depends_on chain is the milestone; the sign-off is separate. done |
 | M6.signoff | Sign off M6: The village | no | M6 | owner sign-off; nothing depends on it, so the loop never waits for it. owner run: read docs/milestones/M6.md, try it by hand, and add a "Signed off" line (date, what worked, defects). |
