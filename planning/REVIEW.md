@@ -7,6 +7,8 @@ what to redo next to it (`→ redo: <what>`); a redo becomes a small task in `pl
 Format: `- [ ] <id>: <what to look at> → docs/review/<id>/`
 
 ## Open
+- [ ] old_henryk: character review stills (77 images) → docs/review/old_henryk/
+- [ ] aldric_merchant: character review stills (77 images) → docs/review/aldric_merchant/
 - [ ] captain_sorn: character review stills (75 images) → docs/review/captain_sorn/
 - [ ] A6.9: the village street corner slice (`village_slice`) from eye height, one render from each side: [street from the west](../docs/review/A6.9/street_from_west.png), [street from the east](../docs/review/A6.9/street_from_east.png), [house from the east verge](../docs/review/A6.9/house_from_east_verge.png), [house from the west verge](../docs/review/A6.9/house_from_west_verge.png) → docs/review/A6.9/ → score the slice rows 1-5 in the `## Slice (A6.9)` table of `docs/BAKEOFF.md` (Owner score column, 25 rows)
 - [ ] boulder_01: prop review stills (0 images) → docs/review/boulder_01/

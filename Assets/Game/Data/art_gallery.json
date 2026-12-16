@@ -1612,6 +1612,24 @@
       "source": "ArtSource/raw/heroes/captain_sorn.png",
       "licence": "personal-use",
       "redistributable": false
+    },
+    {
+      "id": "aldric_merchant",
+      "kind": "character",
+      "path": "Assets/Art/Characters/aldric_merchant/character.fbx",
+      "route": "generated",
+      "source": "ArtSource/raw/heroes/aldric_merchant.png",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "old_henryk",
+      "kind": "character",
+      "path": "Assets/Art/Characters/old_henryk/character.fbx",
+      "route": "generated",
+      "source": "ArtSource/raw/heroes/old_henryk.png",
+      "licence": "personal-use",
+      "redistributable": false
     }
   ]
 }
