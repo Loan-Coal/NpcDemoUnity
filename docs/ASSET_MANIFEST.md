@@ -185,3 +185,4 @@ Every asset in `Assets/Art/` has exactly one row. `demo-asset-checks` fails an a
 | dandelion_01 | Assets/Art/Vegetation/dandelion_01/dandelion_01_2k.fbx | generated | dandelion_01_2k.fbx | personal-use | no | — |
 | celandine_01 | Assets/Art/Vegetation/celandine_01/celandine_01_2k.fbx | generated | celandine_01_2k.fbx | personal-use | no | — |
 | boulder_01 | Assets/Art/Props/boulder_01/boulder_01_2k.fbx | generated | boulder_01_2k.fbx | personal-use | no | — |
+| captain_sorn | Assets/Art/Characters/captain_sorn/character.fbx | generated | ArtSource/raw/heroes/captain_sorn.png | personal-use | no | — |
