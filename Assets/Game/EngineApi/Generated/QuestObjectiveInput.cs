@@ -25,10 +25,10 @@ using OpenAPIDateConverter = NpcDemo.EngineApi.Generated.Client.OpenAPIDateConve
 namespace NpcDemo.EngineApi.Generated.Model
 {
     /// <summary>
-    /// One quest objective definition in API payloads.  Attributes:     objective_id: Stable identifier for this objective.     target_count: How many times the objective must be satisfied.     objective_type: Verification strategy — &#x60;&#x60;\&quot;deliver\&quot;&#x60;&#x60; checks HAS_ITEM.     target_id: Graph node ID the verifier checks against.
+    /// One quest objective definition with target completion count and graph verification data.  Attributes:     objective_id: Stable identifier for this objective.     target_count: How many times the objective must be satisfied.     objective_type: Verification strategy — &#x60;&#x60;\&quot;deliver\&quot;&#x60;&#x60; checks HAS_ITEM;         others are stubs reserved for future phases.     target_id: Graph node ID the verifier checks against (e.g. item node ID).
     /// </summary>
-    [DataContract(Name = "QuestObjectiveBody")]
-    public partial class QuestObjectiveBody
+    [DataContract(Name = "QuestObjectiveInput")]
+    public partial class QuestObjectiveInput
     {
         /// <summary>
         /// Defines ObjectiveType
@@ -68,23 +68,23 @@ namespace NpcDemo.EngineApi.Generated.Model
         [DataMember(Name = "objective_type", EmitDefaultValue = false)]
         public ObjectiveTypeEnum? ObjectiveType { get; set; }
         /// <summary>
-        /// Initializes a new instance of the <see cref="QuestObjectiveBody" /> class.
+        /// Initializes a new instance of the <see cref="QuestObjectiveInput" /> class.
         /// </summary>
         [JsonConstructorAttribute]
-        protected QuestObjectiveBody() { }
+        protected QuestObjectiveInput() { }
         /// <summary>
-        /// Initializes a new instance of the <see cref="QuestObjectiveBody" /> class.
+        /// Initializes a new instance of the <see cref="QuestObjectiveInput" /> class.
         /// </summary>
         /// <param name="objectiveId">objectiveId (required).</param>
         /// <param name="objectiveType">objectiveType (default to ObjectiveTypeEnum.Deliver).</param>
         /// <param name="targetCount">targetCount (required).</param>
         /// <param name="targetId">targetId.</param>
-        public QuestObjectiveBody(string objectiveId = default(string), ObjectiveTypeEnum? objectiveType = ObjectiveTypeEnum.Deliver, int targetCount = default(int), string targetId = default(string))
+        public QuestObjectiveInput(string objectiveId = default(string), ObjectiveTypeEnum? objectiveType = ObjectiveTypeEnum.Deliver, int targetCount = default(int), string targetId = default(string))
         {
             // to ensure "objectiveId" is required (not null)
             if (objectiveId == null)
             {
-                throw new ArgumentNullException("objectiveId is a required property for QuestObjectiveBody and cannot be null");
+                throw new ArgumentNullException("objectiveId is a required property for QuestObjectiveInput and cannot be null");
             }
             this.ObjectiveId = objectiveId;
             this.TargetCount = targetCount;
@@ -117,7 +117,7 @@ namespace NpcDemo.EngineApi.Generated.Model
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("class QuestObjectiveBody {\n");
+            sb.Append("class QuestObjectiveInput {\n");
             sb.Append("  ObjectiveId: ").Append(ObjectiveId).Append("\n");
             sb.Append("  ObjectiveType: ").Append(ObjectiveType).Append("\n");
             sb.Append("  TargetCount: ").Append(TargetCount).Append("\n");

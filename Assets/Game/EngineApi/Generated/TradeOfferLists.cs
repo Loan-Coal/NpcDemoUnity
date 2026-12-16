@@ -25,43 +25,48 @@ using OpenAPIDateConverter = NpcDemo.EngineApi.Generated.Client.OpenAPIDateConve
 namespace NpcDemo.EngineApi.Generated.Model
 {
     /// <summary>
-    /// One item reward payload in quest API requests.
+    /// What an NPC sells to a player and what it would buy from them.
     /// </summary>
-    [DataContract(Name = "QuestRewardItemBody")]
-    public partial class QuestRewardItemBody
+    [DataContract(Name = "TradeOfferLists")]
+    public partial class TradeOfferLists
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="QuestRewardItemBody" /> class.
+        /// Initializes a new instance of the <see cref="TradeOfferLists" /> class.
         /// </summary>
         [JsonConstructorAttribute]
-        protected QuestRewardItemBody() { }
+        protected TradeOfferLists() { }
         /// <summary>
-        /// Initializes a new instance of the <see cref="QuestRewardItemBody" /> class.
+        /// Initializes a new instance of the <see cref="TradeOfferLists" /> class.
         /// </summary>
-        /// <param name="itemId">itemId (required).</param>
-        /// <param name="quantity">quantity (default to 1).</param>
-        public QuestRewardItemBody(string itemId = default(string), int quantity = 1)
+        /// <param name="forSale">forSale (required).</param>
+        /// <param name="wouldBuy">wouldBuy (required).</param>
+        public TradeOfferLists(List<TradeOffer> forSale = default(List<TradeOffer>), List<TradeOffer> wouldBuy = default(List<TradeOffer>))
         {
-            // to ensure "itemId" is required (not null)
-            if (itemId == null)
+            // to ensure "forSale" is required (not null)
+            if (forSale == null)
             {
-                throw new ArgumentNullException("itemId is a required property for QuestRewardItemBody and cannot be null");
+                throw new ArgumentNullException("forSale is a required property for TradeOfferLists and cannot be null");
             }
-            this.ItemId = itemId;
-            this.Quantity = quantity;
+            this.ForSale = forSale;
+            // to ensure "wouldBuy" is required (not null)
+            if (wouldBuy == null)
+            {
+                throw new ArgumentNullException("wouldBuy is a required property for TradeOfferLists and cannot be null");
+            }
+            this.WouldBuy = wouldBuy;
         }
 
         /// <summary>
-        /// Gets or Sets ItemId
+        /// Gets or Sets ForSale
         /// </summary>
-        [DataMember(Name = "item_id", IsRequired = true, EmitDefaultValue = true)]
-        public string ItemId { get; set; }
+        [DataMember(Name = "for_sale", IsRequired = true, EmitDefaultValue = true)]
+        public List<TradeOffer> ForSale { get; set; }
 
         /// <summary>
-        /// Gets or Sets Quantity
+        /// Gets or Sets WouldBuy
         /// </summary>
-        [DataMember(Name = "quantity", EmitDefaultValue = false)]
-        public int Quantity { get; set; }
+        [DataMember(Name = "would_buy", IsRequired = true, EmitDefaultValue = true)]
+        public List<TradeOffer> WouldBuy { get; set; }
 
         /// <summary>
         /// Returns the string presentation of the object
@@ -70,9 +75,9 @@ namespace NpcDemo.EngineApi.Generated.Model
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("class QuestRewardItemBody {\n");
-            sb.Append("  ItemId: ").Append(ItemId).Append("\n");
-            sb.Append("  Quantity: ").Append(Quantity).Append("\n");
+            sb.Append("class TradeOfferLists {\n");
+            sb.Append("  ForSale: ").Append(ForSale).Append("\n");
+            sb.Append("  WouldBuy: ").Append(WouldBuy).Append("\n");
             sb.Append("}\n");
             return sb.ToString();
         }

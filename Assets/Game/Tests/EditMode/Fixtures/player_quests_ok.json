@@ -1,0 +1,1 @@
+{"success":true,"data":[{"quest_id":"aldric_deliver_quest","title":"Return the Ancient Amulet","status":"accepted","objectives":[{"objective_id":"deliver_amulet","target_count":1,"objective_type":"deliver","target_id":"ancient_amulet"}],"choice_ids":["aldric","lira"],"chosen_choice_id":null,"currency_reward":null}],"meta":null}

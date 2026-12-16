@@ -26,7 +26,7 @@ namespace NpcDemo.Tests.PlayMode.Showcase
         const string ImageDir = "docs/milestones/M1";
         const string DocPath = "docs/milestones/M1.md";
         const string ReplyFragment = "Good evening to you.";
-        const string FullReplyMarker = "spectacle";
+        const string FullReplyMarker = "traveling long";
         const float StartDistance = 3f;
         const float InteractRange = 2.5f;
         const float RangeMargin = 0.3f;

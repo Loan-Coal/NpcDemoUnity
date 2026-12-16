@@ -25,28 +25,28 @@ using OpenAPIDateConverter = NpcDemo.EngineApi.Generated.Client.OpenAPIDateConve
 namespace NpcDemo.EngineApi.Generated.Model
 {
     /// <summary>
-    /// OkEnvelopeQuestChooseResponse
+    /// OkEnvelopeListQuestView
     /// </summary>
-    [DataContract(Name = "OkEnvelope_QuestChooseResponse_")]
-    public partial class OkEnvelopeQuestChooseResponse
+    [DataContract(Name = "OkEnvelope_list_QuestView__")]
+    public partial class OkEnvelopeListQuestView
     {
         /// <summary>
-        /// Initializes a new instance of the <see cref="OkEnvelopeQuestChooseResponse" /> class.
+        /// Initializes a new instance of the <see cref="OkEnvelopeListQuestView" /> class.
         /// </summary>
         [JsonConstructorAttribute]
-        protected OkEnvelopeQuestChooseResponse() { }
+        protected OkEnvelopeListQuestView() { }
         /// <summary>
-        /// Initializes a new instance of the <see cref="OkEnvelopeQuestChooseResponse" /> class.
+        /// Initializes a new instance of the <see cref="OkEnvelopeListQuestView" /> class.
         /// </summary>
         /// <param name="data">data (required).</param>
         /// <param name="meta">meta.</param>
         /// <param name="success">success (default to true).</param>
-        public OkEnvelopeQuestChooseResponse(QuestChooseResponse data = default(QuestChooseResponse), Dictionary<string, Object> meta = default(Dictionary<string, Object>), bool success = true)
+        public OkEnvelopeListQuestView(List<QuestView> data = default(List<QuestView>), Dictionary<string, Object> meta = default(Dictionary<string, Object>), bool success = true)
         {
             // to ensure "data" is required (not null)
             if (data == null)
             {
-                throw new ArgumentNullException("data is a required property for OkEnvelopeQuestChooseResponse and cannot be null");
+                throw new ArgumentNullException("data is a required property for OkEnvelopeListQuestView and cannot be null");
             }
             this.Data = data;
             this.Meta = meta;
@@ -57,7 +57,7 @@ namespace NpcDemo.EngineApi.Generated.Model
         /// Gets or Sets Data
         /// </summary>
         [DataMember(Name = "data", IsRequired = true, EmitDefaultValue = true)]
-        public QuestChooseResponse Data { get; set; }
+        public List<QuestView> Data { get; set; }
 
         /// <summary>
         /// Gets or Sets Meta
@@ -78,7 +78,7 @@ namespace NpcDemo.EngineApi.Generated.Model
         public override string ToString()
         {
             StringBuilder sb = new StringBuilder();
-            sb.Append("class OkEnvelopeQuestChooseResponse {\n");
+            sb.Append("class OkEnvelopeListQuestView {\n");
             sb.Append("  Data: ").Append(Data).Append("\n");
             sb.Append("  Meta: ").Append(Meta).Append("\n");
             sb.Append("  Success: ").Append(Success).Append("\n");

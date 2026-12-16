@@ -24,7 +24,7 @@ namespace NpcDemo.Tests.PlayMode.Showcase
         const string FixturesFolder = "Game/Tests/EditMode/Fixtures";
         const string ImageDir = "docs/milestones/M2";
         const string DocPath = "docs/milestones/M2.md";
-        const string FullReplyMarker = "spectacle";
+        const string FullReplyMarker = "traveling long";
         const float PlayerLift = 0.1f;
         const float ApproachDistance = 1.5f;
         const float SlowFrameSec = 0.1f;

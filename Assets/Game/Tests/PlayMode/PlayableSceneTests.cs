@@ -96,7 +96,7 @@ namespace NpcDemo.Tests.PlayMode
             Assert.That(panel.IsOpen, Is.True, "E in range opens the dialogue panel");
             Assert.That(panel.TrySend("Good evening. Busy night?"), Is.Null, "the open panel accepts a message");
             float waited = 0f;
-            while (!panel.RevealedText.Contains("spectacle") && waited < RevealTimeoutSec)
+            while (!panel.RevealedText.Contains("traveling long") && waited < RevealTimeoutSec)
             {
                 yield return null;
                 waited += Time.deltaTime;

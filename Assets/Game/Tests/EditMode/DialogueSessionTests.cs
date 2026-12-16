@@ -100,9 +100,9 @@ namespace NpcDemo.Tests.EditMode
         // -------------------------------------------------------------------------
 
         [Test]
-        public async Task Memories_Empty_In_Fixture_Badge_Hidden()
+        public async Task Memories_Empty_Badge_Hidden()
         {
-            var fake = new FakeHttpSender(200, ReadFixture("dialogue_ok.json"));
+            var fake = new FakeHttpSender(200, BuildDialogueJson("She says this.", new string[0], "sess1"));
             var fallback = FallbackLines.Parse(FallbackJson, "test");
             var session = new DialogueSession("mira_innkeeper",
                 new RestTransport(TestConfig(), fake), fallback, "player_demo");
@@ -110,7 +110,7 @@ namespace NpcDemo.Tests.EditMode
             await session.SendAsync("Hello");
 
             Assert.That(session.MemoriesRecalled.Count, Is.EqualTo(0),
-                "dialogue_ok.json has empty memories_recalled; badge should be hidden");
+                "no memories recalled; badge should be hidden");
         }
 
         [Test]
