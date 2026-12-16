@@ -23,6 +23,8 @@ namespace NpcDemo.Game
             public int? CurrencyReward { get; set; }
         }
 
+        public event Action? OnQuestAccepted;
+
         const int RequestTimeoutSeconds = 10;
         const string AcceptType = "accept_quest";
         const string CompleteType = "complete_quest";
@@ -86,6 +88,7 @@ namespace NpcDemo.Game
 
             _pendingActionIds.Remove(intent);
             Apply(JObject.Parse(json));
+            if (type == AcceptType) OnQuestAccepted?.Invoke();
             return true;
         }
 

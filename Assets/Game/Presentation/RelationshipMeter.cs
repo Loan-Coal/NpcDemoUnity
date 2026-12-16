@@ -12,6 +12,8 @@ namespace NpcDemo.Presentation
     /// Call <see cref="RefreshAsync"/> when the dialogue panel opens and after each reply.</summary>
     public sealed class RelationshipMeter : MonoBehaviour
     {
+        public event System.Action? OnTrustGained;
+
         /// <summary>Timeout used for the relationship endpoint.</summary>
         public const int RelationshipTimeoutSeconds = 10;
 
@@ -46,6 +48,7 @@ namespace NpcDemo.Presentation
         void Apply(string dataJson)
         {
             var root = JObject.Parse(dataJson);
+            var previousTrust = Trust;
             Trust = root["trust"]?.Value<int>() ?? 0;
             Fear = root["fear"]?.Value<int>() ?? 0;
             Affection = root["affection"]?.Value<int>() ?? 0;
@@ -53,6 +56,7 @@ namespace NpcDemo.Presentation
             Standing = Enum.TryParse<Standing>(standingStr, ignoreCase: true, out var st)
                 ? st : Standing.NEUTRAL;
             HasData = true;
+            if (Trust > previousTrust) OnTrustGained?.Invoke();
         }
     }
 }

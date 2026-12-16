@@ -8,6 +8,8 @@ namespace NpcDemo.Presentation
     /// <summary>Shows the RumorJournal cards as plain text, linked retellings listed under each card; Tab toggles it.</summary>
     public sealed class RumorJournalView : MonoBehaviour
     {
+        public event System.Action? OnToggled;
+
         RumorJournal? _journal;
         string _text = string.Empty;
 
@@ -24,6 +26,7 @@ namespace NpcDemo.Presentation
         {
             IsOpen = !IsOpen;
             if (IsOpen) Redraw();
+            OnToggled?.Invoke();
         }
 
         void Update()

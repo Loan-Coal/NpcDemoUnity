@@ -22,6 +22,8 @@ namespace NpcDemo.Game
             public int Price { get; set; }
         }
 
+        public event Action? OnChoiceConfirmed;
+
         const int RequestTimeoutSeconds = 10;
         const string AldricChoice = "aldric";
         const string LiraChoice = "lira";
@@ -64,6 +66,7 @@ namespace NpcDemo.Game
                 }
 
                 var action = new JObject { ["type"] = "complete_quest", ["quest_id"] = QuestId, ["choice_id"] = choiceId };
+                OnChoiceConfirmed?.Invoke();
                 var json = await PostAsync(_pendingChoiceActionId, action, ct);
                 if (json == null) return false;
 

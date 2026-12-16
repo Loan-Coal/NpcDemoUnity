@@ -185,4 +185,11 @@ Every asset in `Assets/Art/` has exactly one row. `demo-asset-checks` fails an a
 | dandelion_01 | Assets/Art/Vegetation/dandelion_01/dandelion_01_2k.fbx | generated | dandelion_01_2k.fbx | personal-use | no | â€” |
 | celandine_01 | Assets/Art/Vegetation/celandine_01/celandine_01_2k.fbx | generated | celandine_01_2k.fbx | personal-use | no | â€” |
 | boulder_01 | Assets/Art/Props/boulder_01/boulder_01_2k.fbx | generated | boulder_01_2k.fbx | personal-use | no | â€” |
+| amb_tavern.ogg | Assets/Art/Audio/amb_tavern.ogg | cc0 | OpenGameArt https://opengameart.org/content/fireplace-sound-loop | CC0 | yes | — |
+| amb_market.ogg | Assets/Art/Audio/amb_market.ogg | cc0 | OpenGameArt https://opengameart.org/content/crowd-shoutingspeaking-ambience | CC0 | yes | — |
+| amb_barracks.ogg | Assets/Art/Audio/amb_barracks.ogg | cc0 | OpenGameArt https://opengameart.org/content/mild-wind-background-noise | CC0 | yes | — |
+| ui_quest_accepted.ogg | Assets/Art/Audio/ui_quest_accepted.ogg | cc0 | OpenGameArt https://opengameart.org/content/bell-dingschimes | CC0 | yes | — |
+| ui_journal.ogg | Assets/Art/Audio/ui_journal.ogg | cc0 | OpenGameArt https://opengameart.org/content/10-book-page-flips | CC0 | yes | — |
+| ui_trust_gained.ogg | Assets/Art/Audio/ui_trust_gained.ogg | cc0 | OpenGameArt https://opengameart.org/content/bell-dingschimes | CC0 | yes | — |
+| ui_fork_confirmed.ogg | Assets/Art/Audio/ui_fork_confirmed.ogg | cc0 | OpenGameArt https://opengameart.org/content/menu-choice | CC0 | yes | — |
 | captain_sorn | Assets/Art/Characters/captain_sorn/character.fbx | generated | ArtSource/raw/heroes/captain_sorn.png | personal-use | no | â€” |
