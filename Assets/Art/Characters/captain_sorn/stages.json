@@ -1,0 +1,28 @@
+[
+  {
+    "stage": "canonicalize",
+    "exit_code": 0,
+    "wall_seconds": 88.1
+  },
+  {
+    "stage": "multiview",
+    "exit_code": 0,
+    "wall_seconds": 580.3
+  },
+  {
+    "stage": "slrm",
+    "exit_code": 0,
+    "wall_seconds": 245.3
+  },
+  {
+    "stage": "refine",
+    "exit_code": 1,
+    "wall_seconds": 149.0
+  },
+  {
+    "stage": "hair",
+    "hair": "skipped",
+    "exit_code": 0,
+    "wall_seconds": 0.0
+  }
+]

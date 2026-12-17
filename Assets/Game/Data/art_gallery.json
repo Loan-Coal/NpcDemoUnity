@@ -1425,7 +1425,11 @@
       "path": "Assets/Art/Props/stone_fire_pit/stone_fire_pit_2k.fbx",
       "route": "generated",
       "source": "stone_fire_pit_2k.fbx",
-      "uprightRotation": { "x": 90, "y": 0, "z": 0 },
+      "uprightRotation": {
+        "x": 90,
+        "y": 0,
+        "z": 0
+      },
       "licence": "personal-use",
       "redistributable": false
     },
@@ -1597,6 +1601,33 @@
       "path": "Assets/Art/Props/boulder_01/boulder_01_2k.fbx",
       "route": "generated",
       "source": "boulder_01_2k.fbx",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "captain_sorn",
+      "kind": "character",
+      "path": "Assets/Art/Characters/captain_sorn/character.fbx",
+      "route": "generated",
+      "source": "ArtSource/raw/heroes/captain_sorn.png",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "aldric_merchant",
+      "kind": "character",
+      "path": "Assets/Art/Characters/aldric_merchant/character.fbx",
+      "route": "generated",
+      "source": "ArtSource/raw/heroes/aldric_merchant.png",
+      "licence": "personal-use",
+      "redistributable": false
+    },
+    {
+      "id": "old_henryk",
+      "kind": "character",
+      "path": "Assets/Art/Characters/old_henryk/character.fbx",
+      "route": "generated",
+      "source": "ArtSource/raw/heroes/old_henryk.png",
       "licence": "personal-use",
       "redistributable": false
     }

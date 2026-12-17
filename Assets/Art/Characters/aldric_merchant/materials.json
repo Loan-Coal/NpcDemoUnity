@@ -1,0 +1,313 @@
+{
+  "version": 1,
+  "slots": {
+    "middleage_caucasian_male.body": {
+      "maps": {
+        "base": "Textures/middleage_lightskinned_male_diffuse.png",
+        "normal": "Textures/body_normal.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.nipple": {
+      "maps": {
+        "base": "Textures/middleage_lightskinned_male_diffuse.png",
+        "normal": "Textures/body_normal.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.lips": {
+      "maps": {
+        "base": "Textures/middleage_lightskinned_male_diffuse.png",
+        "normal": "Textures/body_normal.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.fingernails": {
+      "maps": {
+        "base": "Textures/middleage_lightskinned_male_diffuse.png",
+        "normal": "Textures/body_normal.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.toenails": {
+      "maps": {
+        "base": "Textures/middleage_lightskinned_male_diffuse.png",
+        "normal": "Textures/body_normal.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.ears": {
+      "maps": {
+        "base": "Textures/middleage_lightskinned_male_diffuse.png",
+        "normal": "Textures/body_normal.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.genitals": {
+      "maps": {
+        "base": "Textures/middleage_lightskinned_male_diffuse.png",
+        "normal": "Textures/body_normal.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.800000011920929,
+          0.800000011920929,
+          0.800000011920929,
+          1.0
+        ],
+        "roughness": 0.5,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.eyebrow001": {
+      "maps": {
+        "base": "Textures/eyebrow001.png",
+        "alpha": "Textures/eyebrow001.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.eyelashes01": {
+      "maps": {
+        "base": "Textures/eyelashes01.png",
+        "alpha": "Textures/eyelashes01.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.grinsegold_beard_sigmund_wip.001": {
+      "maps": {
+        "base": "Textures/Material_Diffuse_Color1_d_recolor1.png",
+        "normal": "Textures/Material_Diffuse_Color1_hn.png",
+        "alpha": "Textures/Material_Diffuse_Color1_d_recolor1.png",
+        "roughness": "Textures/Material_Diffuse_Color1_s.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.high-poly": {
+      "maps": {
+        "base": "Textures/brown_eye.png",
+        "alpha": "Textures/brown_eye.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.mindfront_lusekofta.001": {
+      "maps": {
+        "base": "Textures/F_Lusekofta_recolor1.png",
+        "normal": "Textures/F_Lusekofta_NRM.png",
+        "alpha": "Textures/F_Lusekofta_recolor1.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.punkduck_medieval_boots.001": {
+      "maps": {
+        "base": "Textures/medievalboots_recolor1.png",
+        "normal": "Textures/medievalboots_norm.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.short02.001": {
+      "maps": {
+        "base": "Textures/short02_diffuse_recolor1.png",
+        "alpha": "Textures/short02_diffuse_recolor1.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.teeth_base": {
+      "maps": {
+        "base": "Textures/teeth.png",
+        "alpha": "Textures/teeth.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.6399999856948853,
+          0.6399999856948853,
+          0.6399999856948853,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.toigo_wool_pants.001": {
+      "maps": {
+        "base": "Textures/Pants_wool_recolor1.png",
+        "alpha": "Textures/Pants_wool_recolor1.png"
+      },
+      "scalars": {
+        "base_color": [
+          0.6399999856948853,
+          0.6399999856948853,
+          0.6399999856948853,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    },
+    "Human.tongue01": {
+      "maps": {
+        "base": "Textures/tongue01_diffuse.png"
+      },
+      "scalars": {
+        "base_color": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughness": 0.699999988079071,
+        "metallic": 0.0,
+        "transmission": 0.0,
+        "alpha": 1.0
+      }
+    }
+  }
+}

@@ -16,8 +16,11 @@ namespace NpcDemo.Game
         /// locations without an authored line.</summary>
         public event Action<int, string?>? OnArrival;
 
+        public event Action<string>? OnLocationEntered;
+
         readonly RestTransport _transport;
         string? _currentLocationId;
+        string? _lastEnteredId;
 
         /// <summary>Constructs a WorldClock that uses <paramref name="transport"/> to advance the engine clock.</summary>
         public WorldClock(RestTransport transport, string? startLocationId = null)
@@ -34,6 +37,12 @@ namespace NpcDemo.Game
         public async Task<int?> EnterLocationAsync(
             string locationId, bool isBackRoom, string? arrivalLine, CancellationToken ct = default)
         {
+            if (locationId != _lastEnteredId)
+            {
+                _lastEnteredId = locationId;
+                OnLocationEntered?.Invoke(locationId);
+            }
+
             if (isBackRoom) return null;
             if (locationId == _currentLocationId) return null;
 

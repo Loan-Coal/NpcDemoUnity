@@ -1,0 +1,16 @@
+{
+  "height_m": 1.68,
+  "macros": {
+    "gender": 1.0,
+    "age": 0.95,
+    "race": {
+      "asian": 0.0,
+      "caucasian": 1.0,
+      "african": 0.0
+    },
+    "weight": 0.364,
+    "proportions": 0.9,
+    "muscle": 0.5
+  },
+  "conform_strength": 1.0
+}

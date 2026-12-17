@@ -94,6 +94,37 @@ namespace NpcDemo.Tests.EditMode
             Assert.That(fake.CallCount, Is.EqualTo(0));
         }
 
+        [Test]
+        public async Task OnLocationEntered_Fires_For_The_Back_Room_Without_A_Tick()
+        {
+            var entered = new List<string>();
+            var fake = new FakeHttpSender(200, ReadFixture("clock_advance.json"));
+            var clock = new WorldClock(new RestTransport(TestConfig(), fake));
+            clock.OnLocationEntered += entered.Add;
+
+            var tick = await clock.EnterLocationAsync("loc_tavern_backroom", isBackRoom: true, arrivalLine: null);
+
+            Assert.That(entered, Is.EqualTo(new[] { "loc_tavern_backroom" }));
+            Assert.That(tick, Is.Null, "the back room posts no tick");
+            Assert.That(fake.CallCount, Is.EqualTo(0));
+        }
+
+        [Test]
+        public async Task OnLocationEntered_Fires_Once_Per_Change_Of_Location()
+        {
+            var entered = new List<string>();
+            var fake = new FakeHttpSender(200, ReadFixture("clock_advance.json"));
+            var clock = new WorldClock(new RestTransport(TestConfig(), fake));
+            clock.OnLocationEntered += entered.Add;
+
+            await clock.EnterLocationAsync("loc_tavern", isBackRoom: false, arrivalLine: null);
+            await clock.EnterLocationAsync("loc_tavern", isBackRoom: false, arrivalLine: null);
+            await clock.EnterLocationAsync("loc_tavern_backroom", isBackRoom: true, arrivalLine: null);
+            await clock.EnterLocationAsync("loc_tavern", isBackRoom: false, arrivalLine: null);
+
+            Assert.That(entered, Is.EqualTo(new[] { "loc_tavern", "loc_tavern_backroom", "loc_tavern" }));
+        }
+
         sealed class FakeHttpSender : IHttpSender
         {
             readonly int _status;

@@ -1,0 +1,22 @@
+[
+  {
+    "stage": "canonicalize",
+    "exit_code": 0,
+    "wall_seconds": 78.9
+  },
+  {
+    "stage": "multiview",
+    "exit_code": 0,
+    "wall_seconds": 574.7
+  },
+  {
+    "stage": "slrm",
+    "exit_code": 0,
+    "wall_seconds": 244.2
+  },
+  {
+    "stage": "refine",
+    "exit_code": 0,
+    "wall_seconds": 224.6
+  }
+]
